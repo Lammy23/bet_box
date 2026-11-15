@@ -1,10 +1,60 @@
+import { useEffect, useState } from 'react'
+import type { ImportPlan } from '../core/import.ts'
+import { Frame } from './Frame.tsx'
+import { ImportReport, type ChosenExport } from './importing.tsx'
+import { useArrowNav } from './keys.ts'
+import { getSession, openAtStart, openVault, useSession } from './session.ts'
+import { VaultScreen } from './VaultScreen.tsx'
 import { Window } from './WindowBar.tsx'
 
-/** The whole program, for now: a window with its bar and nothing under it yet. */
+/**
+ * The whole program: the vault that is open, in its frame, or the choice of
+ * a vault when none is.
+ */
 export function App() {
+  const session = useSession()
+  // An export of the web app's bets, chosen on the first screen, that goes into the vault opened next.
+  const [waiting, setWaiting] = useState<ChosenExport | null>(null)
+  const [report, setReport] = useState<ImportPlan | null>(null)
+  const [started, setStarted] = useState(false)
+  useArrowNav()
+
+  useEffect(() => {
+    void openAtStart().finally(() => setStarted(true))
+  }, [])
+
+  const open = async (path: string) => {
+    await openVault(path)
+    const now = getSession()
+    if (now.status !== 'open' || !waiting) return
+    const chosen = waiting
+    setWaiting(null)
+    setReport(await now.store.importExport(chosen.exported, chosen.userId))
+  }
+
+  if (session.status === 'open') {
+    return (
+      <>
+        <Frame store={session.store} />
+        {report && <ImportReport plan={report} onClose={() => setReport(null)} />}
+      </>
+    )
+  }
+
+  // Until the vault that was open last time has been tried, there is nothing to choose between.
+  if (!started || session.status === 'opening') {
+    return (
+      <Window>
+        <main className="screen opening">
+          <p className="soft">Opening…</p>
+        </main>
+      </Window>
+    )
+  }
+
   return (
     <Window>
-      <main className="screen" />
+      <VaultScreen error={session.error} waiting={waiting} onWaiting={setWaiting} onOpen={(path) => void open(path)} />
     </Window>
   )
 }

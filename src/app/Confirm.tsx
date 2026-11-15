@@ -1,0 +1,115 @@
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { BusyButton } from './BusyButton.tsx'
+
+/**
+ * A panel over the window that takes the keyboard while it is open. Escape
+ * closes it, and the focus goes back to where it was. No key reaches the
+ * screen behind it.
+ */
+export function Panel({
+  className,
+  label,
+  labelledBy,
+  onClose,
+  children,
+  light = false,
+}: {
+  className: string
+  label?: string
+  labelledBy?: string
+  onClose: () => void
+  children: ReactNode
+  /** Whether a click on the dimmed window round the panel closes it. */
+  light?: boolean
+}) {
+  const ref = useRef<HTMLDialogElement>(null)
+
+  useEffect(() => {
+    const dialog = ref.current
+    const before = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    if (dialog && !dialog.open) dialog.showModal()
+    return () => {
+      dialog?.close()
+      // Back to where the keyboard was, if that is still there.
+      if (before?.isConnected) before.focus()
+    }
+  }, [])
+
+  return (
+    <dialog
+      ref={ref}
+      className={`panel-over ${className}`}
+      aria-label={label}
+      aria-labelledby={labelledBy}
+      onCancel={(event) => {
+        event.preventDefault()
+        onClose()
+      }}
+      onClick={(event) => {
+        if (light && event.target === ref.current) onClose()
+      }}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && !event.defaultPrevented) {
+          event.preventDefault()
+          onClose()
+        }
+        // The screen behind has its own keys. None of them should reach it while this is open.
+        event.stopPropagation()
+      }}
+    >
+      {children}
+    </dialog>
+  )
+}
+
+interface Props {
+  title: string
+  children?: ReactNode
+  /** The words on the button that does it, such as "Give up". */
+  action: string
+  busyLabel?: string
+  /** Whether what it does cannot be taken back. The button is then drawn as a warning. */
+  danger?: boolean
+  onConfirm: () => void | Promise<void>
+  onCancel: () => void
+}
+
+/**
+ * Asks before something that ends a bet or cannot be taken back. Cancel has
+ * the focus, so Enter pressed out of habit does nothing. Escape cancels.
+ */
+export function Confirm({ title, children, action, busyLabel, danger = false, onConfirm, onCancel }: Props) {
+  const id = useId()
+  const [error, setError] = useState<string | null>(null)
+
+  return (
+    <Panel className="confirm" labelledBy={id} onClose={onCancel}>
+      <h2 id={id}>{title}</h2>
+      {children && <div className="confirm-body">{children}</div>}
+      {error && (
+        <p className="problem" role="alert">
+          {error}
+        </p>
+      )}
+      <div className="actions">
+        <button type="button" className="btn" autoFocus onClick={onCancel}>
+          Cancel
+        </button>
+        <BusyButton
+          className={danger ? 'btn btn-danger' : 'btn btn-primary'}
+          busyLabel={busyLabel}
+          onClick={async () => {
+            setError(null)
+            try {
+              await onConfirm()
+            } catch (failure) {
+              setError(failure instanceof Error ? failure.message : String(failure))
+            }
+          }}
+        >
+          {action}
+        </BusyButton>
+      </div>
+    </Panel>
+  )
+}

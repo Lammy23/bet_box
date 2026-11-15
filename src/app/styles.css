@@ -31,8 +31,10 @@
   --hover: color-mix(in srgb, var(--ink) 6%, transparent);
   --selected: color-mix(in srgb, var(--ink) 11%, transparent);
 
-  /* By scheme, dark or light, not by theme. The close button of the window,
-     under the pointer: Windows' own red, and what is drawn on it. */
+  /* By scheme, dark or light, not by theme. What dims the window behind a
+     panel, and the close button of the window under the pointer: Windows'
+     own red, and what is drawn on it. */
+  --scrim: rgba(0, 0, 0, 0.55);
   --close: #c42b1c;
   --on-close: #ffffff;
 
@@ -46,6 +48,10 @@
   --radius: 4px;
   --row: 28px;
   --titlebar: 34px;
+  --tabs: 28px;
+  --status: 24px;
+  /* The space between the window's edge and what is in it. */
+  --gutter: 12px;
   /* The faces. These are a font theme's, set from src/theme.ts as the colours
      are; what is written here is the brand's pair. The display face is for
      names and moments, never for anything typed or read at length, and the
@@ -69,6 +75,7 @@
 }
 
 :root[data-scheme='light'] {
+  --scrim: rgba(14, 14, 16, 0.32);
   color-scheme: light;
 }
 
@@ -151,4 +158,245 @@ p {
   outline: 2px solid var(--accent-ink);
   outline-offset: 2px;
   border-radius: 3px;
+}
+
+/* What a person wrote, or would want to copy: it selects, and takes the text cursor's usual arrow. */
+.selectable,
+.selectable * {
+  cursor: auto;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+input,
+textarea {
+  cursor: text;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* ---- the small parts everything is made of ------------------------------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  height: var(--row);
+  padding: 0 var(--s3);
+  font: 500 13px var(--font-body);
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  white-space: nowrap;
+  /* A press is answered at once: the button gives a little while it is held. */
+  transition: transform 120ms var(--ease-out);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn:disabled {
+  opacity: 0.4;
+}
+
+/* Working on it: plainly not to be pressed, and plainly not idle. */
+.btn[data-busy] {
+  opacity: 0.75;
+  cursor: progress;
+}
+
+.btn:focus-visible {
+  outline-offset: 1px;
+}
+
+/* The one next thing to do. There is at most one of these on a screen. */
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+/* Something that ends a thing or cannot be taken back. */
+.btn-danger {
+  background: var(--problem);
+  border-color: var(--problem);
+  color: var(--ground);
+  font-weight: 600;
+}
+
+/* A thing that can be done, but is not the next thing to do. */
+.btn-quiet {
+  padding: 0 var(--s2);
+  border-color: transparent;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover:not(:disabled) {
+    border-color: var(--ink-soft);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    border-color: var(--ink);
+  }
+
+  .btn-quiet:hover:not(:disabled) {
+    border-color: transparent;
+    background: var(--hover);
+  }
+}
+
+.spinner {
+  display: inline-block;
+  width: 0.85em;
+  height: 0.85em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+kbd {
+  padding: 0 var(--s1);
+  font: 500 11px var(--font-body);
+  color: var(--ink-soft);
+  border: 1px solid var(--rule-strong);
+  border-radius: 3px;
+  white-space: nowrap;
+}
+
+.soft {
+  color: var(--ink-soft);
+}
+
+.problem {
+  color: var(--problem);
+}
+
+.path {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+/* Figures that sit in a column or count as you watch do not shift from side to side. */
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.stack {
+  display: grid;
+  gap: var(--s2);
+  min-width: 0;
+}
+
+.plain-list {
+  margin: 0;
+  padding-left: var(--s4);
+}
+
+/* A row of buttons: at the end of a panel they sit to the right, with the one that does it last. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--s2);
+}
+
+.actions-start {
+  justify-content: flex-start;
+}
+
+/* A label over what it names. */
+.field {
+  display: grid;
+  gap: var(--s1);
+  min-width: 0;
+}
+
+.field > span:first-child {
+  font: 600 12px var(--font-body);
+  color: var(--ink-soft);
+}
+
+.field input,
+.field select,
+.field textarea {
+  min-width: 0;
+  padding: 0 var(--s2);
+  background: var(--ground);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+}
+
+.field input,
+.field select {
+  height: var(--row);
+}
+
+.field-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-width: 0;
+}
+
+.field-row > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+/* A part of a screen with a name: the name, then what it holds. */
+.group {
+  display: grid;
+  gap: var(--s2);
+  min-width: 0;
+}
+
+.group > h2 {
+  font: 600 13px var(--font-body);
+}
+
+/* A list of things, one to a line: what it is, and what can be done with it. */
+.rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.rows > li {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 32px;
+  padding: var(--s1) 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.row-text {
+  flex: 1;
+  display: grid;
+  min-width: 0;
+}
+
+.row-text > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

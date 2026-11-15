@@ -1,4 +1,10 @@
-use tauri::{Manager, PhysicalPosition, PhysicalRect, PhysicalSize, WebviewWindow};
+mod vault;
+mod watch;
+
+use serde::Serialize;
+use std::path::Path;
+use std::sync::Mutex;
+use tauri::{AppHandle, Emitter, Manager, PhysicalPosition, PhysicalRect, PhysicalSize, State, WebviewWindow};
 
 /// How wide the column opens, in logical pixels. Its least size is in tauri.conf.json.
 const COLUMN_WIDTH: f64 = 460.0;
@@ -44,9 +50,85 @@ fn place_column(window: &WebviewWindow) -> tauri::Result<()> {
   Ok(())
 }
 
+/// The vault that is open, while it is being watched for changes made outside the program.
+#[derive(Default)]
+struct Watching(Mutex<Option<watch::VaultWatch>>);
+
+/// What the page is told when files of the open vault change on disk.
+#[derive(Clone, Serialize)]
+struct VaultChanged {
+  /// The vault the files are in, so a change to one that is no longer open can be told apart.
+  vault: String,
+  /// Where each changed file is inside it.
+  paths: Vec<String>,
+}
+
+/// The folder offered as the place for a new vault.
+#[tauri::command]
+fn default_vault_parent(app: AppHandle) -> Option<String> {
+  app.path().document_dir().ok().map(|path| path.to_string_lossy().into_owned())
+}
+
+/// Make a new, empty vault and give its path.
+#[tauri::command(async)]
+fn vault_create(parent: String, name: String) -> Result<String, String> {
+  vault::create(Path::new(&parent), &name).map(|path| path.to_string_lossy().into_owned())
+}
+
+/// Read a vault's files, and start telling the window when they change on disk.
+#[tauri::command(async)]
+fn vault_open(app: AppHandle, watching: State<Watching>, path: String) -> Result<vault::VaultContents, String> {
+  let contents = vault::open(Path::new(&path))?;
+
+  let mut current = watching.0.lock().map_err(|error| error.to_string())?;
+  if current.as_ref().is_none_or(|watch| watch.path != Path::new(&path)) {
+    let window = app.clone();
+    let vault = path.clone();
+    // A vault that cannot be watched still opens. It is only read again when asked.
+    *current = watch::watch(Path::new(&path), move |paths| {
+      let _ = window.emit("vault-changed", VaultChanged { vault: vault.clone(), paths });
+    })
+    .ok();
+  }
+  Ok(contents)
+}
+
+/// Stop watching, when the vault is closed or another is about to open.
+#[tauri::command]
+fn vault_close(watching: State<Watching>) -> Result<(), String> {
+  *watching.0.lock().map_err(|error| error.to_string())? = None;
+  Ok(())
+}
+
+/// Read one file of a vault again, as it is on disk now.
+#[tauri::command(async)]
+fn vault_read_file(vault: String, inside: String) -> Result<Option<vault::FileEntry>, String> {
+  vault::read_file(Path::new(&vault), &inside)
+}
+
+/// Write one file of a vault, whole.
+#[tauri::command(async)]
+fn vault_write_file(vault: String, inside: String, text: String) -> Result<(), String> {
+  vault::write_file(Path::new(&vault), &inside, text)
+}
+
+/// Move one file of a vault to the Recycle Bin.
+#[tauri::command(async)]
+fn vault_remove_file(vault: String, inside: String) -> Result<(), String> {
+  vault::remove_file(Path::new(&vault), &inside)
+}
+
+/// Read the JSON file exported from the web app's database.
+#[tauri::command(async)]
+fn export_read(path: String) -> Result<String, String> {
+  vault::read_export(Path::new(&path))
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
   tauri::Builder::default()
+    .plugin(tauri_plugin_dialog::init())
+    .manage(Watching::default())
     .setup(|app| {
       if cfg!(debug_assertions) {
         app.handle().plugin(
@@ -66,6 +148,16 @@ pub fn run() {
       }
       Ok(())
     })
+    .invoke_handler(tauri::generate_handler![
+      default_vault_parent,
+      vault_create,
+      vault_open,
+      vault_close,
+      vault_read_file,
+      vault_write_file,
+      vault_remove_file,
+      export_read
+    ])
     .run(tauri::generate_context!())
     .expect("error while building tauri application");
 }

@@ -45,10 +45,16 @@ describe('the window', () => {
   })
 
   it('has a bar on every screen that takes the whole of it', () => {
-    // A screen is a <main>. Each is drawn inside a Window, which gives it the bar, or draws a WindowBar of its own.
-    const withScreen = screens.filter((file) => /<main\b/.test(read(file)))
-    expect(withScreen.length, 'no screen was found').toBeGreaterThan(0)
-    for (const file of withScreen) expect(read(file), `${file} has a screen with no bar`).toMatch(/<Window(Bar)?\b/)
+    // The frame draws its own bar, and every page is drawn inside the frame.
+    expect(read('Frame.tsx')).toContain('<WindowBar')
+    // Everything else the program can show, before a vault is open, is wrapped in a Window, which gives it the bar.
+    const app = read('App.tsx')
+    const screens = [...app.matchAll(/<(main|VaultScreen)\b/g)]
+    expect(screens.length, 'no screen was found in App.tsx').toBeGreaterThan(0)
+    for (const screen of screens) {
+      const before = app.slice(0, screen.index)
+      expect(before.lastIndexOf('<Window>'), `<${screen[1]}> in App.tsx is not inside a Window`).toBeGreaterThan(before.lastIndexOf('</Window>'))
+    }
   })
 
   it('never scrolls as a whole', () => {

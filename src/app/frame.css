@@ -77,3 +77,290 @@
   color: var(--on-close);
   background: var(--close);
 }
+
+/* ---- the frame: bar, tabs, the page, the status bar ----------------------- */
+
+/* Only the page scrolls. The bar, the tabs and the status bar stay where they are. */
+.frame {
+  display: grid;
+  grid-template-rows: var(--titlebar) var(--tabs) minmax(0, 1fr) var(--status);
+  height: 100vh;
+  background: var(--ground);
+}
+
+/* Focus mode has the window to itself, under the bar. */
+.frame[data-focus] {
+  grid-template-rows: var(--titlebar) minmax(0, 1fr);
+}
+
+.titlebar-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+/* The box that finds anything, in the middle of the bar. */
+.find {
+  flex: 0 1 180px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  min-width: 0;
+  height: 24px;
+  margin-left: auto;
+  padding: 0 var(--s2);
+  font: inherit;
+  color: var(--ink-soft);
+  background: var(--ground);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.find + .titlebar-end {
+  margin-left: var(--s1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .find:hover {
+    color: var(--ink);
+    border-color: var(--rule-strong);
+  }
+}
+
+/* The four views, in a row under the bar. The window is too narrow for a sidebar. */
+.tabs {
+  display: flex;
+  align-items: stretch;
+  gap: var(--s1);
+  padding: 0 var(--s2);
+  background: var(--chrome);
+  border-bottom: 1px solid var(--rule);
+}
+
+.tab {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: 0 var(--s2);
+  font: 500 13px var(--font-body);
+  color: var(--ink-soft);
+  background: none;
+  border: 0;
+  /* The line under the tab that is open sits on the hairline under the row. */
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+
+.tab[aria-selected='true'] {
+  color: var(--ink);
+  border-bottom-color: var(--accent-ink);
+}
+
+.tab:focus-visible {
+  outline-offset: -2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tab:hover {
+    color: var(--ink);
+  }
+}
+
+.page {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+/* What a page holds, in one column with the same gutter all the way down. */
+.screen {
+  display: grid;
+  align-content: start;
+  gap: var(--s4);
+  min-width: 0;
+  padding: var(--s3) var(--gutter) var(--s5);
+}
+
+.screen:focus {
+  outline: none;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  min-width: 0;
+  padding: 0 var(--s2) 0 var(--gutter);
+  font-size: 12px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  background: var(--chrome);
+  border-top: 1px solid var(--rule);
+}
+
+.status > * {
+  flex: none;
+}
+
+.status-name {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.status-gap {
+  flex: 1;
+}
+
+.status-clock {
+  color: var(--accent-ink);
+}
+
+.status-clock[data-overtime] {
+  color: var(--overtime);
+}
+
+.status-clock[data-paused] {
+  color: var(--ink-soft);
+}
+
+/* The maker's mark: small, gold, in the corner, as on everything of theirs. */
+.mark {
+  font: 400 15px/1 var(--font-brand);
+  letter-spacing: 0.04em;
+  color: var(--accent-ink);
+  translate: 0 1px;
+}
+
+/* ---- panels over the window: a hairline box on a dimmed window ------------ */
+
+.panel-over {
+  max-width: calc(100vw - 2 * var(--s3));
+  max-height: calc(100vh - 2 * var(--s3));
+  padding: 0;
+  color: var(--ink);
+  background: var(--raised);
+  border: 1px solid var(--rule-strong);
+  border-radius: 6px;
+}
+
+.panel-over::backdrop {
+  background: var(--scrim);
+}
+
+.confirm {
+  width: min(400px, calc(100vw - 2 * var(--s3)));
+  padding: var(--s4);
+}
+
+.confirm[open] {
+  display: grid;
+  gap: var(--s3);
+}
+
+.confirm h2 {
+  font: 600 14px var(--font-body);
+}
+
+.confirm-body {
+  line-height: 1.5;
+  overflow: auto;
+}
+
+/* ---- the first run: choosing a vault, before there is anything to show ---- */
+
+.first-run {
+  gap: var(--s5);
+  padding-top: var(--s5);
+}
+
+.first-run-head {
+  display: grid;
+  gap: var(--s2);
+}
+
+/* The program's name, set the way the brand sets its own on a screen of nothing else. */
+.first-run-head h1 {
+  font: var(--display-weight) calc(56px * var(--display-scale)) / var(--display-leading) var(--font-display);
+  letter-spacing: var(--display-tracking);
+}
+
+.lede {
+  max-width: 52ch;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+/* ---- files the program could not use, at the top of the Bets tab ---------- */
+
+.faults {
+  display: grid;
+  gap: var(--s2);
+  padding: var(--s3);
+  border: 1px solid var(--problem);
+  border-radius: 6px;
+}
+
+.faults h2 {
+  font: 600 13px var(--font-body);
+  color: var(--problem);
+}
+
+.faults ul {
+  display: grid;
+  gap: var(--s2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.faults li {
+  display: grid;
+  min-width: 0;
+}
+
+/* ---- motion --------------------------------------------------------------- */
+
+/* What the keyboard opens is there at once: it is done a hundred times a day.
+   A panel the mouse opened may ease in, briefly, from nearly its full size.
+   desktop.ts keeps data-input up to date. */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-input='pointer'] .panel-over[open] {
+    transition:
+      opacity 160ms var(--ease-out),
+      transform 160ms var(--ease-out);
+  }
+
+  @starting-style {
+    :root[data-input='pointer'] .panel-over[open] {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+  }
+}
+
+/* With less motion asked for, the same things fade and nothing moves. */
+@media (prefers-reduced-motion: reduce) {
+  :root[data-input='pointer'] .panel-over[open] {
+    transition: opacity 160ms var(--ease-out);
+  }
+
+  @starting-style {
+    :root[data-input='pointer'] .panel-over[open] {
+      opacity: 0;
+    }
+  }
+
+  .btn {
+    transition: none;
+  }
+
+  .btn:active:not(:disabled) {
+    transform: none;
+  }
+}

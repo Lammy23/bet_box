@@ -168,7 +168,25 @@ td.keys { white-space: nowrap; }
 
     <section id="built">
       <h2>Built so far</h2>
-      <p>M0 and M1 landed on 15 November 2026 and the “done when” of each holds. The newest is first.</p>
+      <p>M0 to M2 landed on 15 November 2026. The newest is first. Where a “done when” needs your own data or your own hands, that part is listed as yours to try.</p>
+
+      <h3>M2: the vault</h3>
+      <dl class="rules">
+        <div><dt>The file format</dt><dd><code>src/core/vault-file.ts</code>: text in, an object out, and back. The three files this plan draws are read and written back letter for letter. A header line the program does not know is kept. A file it cannot use is named with what is wrong and on which line. A note with no header dropped into <code>pool/</code> is a pool line, and gets a header the first time the program changes it.</dd></div>
+        <div><dt>In Rust</dt><dd><code>src-tauri/src/vault.rs</code> reads a whole vault, writes a file under another name and moves it into place, and sends a file to the Recycle Bin. Every path is resolved inside the vault. <code>watch.rs</code> reports which files changed, 200 milliseconds after the folder goes quiet. It was rewritten on Type Card's idea and not copied: it names the files, and it watches <code>settings.json</code> at the top of the vault.</dd></div>
+        <div><dt>The store</dt><dd><code>src/vault/store.ts</code> holds an open vault. It reads a file again before changing it, ignores the report of what it just wrote itself, does one thing at a time to a file, and brings each pool line up to date with its bet whenever the vault is read. It runs on a folder through Rust, or on a vault in memory for tests and for <code>npm run dev</code> in a browser, which opens a vault of sample bets.</dd></div>
+        <div><dt>The first run</dt><dd>Your vaults, make a vault, open a folder as one, and bring in the web app's bets. A file chosen there waits for the vault you make or open next. Vaults you have opened are remembered on this machine.</dd></div>
+        <div><dt>Bringing in the export</dt><dd><code>src/core/import.ts</code> takes the whole database, the <code>users</code> branch or one person's branch, and asks whose bets when there is more than one. Ids are kept, an id already in the vault is skipped, no file is written over, and each record it cannot read is named with why.</dd></div>
+        <div><dt>Tests</dt><dd>176 cases in <code>npm test</code>, with the file format, the importer and the store among them, and 20 in <code>cargo test --lib</code>.</dd></div>
+      </dl>
+      <h3>How M2's “done when” was checked</h3>
+      <dl class="rules">
+        <div><dt>With a stand-in export</dt><dd>Your real export is yours to try. In the real window, a made-up export of 302 bets, 2 projects and 25 pool lines came in as 300, 2 and 25 files, with the two broken bets named, and the counts matched what was on disk. Bringing it in again wrote nothing.</dd></div>
+        <div><dt>A change from outside</dt><dd>A bet's file rewritten by another program showed in the window 658 milliseconds later.</dd></div>
+        <div><dt>A broken file</dt><dd>With a date spoiled on purpose, the Bets tab named the file, line 5, and what a date looks like, and the other 299 bets stayed loaded. Mended, the notice went.</dd></div>
+        <div><dt>Reading every file at start</dt><dd>76 milliseconds for 300 bets, so no index is added. It is still to be measured on your real history.</dd></div>
+        <div><dt>Yours to try</dt><dd>Bring in your real export from the first-run screen, and see that the counts it reports match. The folder dialogs need a hand on the mouse or keyboard, so they were not driven by machine.</dd></div>
+      </dl>
 
       <h3>M1: the rules, in TypeScript</h3>
       <dl class="rules">
