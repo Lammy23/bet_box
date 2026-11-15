@@ -1,0 +1,109 @@
+import { createContext, useContext } from 'react'
+import { type Bet, isPaused } from '../core/bet.ts'
+import { finishBet, giveUpBet, pauseBet, resumeBet, retryBet, startBet } from '../core/bet-machine.ts'
+import { makePoolItem, type PoolItem } from '../core/pool-item.ts'
+import { betOnPoolItem } from '../core/pool-standing.ts'
+import { withNotes } from '../core/project.ts'
+import type { Duration } from '../core/time.ts'
+import type { VaultState, VaultStore } from '../vault/store.ts'
+
+/**
+ * What the screens do to the vault, each a plain call. The rules are in
+ * src/core; these apply them to the files and give back what was written.
+ */
+
+/** Start a bet now. One made from a pool line carries the line's project, kind and notes, and hides the line while it runs. */
+export function startBetNow(store: VaultStore, start: { text: string; allocated: Duration; projectId?: string; from?: PoolItem }): Promise<Bet> {
+  const now = new Date()
+  if (!start.from) return store.addBet(startBet({ text: start.text, allocated: start.allocated, now, projectId: start.projectId }))
+  const last = start.from.lastBetId === undefined ? undefined : store.getState().bets.get(start.from.lastBetId)
+  const bet = betOnPoolItem(start.from, start.allocated, now, last)
+  // The words and the project are what the person has in the composer now, which may not be the line's.
+  const made: Bet = { ...bet, text: start.text.trim() || bet.text }
+  if (start.projectId !== undefined) made.projectId = start.projectId
+  return store.addBet(made)
+}
+
+export function togglePause(store: VaultStore, bet: Bet): Promise<Bet | undefined> {
+  return store.changeBet(bet.id!, (current) => (isPaused(current) ? resumeBet(current, new Date()) : pauseBet(current, new Date())))
+}
+
+export function finishNow(store: VaultStore, id: string): Promise<Bet | undefined> {
+  return store.changeBet(id, (current) => finishBet(current, new Date()))
+}
+
+export function giveUpNow(store: VaultStore, id: string): Promise<Bet | undefined> {
+  return store.changeBet(id, (current) => giveUpBet(current, new Date()))
+}
+
+/** Bet again on a bet that was given up: the next attempt, with its notes. */
+export function retryNow(store: VaultStore, previous: Bet, allocated?: Duration): Promise<Bet> {
+  return store.addBet(retryBet(previous, new Date(), allocated))
+}
+
+export function saveNotes(store: VaultStore, id: string, text: string): Promise<Bet | undefined> {
+  return store.changeBet(id, (current) => withNotes(current, text.trim() === '' ? null : text))
+}
+
+/** Drop a thought into the pool, to be looked at later. */
+export function parkThought(store: VaultStore, text: string): Promise<PoolItem> {
+  return store.addPoolItem(makePoolItem({ text: text.trim(), createdAt: new Date() }))
+}
+
+// ---- what a screen can ask of the frame it sits in --------------------------
+
+/** The four views, in the order of their tabs and of the keys 1 to 4. */
+export const TABS = [
+  { id: 'bets', label: 'Bets' },
+  { id: 'projects', label: 'Projects' },
+  { id: 'pool', label: 'Pool' },
+  { id: 'ledger', label: 'Ledger' },
+] as const
+export type TabId = (typeof TABS)[number]['id']
+
+export interface Ui {
+  store: VaultStore
+  vault: VaultState
+  /** The present moment, told again each second while a bet is live. */
+  now: Date
+  goTo: (tab: TabId) => void
+  /** Back to the known place: the Bets tab, with the caret in the composer. */
+  compose: () => void
+  /** Open focus mode on a bet. `write` puts the caret in its scratchpad. */
+  focusOn: (betId: string, write?: boolean) => void
+  leaveFocus: () => void
+  /** Ask whether to end a bet, as done or as given up, and end it on a yes. */
+  askEnd: (betId: string, done: boolean) => void
+  /** Show what a finished bet came to, and what follows from it. */
+  showResult: (betId: string) => void
+  /** Open the one-line box that drops a thought into the pool. */
+  park: () => void
+  /** A bet has just been started: open it in focus mode if that is the setting. */
+  started: (bet: Bet) => void
+  /** Say something in a line at the foot of the window for a moment, such as "Parked in the pool." */
+  say: (words: string) => void
+}
+
+export const UiContext = createContext<Ui | null>(null)
+
+export function useUi(): Ui {
+  const ui = useContext(UiContext)
+  if (!ui) throw new Error('This is drawn outside the frame.')
+  return ui
+}
+
+/**
+ * Things to be saved at once before a bet ends or a screen goes: the
+ * scratchpad registers here, so what was typed a moment ago is in the file
+ * before anything reads it.
+ */
+const savers = new Set<() => void | Promise<unknown>>()
+
+export function onSaveNow(save: () => void | Promise<unknown>): () => void {
+  savers.add(save)
+  return () => savers.delete(save)
+}
+
+export async function saveNow(): Promise<void> {
+  await Promise.all([...savers].map((save) => save()))
+}

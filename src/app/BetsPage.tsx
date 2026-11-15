@@ -1,8 +1,12 @@
-import { isPaused, remaining } from '../core/bet.ts'
-import { formatRemaining, formatShort } from '../core/durations.ts'
-import { plainInline } from '../core/notes-outline.ts'
+import type { Ref } from 'react'
+import type { Bet } from '../core/bet.ts'
+import { formatShort } from '../core/durations.ts'
 import type { Fault } from '../core/vault-file.ts'
-import { finishedOn, liveBets, type VaultState } from '../vault/store.ts'
+import { finishedOn, liveBets } from '../vault/store.ts'
+import { BetCard } from './BetCard.tsx'
+import { Composer, type ComposerHandle } from './Composer.tsx'
+import { useUi } from './doing.ts'
+import { Inline } from './text.tsx'
 
 /** Each file the program could not use, with what is wrong and where. The rest of the vault is loaded. */
 export function Faults({ faults }: { faults: readonly Fault[] }) {
@@ -25,32 +29,54 @@ export function Faults({ faults }: { faults: readonly Fault[] }) {
   )
 }
 
-const OUTCOME_WORDS = { won: 'won', overtime: 'done in overtime', gaveUp: 'gave up' } as const
+/** How a finished bet is named in a row, in lower case. */
+export const OUTCOME_SHORT = { won: 'won', overtime: 'overtime', gaveUp: 'gave up' } as const
 
-/** The Bets tab: what is live, and what finished today. */
-export function BetsPage({ vault, now }: { vault: VaultState; now: Date }) {
+/** A finished bet on one line: what it was, the estimate against what it took, and how it ended. */
+export function FinishedRow({ bet, onOpen }: { bet: Bet; onOpen?: (bet: Bet) => void }) {
+  return (
+    <li
+      className="finished"
+      data-row
+      tabIndex={0}
+      data-outcome={bet.outcome}
+      onClick={() => onOpen?.(bet)}
+      onKeyDown={(event) => {
+        if (event.target !== event.currentTarget) return
+        if (event.key === 'Enter' && onOpen) {
+          event.preventDefault()
+          onOpen(bet)
+        } else if (event.key === 'Escape') event.currentTarget.blur()
+      }}
+    >
+      <span className="finished-text selectable">
+        <Inline text={bet.text} />
+      </span>
+      <span className="soft num">
+        {formatShort(bet.allocated)}, {bet.outcome === 'gaveUp' ? 'stopped at' : 'took'} {formatShort(bet.actual ?? 0)}
+      </span>
+      <span className="finished-outcome">{bet.outcome ? OUTCOME_SHORT[bet.outcome] : ''}</span>
+    </li>
+  )
+}
+
+/** The Bets tab: the composer, the bets that are live, and what finished today. */
+export function BetsPage({ composer, onOpenFinished }: { composer?: Ref<ComposerHandle>; onOpenFinished?: (bet: Bet) => void }) {
+  const { vault, now } = useUi()
   const live = liveBets(vault)
   const today = finishedOn(vault, now)
 
   return (
     <main className="screen bets" data-arrow-nav>
       <Faults faults={vault.faults} />
+      <Composer ref={composer} />
 
       {live.length > 0 && (
-        <section className="group" aria-labelledby="live-title">
-          <h2 id="live-title">Live</h2>
-          <ul className="rows">
-            {live.map((bet) => (
-              <li key={bet.id} data-row tabIndex={0}>
-                <span className="row-text selectable">{plainInline(bet.text)}</span>
-                <span className="num">
-                  {formatRemaining(remaining(bet, now))}
-                  {isPaused(bet) ? ' paused' : ''}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <ul className="cards" aria-label="Live bets">
+          {live.map((bet) => (
+            <BetCard key={bet.id} bet={bet} />
+          ))}
+        </ul>
       )}
 
       {today.length > 0 && (
@@ -58,19 +84,13 @@ export function BetsPage({ vault, now }: { vault: VaultState; now: Date }) {
           <h2 id="today-title">Finished today</h2>
           <ul className="rows">
             {today.map((bet) => (
-              <li key={bet.id} data-row tabIndex={0}>
-                <span className="row-text selectable">{plainInline(bet.text)}</span>
-                <span className="soft num">
-                  {formatShort(bet.allocated)}, took {formatShort(bet.actual ?? 0)}
-                </span>
-                <span>{bet.outcome ? OUTCOME_WORDS[bet.outcome] : ''}</span>
-              </li>
+              <FinishedRow key={bet.id} bet={bet} onOpen={onOpenFinished} />
             ))}
           </ul>
         </section>
       )}
 
-      {live.length === 0 && today.length === 0 && vault.faults.length === 0 && <p className="soft">No bet is running, and none has finished today.</p>}
+      {live.length === 0 && today.length === 0 && <p className="soft">No bet is running. Say what you could do, and in how long.</p>}
     </main>
   )
 }

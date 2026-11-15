@@ -168,7 +168,30 @@ td.keys { white-space: nowrap; }
 
     <section id="built">
       <h2>Built so far</h2>
-      <p>M0 to M2 landed on 15 November 2026. The newest is first. Where a “done when” needs your own data or your own hands, that part is listed as yours to try.</p>
+      <p>M0 to M3 landed on 15 November 2026. The newest is first. Where a “done when” needs your own data or your own hands, that part is listed as yours to try.</p>
+
+      <h3>M3: the loop</h3>
+      <dl class="rules">
+        <div><dt>The Bets tab</dt><dd>The composer starts as one line and shows the estimate once there are words, and the project and Start once there is an estimate. Pool lines are suggested as you type, and past bets with <kbd>Ctrl+H</kbd>, each with what it took last time. The project field shows its best match in grey, and <kbd>Tab</kbd> takes it. A bet made from a pool line hides the line. Live bets are cards with the time left, a line that empties, and Pause, Done, Give up and Focus. What finished today is listed under them.</dd></div>
+        <div><dt>Focus mode</dt><dd>The bet's text in the titlebar, the clock in the display face with each figure in a cell of one width, the line that empties, and the scratchpad. <kbd>S</kbd> swaps the scratchpad for the project's notes and back. It opens when a bet starts, and it is still open after a restart.</dd></div>
+        <div><dt>The scratchpad</dt><dd>On CodeMirror 6, in <code>src/editor</code>. Keywords are coloured as typed, the rest of a keyword shows in grey after a bullet, <kbd>Tab</kbd> takes it and <kbd>Esc</kbd> waves it off. <kbd>Enter</kbd> continues the list and steps out of it on an empty item, and <kbd>Tab</kbd> and <kbd>Shift+Tab</kbd> move lines in and out. A line too long for the window carries on under its own words. Notes save 700 milliseconds after typing stops, and at once on leaving, on ending the bet and on swapping to the project's notes. A change from outside takes the text's place only when nothing typed is unsaved.</dd></div>
+        <div><dt>The outline</dt><dd><kbd>O</kbd> in focus mode draws the notes as a tree that folds, with boxes that tick, links that open in your browser and code set apart. <kbd>W</kbd> goes back to writing.</dd></div>
+        <div><dt>When a bet ends</dt><dd>Done and Give up ask first. Then a sheet shows the outcome, the estimate against the actual, pauses, wins, a place for the artifact, TODOs and questions ticked for the pool with ideas left to choose, lessons to keep in the project's notes, and the project's next bet filled in from a <code>next:</code> line, to start now or save for later. A bet that was given up can be tried again from it.</dd></div>
+        <div><dt>The status bar</dt><dd>The vault's name, the running bet's clock when the Bets tab is not showing, a line that says what just happened, and the <code>10K</code> mark.</dd></div>
+        <div><dt>Tests</dt><dd>The 20 cases of <code>outline_editing_test.dart</code> pass against the functions the editor's keys call, in <code>src/editor/outline-editing.test.ts</code>. Its last case is a Flutter widget test and has nothing to stand against here. 197 cases in all.</dd></div>
+      </dl>
+      <h3>How M3's “done when” was checked</h3>
+      <dl class="rules">
+        <div><dt>With no mouse</dt><dd>In the browser preview, on a vault in memory, from keys alone: <kbd>/</kbd>, a bet, <kbd>Tab</kbd>, an estimate, <kbd>Enter</kbd>, a nested outline with keywords finished by <kbd>Tab</kbd>, <kbd>Esc</kbd>, <kbd>Space</kbd> to pause and again to resume, <kbd>D</kbd> and <kbd>Enter</kbd>, the artifact, the TODO sent to the pool, and <kbd>Esc</kbd>. The bet's file then held the outcome, the artifact and the notes.</dd></div>
+        <div><dt>At 400 and 500 wide</dt><dd>Nothing stuck out of the window at 360, 400 or 500 wide on the Bets tab with the composer open.</dd></div>
+        <div><dt>Yours to try</dt><dd>The same loop in the real window on your own vault, and how the colours of the kinds of line sit beside the gold.</dd></div>
+      </dl>
+      <h3>What differs from the plan in M3</h3>
+      <dl class="rules">
+        <div><dt>Where the focus starts when asked</dt><dd>On Done the focus starts on Mark done, as in the web app, so <kbd>D</kbd> then <kbd>Enter</kbd> marks a bet done and neither key does it alone. On Give up it starts on Keep going. The house rule puts the focus on Cancel for what cannot be undone. Say if Done should follow it too.</dd></div>
+        <div><dt>Two keys the plan does not list</dt><dd><kbd>O</kbd> for the outline in focus mode and <kbd>Ctrl+H</kbd> for past bets in the composer. Both were buttons only in the web app, and every action has to have a key.</dd></div>
+        <div><dt>Left for later milestones</dt><dd>The details of a finished bet (M4), the “when” field on Done and the time away (M5), how a project's estimates run under the estimate (M6), an agent's card (M7).</dd></div>
+      </dl>
 
       <h3>M2: the vault</h3>
       <dl class="rules">

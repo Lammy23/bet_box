@@ -12,6 +12,7 @@ import { App } from './app/App.tsx'
 import { actLikeADesktopApp } from './app/desktop.ts'
 import './app/styles.css'
 import './app/frame.css'
+import './app/screens.css'
 import { getSettings, showSettingsOnPage } from './settings.ts'
 import { fontsOf, fontsReady } from './theme.ts'
 

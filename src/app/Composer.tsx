@@ -1,0 +1,233 @@
+import { useImperativeHandle, useMemo, useRef, useState, type KeyboardEvent, type Ref } from 'react'
+import { flushSync } from 'react-dom'
+import { type BetSuggestion, poolItemMatching, suggestBets, suggestFromPool } from '../core/bet-suggestions.ts'
+import { formatShort } from '../core/durations.ts'
+import type { PoolItem } from '../core/pool-item.ts'
+import { finishedBets, poolLines, projectsIn } from '../vault/store.ts'
+import { BusyButton } from './BusyButton.tsx'
+import { startBetNow, useUi } from './doing.ts'
+import { EstimateField, ProjectField, readEstimate } from './fields.tsx'
+import { Inline } from './text.tsx'
+
+export interface ComposerHandle {
+  /** Put the caret in the first field, ready for a new bet. */
+  focus: () => void
+}
+
+/** "bet 45m, took 1h 5m, 3 times": what happened the last time these words were bet on. */
+function lastTime(history: BetSuggestion): string {
+  const parts = [`bet ${formatShort(history.lastAllocated)}`]
+  if (history.lastActual !== null) parts.push(`took ${formatShort(history.lastActual)}`)
+  parts.push(history.times === 1 ? 'once' : `${history.times} times`)
+  return parts.join(', ')
+}
+
+interface Suggestion {
+  key: string
+  text: string
+  about: string
+  from?: PoolItem
+  history: BetSuggestion | null
+}
+
+/**
+ * "I bet I could ⟨text⟩ in ⟨estimate⟩". It starts as one line, and shows
+ * the estimate once there are words, and the project and Start once there
+ * is an estimate. While typing, lines from the pool are suggested, and past
+ * bets on request, each with what it took last time. Tab goes from field to
+ * field, and Enter starts the bet from any of them.
+ */
+export function Composer({ ref }: { ref?: Ref<ComposerHandle> }) {
+  const ui = useUi()
+  const { store, vault } = ui
+  const [text, setText] = useState('')
+  const [estimate, setEstimate] = useState('')
+  const [projectId, setProjectId] = useState<string | null>(null)
+  // The pool line the words came from, when one was picked. Betting uses it up.
+  const [from, setFrom] = useState<PoolItem | null>(null)
+  const [source, setSource] = useState<'pool' | 'history'>('pool')
+  const [open, setOpen] = useState(false)
+  const [picked, setPicked] = useState(-1)
+  const [problem, setProblem] = useState<string | null>(null)
+  const textRef = useRef<HTMLInputElement>(null)
+  const estimateRef = useRef<HTMLInputElement>(null)
+  const starting = useRef(false)
+
+  useImperativeHandle(ref, () => ({ focus: () => textRef.current?.focus() }))
+
+  const projects = useMemo(() => projectsIn(vault, 'live'), [vault])
+  const max = vault.settings.maxBet
+  const read = readEstimate(estimate, max)
+  const hasText = text.trim() !== ''
+  const showEstimate = hasText || estimate !== ''
+  const showRest = showEstimate && (read.length !== null || projectId !== null)
+
+  const suggestions = useMemo<Suggestion[]>(() => {
+    if (!open) return []
+    if (source === 'history') return suggestBets(text, finishedBets(vault)).map((history) => ({ key: `h-${history.text}`, text: history.text, about: lastTime(history), history }))
+    return suggestFromPool(text, poolLines(vault), finishedBets(vault)).map((found) => ({
+      key: `p-${found.item.id}`,
+      text: found.text,
+      about: found.history ? `From the pool, ${lastTime(found.history)}` : 'From the pool',
+      from: found.item,
+      history: found.history,
+    }))
+  }, [open, source, text, vault])
+  const at = picked >= 0 && picked < suggestions.length ? picked : -1
+
+  const take = (suggestion: Suggestion) => {
+    // Every field shows at once, so the estimate can take the caret and the next key lands in it.
+    flushSync(() => {
+      setText(suggestion.text)
+      setFrom(suggestion.from ?? null)
+      setOpen(false)
+      setPicked(-1)
+    })
+    if (suggestion.history && estimate.trim() === '') setEstimate(formatShort(Math.min(suggestion.history.lastAllocated, max)))
+    if (suggestion.from?.projectId !== undefined && projects.some((project) => project.id === suggestion.from!.projectId)) setProjectId(suggestion.from.projectId)
+    estimateRef.current?.focus()
+  }
+
+  const canStart = hasText && read.length !== null
+  const start = async () => {
+    // Enter and the button can both ask at once. One bet is started.
+    if (!canStart || read.length === null || starting.current) return
+    starting.current = true
+    setProblem(null)
+    try {
+      // A pool line typed out in full is used up just as one that was picked.
+      const line = from ?? poolItemMatching(text, poolLines(vault))
+      const bet = await startBetNow(store, { text, allocated: read.length, projectId: projectId ?? undefined, from: line ?? undefined })
+      setText('')
+      setEstimate('')
+      setFrom(null)
+      setOpen(false)
+      ui.started(bet)
+    } catch (failure) {
+      setProblem(failure instanceof Error ? failure.message : String(failure))
+    } finally {
+      starting.current = false
+    }
+  }
+
+  const onTextKey = (event: KeyboardEvent<HTMLInputElement>) => {
+    if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && suggestions.length > 0) {
+      event.preventDefault()
+      const count = suggestions.length
+      setPicked(event.key === 'ArrowDown' ? (at + 1) % count : at <= 0 ? count - 1 : at - 1)
+    } else if (event.key === 'Enter') {
+      event.preventDefault()
+      if (at >= 0) take(suggestions[at])
+      else if (canStart) void start()
+      else if (hasText) estimateRef.current?.focus()
+    } else if (event.key === 'Escape') {
+      if (open && suggestions.length > 0) {
+        // The first Esc puts the suggestions away. The next one leaves the field.
+        event.preventDefault()
+        event.stopPropagation()
+        setOpen(false)
+        setPicked(-1)
+      }
+    } else if (event.key.toLowerCase() === 'h' && event.ctrlKey && !event.altKey && !event.shiftKey) {
+      // Past bets, on request.
+      event.preventDefault()
+      setSource((now) => (now === 'history' && open ? 'pool' : 'history'))
+      setOpen(true)
+      setPicked(-1)
+    }
+  }
+
+  return (
+    <form
+      className="composer"
+      aria-label="New bet"
+      onSubmit={(event) => {
+        event.preventDefault()
+        void start()
+      }}
+    >
+      <div className="composer-text">
+        <input
+          ref={textRef}
+          className="composer-input"
+          name="bet"
+          aria-label="I bet I could"
+          autoComplete="off"
+          placeholder="I bet I could…"
+          value={text}
+          onChange={(event) => {
+            setText(event.target.value)
+            setFrom(null)
+            setSource('pool')
+            setOpen(true)
+            setPicked(-1)
+          }}
+          onFocus={() => setOpen(true)}
+          onBlur={() => setOpen(false)}
+          onKeyDown={onTextKey}
+        />
+        <button
+          type="button"
+          className="btn btn-quiet"
+          tabIndex={-1}
+          title="Past bets (Ctrl+H)"
+          aria-pressed={open && source === 'history'}
+          // The field keeps the focus, so the list stays open.
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={() => {
+            setSource((now) => (now === 'history' && open ? 'pool' : 'history'))
+            setOpen(true)
+            textRef.current?.focus()
+          }}
+        >
+          History
+        </button>
+      </div>
+
+      {open && (suggestions.length > 0 || source === 'history') && (
+        <ul className="picks" role="listbox" aria-label={source === 'history' ? 'Past bets' : 'From the pool'}>
+          {suggestions.map((suggestion, index) => (
+            <li key={suggestion.key} role="option" aria-selected={index === at} onMouseDown={(event) => event.preventDefault()} onMouseMove={() => setPicked(index)} onClick={() => take(suggestion)}>
+              <span className="pick-text">
+                <Inline text={suggestion.text} />
+              </span>
+              <span className="soft num">{suggestion.about}</span>
+            </li>
+          ))}
+          {suggestions.length === 0 && <li className="soft">{finishedBets(vault).length === 0 ? 'No bet has finished yet.' : 'No past bet matches.'}</li>}
+        </ul>
+      )}
+
+      {showEstimate && (
+        <EstimateField
+          ref={estimateRef}
+          value={estimate}
+          onChange={setEstimate}
+          max={max}
+          quickPicks
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') {
+              event.preventDefault()
+              void start()
+            }
+          }}
+        />
+      )}
+
+      {showRest && (
+        <div className="composer-rest">
+          <ProjectField projects={projects} value={projectId} onChange={setProjectId} onEnter={() => void start()} />
+          <BusyButton type="submit" className="btn btn-primary" disabled={!canStart} onClick={() => {}}>
+            Start
+          </BusyButton>
+        </div>
+      )}
+
+      {problem && (
+        <p className="problem" role="alert">
+          {problem}
+        </p>
+      )}
+    </form>
+  )
+}

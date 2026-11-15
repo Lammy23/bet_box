@@ -11,12 +11,17 @@ import { describe, expect, it } from 'vitest'
  */
 const dir = join(import.meta.dirname, '.')
 const read = (file: string) => readFileSync(join(dir, file), 'utf8')
-const sheets = ['styles.css', 'frame.css'].map((file) => ({ file, css: read(file) }))
+const sheets = ['styles.css', 'frame.css', 'screens.css'].map((file) => ({ file, css: read(file) }))
 const screens = readdirSync(dir).filter((file) => file.endsWith('.tsx'))
 
 describe('the pointer', () => {
-  it('is never the pointing hand: that is for links to the web', () => {
-    for (const { file, css } of sheets) expect(css, `${file} has cursor: pointer`).not.toMatch(/cursor:\s*pointer/)
+  it('is the pointing hand on a link to the web and on nothing else', () => {
+    for (const { file, css } of sheets) {
+      // The one rule that may have it is the one that draws a link.
+      const rest = css.replace(/^\.link \{[^}]*\}/m, '')
+      expect(rest, `${file} has cursor: pointer on something that is not a link`).not.toMatch(/cursor:\s*pointer/)
+    }
+    expect(read('screens.css')).toMatch(/^\.link \{[^}]*cursor: pointer;/m)
   })
 })
 

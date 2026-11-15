@@ -91,7 +91,7 @@ export function ImportReport({ plan, onClose }: { plan: ImportPlan; onClose: () 
         )}
       </div>
       <div className="actions">
-        <button type="button" className="btn btn-primary" autoFocus onClick={onClose}>
+        <button type="button" className="btn btn-primary" data-autofocus onClick={onClose}>
           Done
         </button>
       </div>

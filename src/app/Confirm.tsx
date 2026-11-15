@@ -23,11 +23,16 @@ export function Panel({
   light?: boolean
 }) {
   const ref = useRef<HTMLDialogElement>(null)
+  // Where the keyboard was before the panel was drawn, noted before anything inside the panel can take the focus.
+  const [before] = useState(() => (document.activeElement instanceof HTMLElement ? document.activeElement : null))
 
   useEffect(() => {
     const dialog = ref.current
-    const before = document.activeElement instanceof HTMLElement ? document.activeElement : null
-    if (dialog && !dialog.open) dialog.showModal()
+    if (dialog && !dialog.open) {
+      dialog.showModal()
+      // Opening a dialog puts the focus on its first control. The one marked to have it gets it.
+      dialog.querySelector<HTMLElement>('[data-autofocus]')?.focus()
+    }
     return () => {
       dialog?.close()
       // Back to where the keyboard was, if that is still there.
@@ -92,7 +97,7 @@ export function Confirm({ title, children, action, busyLabel, danger = false, on
         </p>
       )}
       <div className="actions">
-        <button type="button" className="btn" autoFocus onClick={onCancel}>
+        <button type="button" className="btn" data-autofocus onClick={onCancel}>
           Cancel
         </button>
         <BusyButton

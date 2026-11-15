@@ -1,0 +1,627 @@
+/*
+ * What the pages hold: the composer, live bets, focus mode, the scratchpad
+ * and the sheets that open over them. Loaded after frame.css. Every colour
+ * is a token from styles.css.
+ */
+
+/* ---- small things used in more than one place ----------------------------- */
+
+/* A link to the web. It opens in the browser, and is the one thing that takes the pointing hand. */
+.link {
+  color: var(--accent-ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+code {
+  padding: 0 var(--s1);
+  font: 12px var(--font-mono);
+  background: var(--hover);
+  border-radius: 3px;
+}
+
+.overtime {
+  color: var(--overtime);
+}
+
+.icon-btn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  color: var(--ink-soft);
+  background: none;
+  border: 0;
+  border-radius: var(--radius);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .icon-btn:hover {
+    color: var(--ink);
+    background: var(--hover);
+  }
+}
+
+/* A row or a card the keyboard is on. The ring sits just inside, so it is never cut off at the window's edge. */
+[data-row]:focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: -2px;
+  border-radius: var(--radius);
+}
+
+/* Things to pick from under a field: suggestions for a bet, projects that match. */
+.picks {
+  list-style: none;
+  margin: 0;
+  padding: var(--s1);
+  background: var(--raised);
+  border: 1px solid var(--rule-strong);
+  border-radius: 6px;
+}
+
+.picks li {
+  display: grid;
+  gap: 0 var(--s3);
+  min-height: var(--row);
+  padding: var(--s1) var(--s2);
+  border-radius: var(--radius);
+}
+
+.picks li[aria-selected="true"] {
+  background: var(--selected);
+}
+
+.pick-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* What Tab would finish, in grey after what was typed. */
+.n-ghost {
+  color: var(--ink-soft);
+  opacity: 0.7;
+}
+
+/* A field whose best match shows in grey after the caret. The line under the field's text is laid over it. */
+.ghosted {
+  position: relative;
+  display: grid;
+}
+
+.ghosted > input {
+  grid-area: 1 / 1;
+}
+
+.ghost-line {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 0 calc(var(--s2) + 1px);
+  overflow: hidden;
+  white-space: pre;
+  pointer-events: none;
+}
+
+.ghost-typed {
+  visibility: hidden;
+}
+
+.ghost-line kbd {
+  margin-left: var(--s2);
+}
+
+/* ---- the composer ---------------------------------------------------------- */
+
+.composer {
+  display: grid;
+  gap: var(--s2);
+  min-width: 0;
+}
+
+.composer-text {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+  border-bottom: 1px solid var(--rule-strong);
+}
+
+.composer-text:focus-within {
+  border-bottom-color: var(--accent-ink);
+}
+
+/* The one line everything starts from. It is a little larger than the rest, and has no box round it. */
+.composer-input {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  padding: 0;
+  font-size: 15px;
+  background: none;
+  border: 0;
+  outline: none;
+}
+
+.composer-input::placeholder {
+  color: var(--ink-soft);
+}
+
+.composer-rest {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s2);
+}
+
+/* Start sits level with the field beside it, under the height of that field's label. */
+.composer-rest > .btn {
+  margin-top: 22px;
+}
+
+.composer-rest > .field {
+  flex: 1;
+}
+
+.estimate-field input {
+  flex: 0 1 96px;
+}
+
+/* ---- live bets -------------------------------------------------------------- */
+
+.cards {
+  display: grid;
+  gap: var(--s2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.card {
+  display: grid;
+  gap: var(--s2);
+  min-width: 0;
+  padding: var(--s3);
+  background: var(--raised);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+}
+
+.card[data-row]:focus-visible {
+  border-radius: 6px;
+}
+
+.card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s3);
+}
+
+.card-text {
+  min-width: 0;
+  font-weight: 500;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.card-about {
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card-actions,
+.focus-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.card-gap {
+  flex: 1;
+}
+
+/* The time left. Gold while there is some, the colour of overtime once there is none, and soft while paused.
+   Each figure has a cell of one width, so nothing shifts as it counts. */
+.clock {
+  display: inline-flex;
+  flex: none;
+  color: var(--accent-ink);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.clock[data-state="overtime"] {
+  color: var(--overtime);
+}
+
+.clock[data-state="paused"] {
+  color: var(--ink-soft);
+}
+
+.clock-digit {
+  display: inline-block;
+  width: 0.64em;
+  text-align: center;
+}
+
+.card-clock {
+  font-size: 15px;
+  padding-top: 2px;
+}
+
+/* The line that empties as the time goes. */
+.timeline {
+  display: block;
+  height: 3px;
+  background: var(--rule-strong);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.timeline-left {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left;
+}
+
+.timeline[data-state="overtime"] .timeline-left {
+  background: var(--overtime);
+}
+
+.timeline[data-state="paused"] .timeline-left {
+  background: var(--ink-soft);
+}
+
+/* ---- finished bets, one to a line ------------------------------------------ */
+
+.finished {
+  flex-wrap: wrap;
+  padding-left: var(--s1);
+  padding-right: var(--s1);
+}
+
+.finished-text {
+  flex: 1 1 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.finished > .soft {
+  flex: 1;
+  font-size: 12px;
+}
+
+.finished-outcome {
+  font-size: 12px;
+  color: var(--accent-ink);
+}
+
+.finished[data-outcome="overtime"] .finished-outcome {
+  color: var(--overtime);
+}
+
+.finished[data-outcome="gaveUp"] .finished-outcome {
+  color: var(--ink-soft);
+}
+
+/* ---- focus mode: the clock, and under it the scratchpad --------------------- */
+
+.focus {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  min-height: 0;
+}
+
+.focus:focus {
+  outline: none;
+}
+
+.focus-clock {
+  display: grid;
+  gap: var(--s3);
+  justify-items: center;
+  padding: var(--s5) var(--gutter) var(--s3);
+}
+
+.focus-clock .timeline {
+  width: 100%;
+}
+
+/* The one large thing in the program, in the display face. */
+.clock-big {
+  font: var(--display-weight) calc(88px * var(--display-scale)) / 1 var(--font-display);
+  letter-spacing: 0;
+}
+
+.clock-big .clock-digit {
+  width: 0.46em;
+}
+
+:root:not([data-fonts="lammy"]) .clock-big .clock-digit {
+  width: 0.66em;
+}
+
+.focus-actions {
+  padding: 0 var(--gutter) var(--s3);
+  border-bottom: 1px solid var(--rule);
+}
+
+.focus-notes {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.scratchpad {
+  height: 100%;
+  cursor: text;
+}
+
+/* ---- the scratchpad's colours: each kind of line has its own ---------------- */
+
+.n-muted {
+  color: var(--ink-soft);
+}
+
+.n-keyword {
+  font-weight: 700;
+}
+
+.n-kind-step {
+  color: var(--step);
+}
+
+.n-kind-problem {
+  color: var(--problem);
+}
+
+.n-kind-attempt {
+  color: var(--attempt);
+}
+
+.n-kind-solution {
+  color: var(--solution);
+}
+
+.n-kind-todo,
+.n-todo-word {
+  color: var(--todo);
+  font-weight: 700;
+}
+
+.n-kind-question {
+  color: var(--question);
+}
+
+.n-kind-record {
+  color: var(--record);
+}
+
+.n-kind-next {
+  color: var(--accent-ink);
+}
+
+.n-kind-done {
+  color: var(--ink-soft);
+}
+
+.n-done {
+  color: var(--ink-soft);
+  text-decoration: line-through;
+}
+
+.n-heading,
+.n-bold {
+  font-weight: 700;
+}
+
+.n-italic {
+  font-style: italic;
+}
+
+.n-quote {
+  color: var(--ink-soft);
+}
+
+.n-code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  background: var(--hover);
+}
+
+.n-link {
+  color: var(--accent-ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.n-box {
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+
+.n-box-done {
+  color: var(--solution);
+}
+
+/* ---- the notes drawn as an outline ------------------------------------------ */
+
+.outline {
+  list-style: none;
+  margin: 0;
+  padding: var(--s3) 0;
+  line-height: 1.6;
+}
+
+.outline-empty {
+  padding: var(--s3) var(--gutter);
+}
+
+.outline-line {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s1);
+  min-width: 0;
+  padding-right: var(--gutter);
+}
+
+.outline-fold {
+  flex: none;
+  display: grid;
+  place-items: center;
+  align-self: flex-start;
+  width: 16px;
+  height: 21px;
+  padding: 0;
+  color: var(--ink-soft);
+  background: none;
+  border: 0;
+}
+
+.outline-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.outline-heading {
+  margin-top: var(--s2);
+  font-weight: 700;
+}
+
+.outline-h1 {
+  font-size: 15px;
+}
+
+.outline-done .outline-text {
+  color: var(--ink-soft);
+  text-decoration: line-through;
+}
+
+.outline-quote {
+  padding-left: var(--s2);
+  color: var(--ink-soft);
+  border-left: 2px solid var(--rule-strong);
+}
+
+.outline-box {
+  margin: 0 var(--s2) 0 0;
+  accent-color: var(--accent);
+  vertical-align: -2px;
+}
+
+.outline-code {
+  flex: 1;
+  min-width: 0;
+  margin: var(--s1) 0;
+  padding: var(--s2);
+  font: 12px/1.5 var(--font-mono);
+  background: var(--chrome);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  overflow-x: auto;
+}
+
+.outline-code code {
+  padding: 0;
+  background: none;
+}
+
+.outline-rule {
+  flex: 1;
+  align-self: center;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--rule-strong);
+}
+
+/* ---- what a bet came to: a sheet over the window ---------------------------- */
+
+.sheet {
+  width: min(440px, calc(100vw - 2 * var(--s3)));
+}
+
+.sheet[open] {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+.sheet-body {
+  display: grid;
+  gap: var(--s4);
+  min-height: 0;
+  padding: var(--s4);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.sheet-body h3 {
+  font: 600 13px var(--font-body);
+}
+
+.sheet-actions {
+  padding: var(--s3) var(--s4);
+  border-top: 1px solid var(--rule);
+}
+
+/* A moment: the outcome, in the display face. */
+.outcome {
+  font: var(--display-weight) calc(34px * var(--display-scale)) / var(--display-leading) var(--font-display);
+  letter-spacing: var(--display-tracking);
+  color: var(--accent-ink);
+}
+
+.outcome[data-outcome="overtime"] {
+  color: var(--overtime);
+}
+
+.outcome[data-outcome="gaveUp"] {
+  color: var(--ink-soft);
+}
+
+.wins,
+.ticks {
+  display: grid;
+  gap: var(--s1);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ticks label {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s2);
+  min-height: 24px;
+}
+
+.ticks input {
+  flex: none;
+  margin: 0;
+  accent-color: var(--accent);
+  translate: 0 2px;
+}
+
+.next-bet {
+  padding-top: var(--s3);
+  border-top: 1px solid var(--rule);
+}
+
+.park-input {
+  height: var(--row);
+  padding: 0 var(--s2);
+  background: var(--ground);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+}
+
+.status-said {
+  color: var(--ink);
+}
