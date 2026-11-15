@@ -1,9 +1,13 @@
+mod alarm;
+mod away;
 mod vault;
 mod watch;
 
 use serde::Serialize;
 use std::path::Path;
-use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
 use tauri::{AppHandle, Emitter, Manager, PhysicalPosition, PhysicalRect, PhysicalSize, State, WebviewWindow};
 
 /// How wide the column opens, in logical pixels. Its least size is in tauri.conf.json.
@@ -124,12 +128,60 @@ fn export_read(path: String) -> Result<String, String> {
   vault::read_export(Path::new(&path))
 }
 
+/// Whether the column has been shown since the program started.
+#[derive(Default)]
+struct Shown(AtomicBool);
+
+/// The page has drawn its first screen, in its own theme and faces: show the
+/// column. Until then the window is kept hidden, so it is never seen in
+/// another theme for a moment.
+#[tauri::command]
+fn column_ready(app: AppHandle, shown: State<Shown>) -> Result<(), String> {
+  if shown.0.swap(true, Ordering::SeqCst) {
+    return Ok(());
+  }
+  match app.get_webview_window("main") {
+    Some(window) => window.show().map_err(|error| error.to_string()),
+    None => Ok(()),
+  }
+}
+
+/// When each of the person's running bets runs out of estimate, in
+/// milliseconds since 1970, how often to ring again in overtime, in minutes
+/// (0 for never), and whether sound is on.
+#[tauri::command]
+fn alarm_set(alarm: State<alarm::Alarm>, run_outs: Vec<u64>, repeat_minutes: u64, sound: bool) {
+  alarm.set(alarm::Schedule { run_outs, repeat_ms: repeat_minutes * 60_000, sound });
+}
+
+/// Play the chime once, to hear what it is.
+#[tauri::command]
+fn alarm_test() -> bool {
+  alarm::chime()
+}
+
+/// How long with no key or mouse counts as away, in seconds. 0 stops the watching.
+#[tauri::command]
+fn away_watch(watch: State<Arc<Mutex<away::AwayWatch>>>, seconds: u64) -> Result<(), String> {
+  watch.lock().map_err(|error| error.to_string())?.threshold_ms = seconds * 1000;
+  Ok(())
+}
+
+/// Leave the program: every window goes, and the clock of a live bet keeps counting in its file.
+#[tauri::command]
+fn quit(app: AppHandle) {
+  app.exit(0);
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
   tauri::Builder::default()
     .plugin(tauri_plugin_dialog::init())
     .plugin(tauri_plugin_opener::init())
+    .plugin(tauri_plugin_global_shortcut::Builder::new().build())
     .manage(Watching::default())
+    .manage(Shown::default())
+    .manage(alarm::Alarm::start())
     .setup(|app| {
       if cfg!(debug_assertions) {
         app.handle().plugin(
@@ -139,14 +191,28 @@ pub fn run() {
         )?;
       }
       // The window is made hidden, so that it is first seen where it belongs
-      // and not moving there. One that cannot be placed still opens, where
-      // the system puts it.
+      // and not moving there, and in its own theme. One that cannot be placed
+      // still opens, where the system puts it. The page asks for it to be
+      // shown once it has drawn (column_ready). If the page never does, the
+      // window is shown anyway, so a fault in the page cannot leave the
+      // program running with nothing to see.
       if let Some(window) = app.get_webview_window("main") {
         if let Err(error) = place_column(&window) {
           log::warn!("the column could not be placed: {error}");
         }
-        window.show()?;
+        let handle = app.handle().clone();
+        std::thread::spawn(move || {
+          std::thread::sleep(Duration::from_millis(2500));
+          if !handle.state::<Shown>().0.swap(true, Ordering::SeqCst) {
+            let _ = window.show();
+          }
+        });
       }
+      // Tell every window when the person comes back from being away.
+      let handle = app.handle().clone();
+      app.manage(away::start(move |stretch| {
+        let _ = handle.emit("away-back", stretch);
+      }));
       Ok(())
     })
     .invoke_handler(tauri::generate_handler![
@@ -157,7 +223,12 @@ pub fn run() {
       vault_read_file,
       vault_write_file,
       vault_remove_file,
-      export_read
+      export_read,
+      column_ready,
+      alarm_set,
+      alarm_test,
+      away_watch,
+      quit
     ])
     .run(tauri::generate_context!())
     .expect("error while building tauri application");

@@ -144,3 +144,34 @@ describe('where a pool line stands, given the bets', () => {
     expect(openTickets('p', pool, betsOf(live)).map((item) => item.id)).toEqual(['a', 'e'])
   })
 })
+
+describe('when a finish is recorded, and when the alarm rings', () => {
+  const parse = (text: string) => (/^(\d+)m$/.test(text) ? Number(text.slice(0, -1)) * 60_000 : null)
+
+  it('reads nothing or "now" as now, and a length as that long ago', async () => {
+    const { finishMoment } = await import('./bet-machine.ts')
+    expect(finishMoment('', at(40), parse)).toEqual(at(40))
+    expect(finishMoment(' Now ', at(40), parse)).toEqual(at(40))
+    expect(finishMoment('10m', at(40), parse)).toEqual(at(30))
+    expect(finishMoment('10m ago', at(40), parse)).toEqual(at(30))
+    expect(finishMoment('soon', at(40), parse)).toBeNull()
+  })
+
+  it('rings when a running bet runs out, pauses taken into account, and never for one that is paused or finished', async () => {
+    const { runsOutAt, pauseBet, resumeBet } = await import('./bet-machine.ts')
+    const bet = startBet({ text: 'read', allocated: minutes(30), now: t0 })
+    expect(runsOutAt(bet)).toEqual(at(30))
+    const paused = pauseBet(bet, at(10))
+    expect(runsOutAt(paused)).toBeNull()
+    expect(runsOutAt(resumeBet(paused, at(15)))).toEqual(at(35))
+    expect(runsOutAt(finishBet(bet, at(20)))).toBeNull()
+  })
+
+  it('keeps the alarm and the time away among the rules of bets', async () => {
+    const { DEFAULT_SETTINGS, settingsFromJson, settingsToJson } = await import('./bet-settings.ts')
+    expect(DEFAULT_SETTINGS).toMatchObject({ alarm: true, alarmRepeatMinutes: 10, awayMinutes: 5 })
+    const chosen = { ...DEFAULT_SETTINGS, alarm: false, alarmRepeatMinutes: 30, awayMinutes: 0 }
+    expect(settingsFromJson(settingsToJson(chosen))).toEqual(chosen)
+    expect(settingsFromJson({ alarmRepeatMinutes: 7, awayMinutes: 9999 })).toMatchObject({ alarmRepeatMinutes: 10, awayMinutes: 240 })
+  })
+})

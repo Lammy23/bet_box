@@ -14,6 +14,31 @@ export interface Settings {
   fonts: string
   /** How large the whole program is drawn, in percent: one of `ZOOM_LEVELS`. */
   zoom: number
+  /** When the pill shows: while a bet is live and the column is put away, always while a bet is live, or never. */
+  pill: PillWhen
+  /** How solid the pill is while it rests, from 0.3 to 1. Under the pointer and in overtime it is always solid. */
+  pillOpacity: number
+  /** Where the pill was dragged to: its top right corner, in the screen's own pixels. Null where it opens by itself. */
+  pillPlace: { right: number; top: number } | null
+  /** The keys that work from any program, where the person has changed one. Null switches a key off. */
+  globalKeys: Partial<Record<GlobalKeyId, string | null>>
+}
+
+export const PILL_WHEN = ['away', 'always', 'never'] as const
+export type PillWhen = (typeof PILL_WHEN)[number]
+
+/** The four things a key can do from any program. */
+export const GLOBAL_KEYS = [
+  { id: 'column', label: 'Show the column, or put it away', about: "It comes up on the running bet's scratchpad.", fallback: 'Ctrl+Alt+B' },
+  { id: 'park', label: 'Park a thought', about: 'A one-line box where the pill sits. Enter saves it to the pool.', fallback: 'Ctrl+Alt+P' },
+  { id: 'done', label: 'Done on the running bet', about: 'The column comes up asking when.', fallback: 'Ctrl+Alt+D' },
+  { id: 'pause', label: 'Pause or resume the running bet', about: 'Nothing else changes.', fallback: 'Ctrl+Alt+Space' },
+] as const
+export type GlobalKeyId = (typeof GLOBAL_KEYS)[number]['id']
+
+/** The chord each of the four keys has now, or null for one that is switched off. */
+export function globalKeys(settings: Settings = current): Record<GlobalKeyId, string | null> {
+  return Object.fromEntries(GLOBAL_KEYS.map((key) => [key.id, key.id in settings.globalKeys ? (settings.globalKeys[key.id] ?? null) : key.fallback])) as Record<GlobalKeyId, string | null>
 }
 
 /**
@@ -23,7 +48,7 @@ export interface Settings {
 export const ZOOM_LEVELS = [50, 67, 75, 80, 90, 100, 110, 125, 150, 175, 200] as const
 
 const KEY = 'ibeticould.settings'
-const DEFAULTS: Settings = { theme: DEFAULT_THEME, accent: null, fonts: DEFAULT_FONTS, zoom: 100 }
+const DEFAULTS: Settings = { theme: DEFAULT_THEME, accent: null, fonts: DEFAULT_FONTS, zoom: 100, pill: 'away', pillOpacity: 0.6, pillPlace: null, globalKeys: {} }
 
 const listeners = new Set<() => void>()
 let current = load()
@@ -36,6 +61,18 @@ function load(): Settings {
     if (isHexColor(saved.accent)) settings.accent = saved.accent.toLowerCase()
     if (typeof saved.fonts === 'string' && FONT_THEMES.some((fonts) => fonts.id === saved.fonts)) settings.fonts = saved.fonts
     if (ZOOM_LEVELS.some((level) => level === saved.zoom)) settings.zoom = saved.zoom as number
+    if (PILL_WHEN.some((when) => when === saved.pill)) settings.pill = saved.pill as PillWhen
+    if (typeof saved.pillOpacity === 'number' && saved.pillOpacity >= 0.3 && saved.pillOpacity <= 1) settings.pillOpacity = saved.pillOpacity
+    const place = saved.pillPlace as { right?: unknown; top?: unknown } | null | undefined
+    if (place && typeof place.right === 'number' && typeof place.top === 'number') settings.pillPlace = { right: place.right, top: place.top }
+    if (saved.globalKeys && typeof saved.globalKeys === 'object') {
+      const chosen = saved.globalKeys as Partial<Record<GlobalKeyId, unknown>>
+      settings.globalKeys = {}
+      for (const key of GLOBAL_KEYS) {
+        const chord = chosen[key.id]
+        if (chord === null || (typeof chord === 'string' && chord !== '')) settings.globalKeys[key.id] = chord
+      }
+    }
   } catch {
     // No storage, or a damaged copy: the defaults will do.
   }
@@ -54,6 +91,15 @@ export function updateSettings(change: Partial<Settings>): void {
     // Without storage the choice lasts until the program is closed.
   }
   for (const listener of listeners) listener()
+}
+
+// The pill is a window of its own, with its own copy of these. A change made in one window is taken up by the other.
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (event) => {
+    if (event.key !== KEY) return
+    current = load()
+    for (const listener of listeners) listener()
+  })
 }
 
 /** Be told when a setting changes. Returns the way to stop being told. */

@@ -12,7 +12,16 @@ export interface BetSettings {
   ledgerWindow: number
   /** Whether a bet opens in focus mode as soon as it starts. */
   focusOnStart: boolean
+  /** Whether the clock chimes when one of the person's bets runs out of estimate. */
+  alarm: boolean
+  /** How often it chimes again while the bet stays in overtime, in minutes. 0 for never. */
+  alarmRepeatMinutes: number
+  /** How long with no key or mouse counts as being away, in minutes. 0 switches the question off. */
+  awayMinutes: number
 }
+
+/** The choices for how often the chime sounds again in overtime, in minutes. 0 is never. */
+export const ALARM_REPEATS = [0, 5, 10, 15, 30] as const
 
 /** An hour: past that, attention wanders and the bet stops meaning much. */
 export const DEFAULT_MAX_BET: Duration = HOUR
@@ -31,6 +40,9 @@ export const DEFAULT_SETTINGS: BetSettings = {
   poolFadeDays: 30,
   ledgerWindow: 20,
   focusOnStart: true,
+  alarm: true,
+  alarmRepeatMinutes: 10,
+  awayMinutes: 5,
 }
 
 /** The ranges each setting is kept within. */
@@ -39,6 +51,7 @@ export const SETTINGS_RANGE = {
   projectLimit: { min: 1, max: 20 },
   poolFadeDays: { min: 1, max: 365 },
   ledgerWindow: { min: 5, max: 200 },
+  awayMinutes: { min: 0, max: 240 },
 } as const
 
 export function poolFade(settings: BetSettings): Duration {
@@ -58,6 +71,9 @@ export function settingsFromJson(json: Record<string, unknown>): BetSettings {
     poolFadeDays: clamp(readInt(json.poolFadeDays, DEFAULT_SETTINGS.poolFadeDays), SETTINGS_RANGE.poolFadeDays),
     ledgerWindow: clamp(readInt(json.ledgerWindow, DEFAULT_SETTINGS.ledgerWindow), SETTINGS_RANGE.ledgerWindow),
     focusOnStart: typeof json.focusOnStart === 'boolean' ? json.focusOnStart : DEFAULT_SETTINGS.focusOnStart,
+    alarm: typeof json.alarm === 'boolean' ? json.alarm : DEFAULT_SETTINGS.alarm,
+    alarmRepeatMinutes: ALARM_REPEATS.find((minutes) => minutes === readInt(json.alarmRepeatMinutes, DEFAULT_SETTINGS.alarmRepeatMinutes)) ?? DEFAULT_SETTINGS.alarmRepeatMinutes,
+    awayMinutes: clamp(readInt(json.awayMinutes, DEFAULT_SETTINGS.awayMinutes), SETTINGS_RANGE.awayMinutes),
   }
 }
 
@@ -69,5 +85,8 @@ export function settingsToJson(settings: BetSettings): Record<string, unknown> {
     poolFadeDays: settings.poolFadeDays,
     ledgerWindow: settings.ledgerWindow,
     focusOnStart: settings.focusOnStart,
+    alarm: settings.alarm,
+    alarmRepeatMinutes: settings.alarmRepeatMinutes,
+    awayMinutes: settings.awayMinutes,
   }
 }

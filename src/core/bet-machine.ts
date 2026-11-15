@@ -99,6 +99,27 @@ function withoutResume(bet: Bet): Bet {
 }
 
 /**
+ * When a finish is to be recorded, from what was typed in the field that
+ * asks: nothing or "now" is now, and a length such as "10m" is that long
+ * ago. Null when what was typed is neither.
+ */
+export function finishMoment(typed: string, now: Date, parse: (text: string) => Duration | null): Date | null {
+  const text = typed.trim().toLowerCase()
+  if (text === '' || text === 'now') return now
+  const ago = parse(text.replace(/\s*ago$/, ''))
+  return ago === null ? null : new Date(now.getTime() - ago)
+}
+
+/**
+ * When the estimate of a running bet runs out, or null for one that is
+ * paused or finished: the alarm rings for a clock that is counting.
+ */
+export function runsOutAt(bet: Bet): Date | null {
+  if (!isActive(bet) || isPaused(bet)) return null
+  return new Date(bet.startedAt.getTime() + bet.pausedTotal + bet.allocated)
+}
+
+/**
  * A fresh bet with the same text, linked to `previous` as the next attempt.
  * The estimate can be changed; left alone, it is the one before. The
  * scratchpad comes along, so the new attempt starts where the last one got

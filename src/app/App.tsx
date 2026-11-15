@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react'
 import type { ImportPlan } from '../core/import.ts'
+import { getSettings } from '../settings.ts'
+import { themeOf } from '../theme.ts'
+import { columnReady } from './column.ts'
 import { Frame } from './Frame.tsx'
 import { ImportReport, type ChosenExport } from './importing.tsx'
 import { useArrowNav } from './keys.ts'
@@ -22,6 +25,11 @@ export function App() {
   useEffect(() => {
     void openAtStart().finally(() => setStarted(true))
   }, [])
+
+  // The window is kept hidden until the first screen is drawn, so it is never seen in another theme.
+  useEffect(() => {
+    if (started) void columnReady(themeOf(getSettings().theme).colors.ground)
+  }, [started])
 
   const open = async (path: string) => {
     await openVault(path)
