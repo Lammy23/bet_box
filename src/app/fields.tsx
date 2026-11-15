@@ -21,6 +21,7 @@ export function EstimateField({
   onChange,
   max,
   quickPicks = false,
+  autoFocus = false,
   onKeyDown,
   ref,
 }: {
@@ -28,6 +29,8 @@ export function EstimateField({
   onChange: (text: string) => void
   max: Duration
   quickPicks?: boolean
+  /** Whether the panel this is in puts the caret here when it opens. */
+  autoFocus?: boolean
   onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void
   ref?: Ref<HTMLInputElement>
 }) {
@@ -46,6 +49,7 @@ export function EstimateField({
           autoComplete="off"
           spellCheck={false}
           placeholder="45m"
+          data-autofocus={autoFocus || undefined}
           value={value}
           aria-invalid={error !== null}
           aria-describedby={error ? `${id}-error` : undefined}

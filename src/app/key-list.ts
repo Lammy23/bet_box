@@ -1,0 +1,137 @@
+/**
+ * Every key the program answers to, in one place, so none has to be
+ * remembered. The panel that F1 opens draws this, with the keys of the
+ * place you are in first. A key that is not here does nothing.
+ */
+
+/** Where a set of keys works. */
+export type Place = 'anywhere' | 'lists' | 'composer' | 'focus' | 'scratchpad' | 'pool' | 'projects' | 'ledger' | 'notes' | 'settings'
+
+export interface KeyRow {
+  /** Each key that does it. Any one of them will. */
+  keys: readonly string[]
+  does: string
+}
+
+export interface KeySection {
+  place: Place
+  title: string
+  rows: readonly KeyRow[]
+}
+
+export const KEY_SECTIONS: readonly KeySection[] = [
+  {
+    place: 'anywhere',
+    title: 'Anywhere',
+    rows: [
+      { keys: ['Ctrl+K', 'Ctrl+P'], does: 'Find anything: an action, a bet, a pool line, a project' },
+      { keys: ['1', '2', '3', '4'], does: 'Bets, Projects, Pool, Ledger' },
+      { keys: ['/', 'N'], does: 'Back to the known place: the Bets tab, with the caret in the composer' },
+      { keys: ['F'], does: 'Focus on the running bet' },
+      { keys: ['P'], does: 'Park a thought in the pool' },
+      { keys: ['F1', 'Ctrl+/', '?'], does: 'Every key' },
+      { keys: ['Ctrl+,', ','], does: 'Settings' },
+      { keys: ['Ctrl+=', 'Ctrl+-', 'Ctrl+0'], does: 'Zoom in, out, and back to 100%' },
+      { keys: ['Esc'], does: 'Step back out, one level at a time' },
+    ],
+  },
+  {
+    place: 'lists',
+    title: 'Lists',
+    rows: [
+      { keys: ['J', 'K', '↓', '↑'], does: 'Down and up through bets, lines, rows and projects' },
+      { keys: ['Enter'], does: 'Open it: focus mode, a finished bet, a bet on a line, the next bet' },
+      { keys: ['B'], does: 'Bet on it, or bet again' },
+      { keys: ['Space'], does: 'Pause or resume a running bet' },
+      { keys: ['D', 'G'], does: 'Done, or give up, after asking' },
+      { keys: ['Tab'], does: 'On to the next control, as everywhere' },
+    ],
+  },
+  {
+    place: 'composer',
+    title: 'Composer',
+    rows: [
+      { keys: ['Tab'], does: 'Next field: estimate, project, Start. In Project, take the match in grey' },
+      { keys: ['Enter'], does: 'Start the bet, from any field' },
+      { keys: ['↓', '↑'], does: 'Through the suggestions. In Project, another match' },
+      { keys: ['Ctrl+H'], does: 'Past bets, with what each took last time' },
+      { keys: ['Esc'], does: 'Put the suggestions away. In Project, put back the project there was' },
+    ],
+  },
+  {
+    place: 'focus',
+    title: 'Focus mode',
+    rows: [
+      { keys: ['Space'], does: 'Pause or resume' },
+      { keys: ['D', 'G'], does: 'Done, or give up, after asking' },
+      { keys: ['W'], does: 'Write in the notes' },
+      { keys: ['S'], does: "Swap to the project's notes and back" },
+      { keys: ['O'], does: 'Draw the notes as an outline, and back' },
+      { keys: ['Esc'], does: 'Leave the notes, then focus mode' },
+    ],
+  },
+  {
+    place: 'scratchpad',
+    title: 'Scratchpad',
+    rows: [
+      { keys: ['Tab', 'Shift+Tab'], does: 'Move the line in or out. After the first letters of a keyword, Tab finishes it' },
+      { keys: ['Enter'], does: 'Continue the list. On an empty item, step out of it' },
+      { keys: ['Esc'], does: 'Wave off a keyword in grey, then leave the notes' },
+    ],
+  },
+  {
+    place: 'pool',
+    title: 'Pool',
+    rows: [
+      { keys: ['Enter', 'B'], does: 'Bet on the line' },
+      { keys: ['E'], does: 'Edit the line' },
+      { keys: ['X'], does: 'Delete the line, after asking' },
+      { keys: ['Space'], does: 'Keep a faded line' },
+    ],
+  },
+  {
+    place: 'projects',
+    title: 'Projects',
+    rows: [
+      { keys: ['Enter', 'B'], does: "Start the project's next bet, or set one" },
+      { keys: ['E'], does: 'Edit the project and its next bet' },
+      { keys: ['W'], does: 'Open its notes' },
+      { keys: ['Space'], does: 'Park it, or bring it back' },
+      { keys: ['X'], does: 'Delete the project, after asking' },
+    ],
+  },
+  {
+    place: 'notes',
+    title: "A project's notes",
+    rows: [
+      { keys: ['W'], does: 'Write in the notes' },
+      { keys: ['O'], does: 'Read them as an outline' },
+      { keys: ['→', '←'], does: 'Unfold and fold a branch of the outline' },
+      { keys: ['Enter'], does: 'On a branch, fold or unfold it. On a box, tick it. On code, copy it' },
+      { keys: ['Esc'], does: 'Leave the notes, then the page' },
+    ],
+  },
+  {
+    place: 'ledger',
+    title: 'Ledger',
+    rows: [
+      { keys: ['Enter'], does: 'Open a finished bet, or open and fold a week or a month' },
+      { keys: ['B'], does: 'Bet on the same words again' },
+    ],
+  },
+  {
+    place: 'settings',
+    title: 'Settings',
+    rows: [
+      { keys: ['J', 'K', '↓', '↑'], does: 'Along the sections, and through the controls of one' },
+      { keys: ['Enter', '→'], does: 'Step into a section' },
+      { keys: ['Esc'], does: 'Step back out, then close' },
+    ],
+  },
+]
+
+/** The sections with those of the places you are in first, in the order given. */
+export function sectionsFor(places: readonly Place[]): KeySection[] {
+  const here = places.flatMap((place) => KEY_SECTIONS.filter((section) => section.place === place))
+  return [...here, ...KEY_SECTIONS.filter((section) => !here.includes(section))]
+}

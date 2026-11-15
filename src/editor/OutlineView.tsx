@@ -59,6 +59,17 @@ function blocksOf(text: string): Block[] {
 export function OutlineView({ text, onChange, empty }: { text: string; onChange?: (text: string) => void; empty: string }) {
   const blocks = useMemo(() => blocksOf(text), [text])
   const [folded, setFolded] = useState<ReadonlySet<number>>(new Set())
+  // The code block that was just copied, so its button can say so for a moment.
+  const [copied, setCopied] = useState<number | null>(null)
+  const copy = (block: Block) => {
+    void navigator.clipboard.writeText((block.code ?? []).join('\n')).then(
+      () => {
+        setCopied(block.line.index)
+        setTimeout(() => setCopied((now) => (now === block.line.index ? null : now)), 2000)
+      },
+      () => {},
+    )
+  }
 
   if (blocks.length === 0) return <p className="outline-empty soft">{empty}</p>
 
@@ -86,7 +97,8 @@ export function OutlineView({ text, onChange, empty }: { text: string; onChange?
           if (event.key === 'ArrowRight' && block.parent && isFolded) fold(line.index, false)
           else if (event.key === 'ArrowLeft' && block.parent && !isFolded) fold(line.index, true)
           else if (event.key === 'Enter' || event.key === ' ') {
-            if (line.hasCheckbox && onChange) tick(line)
+            if (block.code) copy(block)
+            else if (line.hasCheckbox && onChange) tick(line)
             else if (block.parent) fold(line.index)
             else return
           } else return
@@ -115,9 +127,14 @@ export function OutlineView({ text, onChange, empty }: { text: string; onChange?
               <span className="outline-fold" aria-hidden="true" />
             )}
             {block.code ? (
-              <pre className="outline-code">
-                <code>{block.code.join('\n')}</code>
-              </pre>
+              <div className="outline-code">
+                <pre>
+                  <code>{block.code.join('\n')}</code>
+                </pre>
+                <button type="button" className="btn btn-quiet" tabIndex={-1} title="Copy the code (Enter)" onClick={() => copy(block)}>
+                  {copied === line.index ? 'Copied' : 'Copy'}
+                </button>
+              </div>
             ) : line.isRule ? (
               <hr className="outline-rule" />
             ) : (

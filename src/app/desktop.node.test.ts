@@ -11,7 +11,7 @@ import { describe, expect, it } from 'vitest'
  */
 const dir = join(import.meta.dirname, '.')
 const read = (file: string) => readFileSync(join(dir, file), 'utf8')
-const sheets = ['styles.css', 'frame.css', 'screens.css'].map((file) => ({ file, css: read(file) }))
+const sheets = ['styles.css', 'frame.css', 'screens.css', 'pages.css'].map((file) => ({ file, css: read(file) }))
 const screens = readdirSync(dir).filter((file) => file.endsWith('.tsx'))
 
 describe('the pointer', () => {

@@ -13,6 +13,8 @@ import { actLikeADesktopApp } from './app/desktop.ts'
 import './app/styles.css'
 import './app/frame.css'
 import './app/screens.css'
+import './app/pages.css'
+import { showZoom } from './app/zoom.ts'
 import { getSettings, showSettingsOnPage } from './settings.ts'
 import { fontsOf, fontsReady } from './theme.ts'
 
@@ -20,6 +22,7 @@ import { fontsOf, fontsReady } from './theme.ts'
 // shows in another one for a moment, and the platform, so the window's bar
 // is laid out for it from the start.
 showSettingsOnPage()
+showZoom()
 actLikeADesktopApp()
 
 // The first screen waits for its faces, so no name is drawn in a fallback

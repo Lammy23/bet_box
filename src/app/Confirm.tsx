@@ -1,9 +1,9 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { BusyButton } from './BusyButton.tsx'
 
 /**
  * A panel over the window that takes the keyboard while it is open. Escape
- * closes it, and the focus goes back to where it was. No key reaches the
+ * closes it, and the focus goes back to where it was. No key acts on the
  * screen behind it.
  */
 export function Panel({
@@ -11,6 +11,7 @@ export function Panel({
   label,
   labelledBy,
   onClose,
+  onKey,
   children,
   light = false,
 }: {
@@ -18,6 +19,8 @@ export function Panel({
   label?: string
   labelledBy?: string
   onClose: () => void
+  /** The panel's own keys, wherever in it the keyboard is. */
+  onKey?: (event: KeyboardEvent<HTMLDialogElement>) => void
   children: ReactNode
   /** Whether a click on the dimmed window round the panel closes it. */
   light?: boolean
@@ -54,12 +57,13 @@ export function Panel({
         if (light && event.target === ref.current) onClose()
       }}
       onKeyDown={(event) => {
+        // The screens behind stand down by themselves while a panel is open (they look for an open dialog), so
+        // the key is left to travel on: J and K walk the panel, and F1 opens the list of keys over it.
+        onKey?.(event)
         if (event.key === 'Escape' && !event.defaultPrevented) {
           event.preventDefault()
           onClose()
         }
-        // The screen behind has its own keys. None of them should reach it while this is open.
-        event.stopPropagation()
       }}
     >
       {children}

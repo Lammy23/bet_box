@@ -170,7 +170,10 @@ export function useArrowNav(): void {
 
       const step = stepOf(event)
       if (step !== 0) {
-        const stops = stopsIn(root)
+        // J and K never land in a text field: there they would be letters, and the walk would end in it.
+        // The arrows do, so a form can be walked through.
+        const letters = event.key.length === 1
+        const stops = stopsIn(root).filter((stop) => !letters || !isTyping(stop))
         if (stops.length === 0) return
         const active = document.activeElement as HTMLElement | null
         // The focus may be on a button inside a row: the row is where it is.

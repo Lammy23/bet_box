@@ -61,6 +61,19 @@ export const TABS = [
 ] as const
 export type TabId = (typeof TABS)[number]['id']
 
+/**
+ * What a bet is about to be started from: a pool line, a project's next
+ * bet, a past bet to make again, or a bet that was given up to try again.
+ */
+export type StartFrom =
+  | { kind: 'pool'; item: PoolItem }
+  | { kind: 'next'; projectId: string; text: string; allocated?: Duration }
+  | { kind: 'again'; bet: Bet }
+  | { kind: 'retry'; bet: Bet }
+
+/** A panel that can be opened over the window from anywhere. */
+export type PanelName = 'palette' | 'keys' | 'settings' | 'import'
+
 export interface Ui {
   store: VaultStore
   vault: VaultState
@@ -80,6 +93,14 @@ export interface Ui {
   park: () => void
   /** A bet has just been started: open it in focus mode if that is the setting. */
   started: (bet: Bet) => void
+  /** Ask how long, and start a bet that already has its words. */
+  startFrom: (from: StartFrom) => void
+  /** Open a finished bet: when it was, how it went, and its notes. */
+  openDetails: (betId: string) => void
+  /** Open a project's notes, to read or to write. */
+  openNotes: (projectId: string, write?: boolean) => void
+  /** Open the box that finds anything, the list of every key, Settings, or bringing in the web app's bets. */
+  open: (panel: PanelName) => void
   /** Say something in a line at the foot of the window for a moment, such as "Parked in the pool." */
   say: (words: string) => void
 }

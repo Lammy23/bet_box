@@ -168,7 +168,34 @@ td.keys { white-space: nowrap; }
 
     <section id="built">
       <h2>Built so far</h2>
-      <p>M0 to M3 landed on 15 November 2026. The newest is first. Where a “done when” needs your own data or your own hands, that part is listed as yours to try.</p>
+      <p>M0 to M4 landed on 15 November 2026. The newest is first. Where a “done when” needs your own data or your own hands, that part is listed as yours to try. M5 to M8 are not started.</p>
+
+      <h3>M4: the other three tabs, and everything around them</h3>
+      <dl class="rules">
+        <div><dt>Pool</dt><dd>A line to add to it, then one line each, most lately touched first. Lines untouched for longer than the setting fold away under Faded. On a line, <kbd>Enter</kbd> or <kbd>B</kbd> bets on it, <kbd>E</kbd> edits it, <kbd>X</kbd> deletes it after asking, and <kbd>Space</kbd> keeps a faded one.</dd></div>
+        <div><dt>Projects</dt><dd>Live projects up to the limit, each with its goal, its one next bet and a line of its notes' headings, and parked ones folded away. <kbd>Enter</kbd> or <kbd>B</kbd> starts the next bet or sets one, <kbd>E</kbd> edits, <kbd>W</kbd> opens the notes, <kbd>Space</kbd> parks or brings back, <kbd>X</kbd> deletes after asking. The notes open as an outline to read, and <kbd>W</kbd> writes in them.</dd></div>
+        <div><dt>Ledger</dt><dd>The rolling numbers with what they say about your estimates, the last seven days in full by day, then weeks and months folded to a line with a strip of outcomes. <kbd>Enter</kbd> on a bet opens it, with its notes as an outline and its artifact to write or change, and <kbd>B</kbd> bets on the same words again.</dd></div>
+        <div><dt>Find anything</dt><dd><kbd>Ctrl+K</kbd>, <kbd>Ctrl+P</kbd> or the box in the titlebar. With nothing typed it lists what is running and every action with its key. Typed into, it finds running bets, projects' notes and next bets, pool lines and past bets.</dd></div>
+        <div><dt>Every key</dt><dd><kbd>F1</kbd>, <kbd>Ctrl+/</kbd> or <kbd>?</kbd>, from anywhere and over any panel, with the keys of the place you are in first. The list is one file, <code>src/app/key-list.ts</code>.</dd></div>
+        <div><dt>Settings</dt><dd><kbd>Ctrl+,</kbd> or <kbd>,</kbd>. Three sections, walked with <kbd>J</kbd> and <kbd>K</kbd>, stepped into with <kbd>Enter</kbd> or <kbd>→</kbd> and out of with <kbd>Esc</kbd>. Bets: the longest bet, focus on start, live projects, pool fade days, the ledger's window. Appearance: colours, an accent of your own, fonts, zoom, back to the brand. Vault: the folder, another vault, the web app's bets.</dd></div>
+        <div><dt>Zoom</dt><dd><kbd>Ctrl+=</kbd>, <kbd>Ctrl+-</kbd> and <kbd>Ctrl+0</kbd>, from 50% to 200%, kept between runs and shown in the status bar while it is not 100%.</dd></div>
+        <div><dt>Tests</dt><dd>220 cases. The test that fails when a screen cannot be walked with <kbd>J</kbd> and <kbd>K</kbd> is adapted from Type Card's and passes for every screen and for the panels with controls. Another holds the list of keys to the keys this plan gives.</dd></div>
+      </dl>
+      <h3>How M4's “done when” was checked</h3>
+      <dl class="rules">
+        <div><dt>In the real window, with key presses only</dt><dd>On a vault on disk: a bet started from the composer, a nested outline written, paused, resumed, marked done, the artifact typed. Then a thought parked, found with <kbd>Ctrl+K</kbd>, bet on, given up, and back in the pool as <code>attempts: 1</code>. Then a project made, the ledger read, zoom in and back, and <kbd>F1</kbd>. The files on disk held what the window showed. Every request went to <code>localhost:1420</code> or Tauri's own <code>ipc.localhost</code>.</dd></div>
+        <div><dt>Yours to try</dt><dd>A whole working day on it in place of the web app. Links were not opened by machine, since that would have opened your browser.</dd></div>
+      </dl>
+      <h3>What differs from the plan in M4, and what is not there</h3>
+      <dl class="rules">
+        <div><dt>Keys the plan does not list</dt><dd>On a project, <kbd>W</kbd> for its notes and <kbd>Space</kbd> to park it or bring it back. On a faded pool line, <kbd>Space</kbd> to keep it. In a project's notes, <kbd>O</kbd> to read. Each was a button only in the web app.</dd></div>
+        <div><dt><kbd>J</kbd> and <kbd>K</kbd> pass over text fields</dt><dd>They step through rows and buttons and never land in a field, where they would be letters. The arrows and <kbd>Tab</kbd> do reach fields.</dd></div>
+        <div><dt>No project chip that opens the notes</dt><dd>A live card names its project in a line. The notes are reached with <kbd>S</kbd> in focus mode, <kbd>W</kbd> on the project, or the box that finds anything.</dd></div>
+        <div><dt>No menu on a right click</dt><dd>The web app offered “Copy text” and “Copy link”. Text here selects and copies with <kbd>Ctrl+C</kbd>.</dd></div>
+        <div><dt>Settings has three sections of the plan's eight</dt><dd>Alarm, Pill and Keys come with M5, Agents with M7, About with M8.</dd></div>
+        <div><dt>The window still shows dark for a moment with Paper chosen</dt><dd>Appearance can choose Paper now, so the gap noted under M0 is real. It is a small change for the start of M5, which works on windows anyway.</dd></div>
+        <div><dt>Not run</dt><dd><code>web-design-guidelines</code> was read from its snapshot of 14 November and gone through by hand for the new files, and not fetched fresh.</dd></div>
+      </dl>
 
       <h3>M3: the loop</h3>
       <dl class="rules">

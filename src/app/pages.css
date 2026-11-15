@@ -1,0 +1,410 @@
+/*
+ * The Pool, Projects and the Ledger, and the panels that open from
+ * anywhere: the box that finds anything, the list of keys, Settings.
+ * Loaded after screens.css. Every colour is a token from styles.css.
+ */
+
+/* Read by a screen reader and not drawn. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.btn[aria-pressed="true"] {
+  background: var(--selected);
+  border-color: var(--ink-soft);
+}
+
+.btn-square {
+  width: var(--row);
+  padding: 0;
+}
+
+/* The name of a page's main list, with the one thing to do beside it. */
+.page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+}
+
+.page-head h2,
+.group > h2 {
+  font: 600 13px var(--font-body);
+}
+
+/* A heading that opens and folds what is under it. */
+.fold {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: var(--row);
+  padding: 0 var(--s1);
+  font: 600 13px var(--font-body);
+  color: var(--ink);
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: var(--radius);
+}
+
+.fold svg {
+  flex: none;
+  color: var(--ink-soft);
+}
+
+.fold .soft {
+  font-weight: 400;
+}
+
+.fold-wide > .soft {
+  margin-left: auto;
+  font-size: 12px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .fold:hover {
+    background: var(--hover);
+  }
+}
+
+/* ---- the pool: one line for each thing you might bet on --------------------- */
+
+.line {
+  padding-left: var(--s2);
+}
+
+.line-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* What can be done with a line shows when the line has the keyboard or the pointer. The keys work either way. */
+.line > .btn {
+  display: none;
+}
+
+.line:focus-within > .btn,
+.line:hover > .btn {
+  display: inline-flex;
+}
+
+/* ---- projects ---------------------------------------------------------------- */
+
+.project .card-text {
+  font-weight: 600;
+}
+
+/* ---- the ledger --------------------------------------------------------------- */
+
+.numbers {
+  display: grid;
+  gap: var(--s2);
+  padding: var(--s3);
+  background: var(--raised);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+}
+
+.numbers h2 {
+  font: 600 13px var(--font-body);
+}
+
+.numbers dl {
+  display: flex;
+  gap: var(--s5);
+  margin: 0;
+}
+
+.numbers dl > div {
+  display: grid;
+}
+
+/* A big figure: a moment, in the display face. */
+.numbers dd {
+  margin: 0;
+  font: var(--display-weight) calc(34px * var(--display-scale)) / 1 var(--font-display);
+  color: var(--accent-ink);
+}
+
+.numbers [data-outcome="overtime"] dd {
+  color: var(--overtime);
+}
+
+.numbers [data-outcome="gaveUp"] dd {
+  color: var(--ink-soft);
+}
+
+.numbers dt {
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.finished > .finished-artifact {
+  flex: 1 1 100%;
+  min-width: 0;
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* One small mark for each bet of a folded week or month, in the colour of how it ended. */
+.strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  min-width: 0;
+}
+
+.strip span {
+  width: 4px;
+  height: 12px;
+  background: var(--accent);
+  border-radius: 1px;
+}
+
+.strip [data-outcome="overtime"] {
+  background: var(--overtime);
+}
+
+.strip [data-outcome="gaveUp"] {
+  background: var(--rule-strong);
+}
+
+/* ---- a project's notes, with the window to themselves ------------------------ */
+
+.notes-page {
+  grid-template-rows: auto auto minmax(0, 1fr);
+}
+
+.notes-goal {
+  padding: var(--s3) var(--gutter) 0;
+}
+
+.notes-page .focus-actions {
+  padding-top: var(--s3);
+}
+
+/* ---- the box that finds anything ---------------------------------------------- */
+
+.palette {
+  width: min(440px, calc(100vw - 2 * var(--s3)));
+  margin: 48px auto auto;
+  overflow: hidden;
+}
+
+.palette-input {
+  width: 100%;
+  height: 40px;
+  padding: 0 var(--s3);
+  font-size: 14px;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  outline: none;
+}
+
+.palette-list {
+  list-style: none;
+  max-height: min(360px, 60vh);
+  margin: 0;
+  padding: var(--s1);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.palette-list li {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: var(--row);
+  padding: 0 var(--s2);
+  border-radius: var(--radius);
+}
+
+.palette-list li[aria-selected="true"] {
+  background: var(--selected);
+}
+
+.palette-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.palette-kind {
+  flex: none;
+  max-width: 45%;
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- every key ------------------------------------------------------------------ */
+
+.keys .sheet-body:focus {
+  outline: none;
+}
+
+.keys-list {
+  display: grid;
+  margin: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.keys-list > div {
+  display: grid;
+  grid-template-columns: 124px minmax(0, 1fr);
+  gap: var(--s3);
+  align-items: baseline;
+  padding: var(--s1) 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.keys-list dt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1);
+}
+
+.keys-list dd {
+  margin: 0;
+}
+
+/* ---- settings ------------------------------------------------------------------- */
+
+.settings-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.settings-section {
+  display: grid;
+}
+
+.setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2) var(--s4);
+  padding: var(--s3) 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.setting-stacked {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.setting-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.setting-text label {
+  font-weight: 500;
+}
+
+.setting-text p {
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.setting-control {
+  flex: none;
+  min-width: 0;
+}
+
+.setting-number {
+  width: 64px;
+  height: var(--row);
+  padding: 0 var(--s2);
+  text-align: right;
+  background: var(--ground);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+}
+
+.setting-number[aria-invalid="true"] {
+  border-color: var(--problem);
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+}
+
+/* A theme, shown as itself: its ground and its accent. */
+.swatch {
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  border: 1px solid;
+  border-radius: 3px;
+}
+
+.swatch span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.accent-pick {
+  width: var(--row);
+  height: var(--row);
+  padding: 2px;
+  background: none;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  cursor: default;
+}
+
+.zoom-value {
+  min-width: 44px;
+  text-align: center;
+}
+
+/* On or off. The knob sits at the side it is switched to, and gold means on. */
+.switch {
+  position: relative;
+  width: 36px;
+  height: 20px;
+  padding: 0;
+  background: var(--rule-strong);
+  border: 0;
+  border-radius: 10px;
+}
+
+.switch span {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  background: var(--ink);
+  border-radius: 50%;
+}
+
+.switch[aria-checked="true"] {
+  background: var(--accent);
+}
+
+.switch[aria-checked="true"] span {
+  left: 18px;
+  background: var(--on-accent);
+}
