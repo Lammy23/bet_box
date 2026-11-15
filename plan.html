@@ -151,7 +151,7 @@ td.keys { white-space: nowrap; }
   <main class="main">
     <header class="masthead" id="top">
       <div class="mast-top">
-        <p class="soft">Plan one, written 15 November 2026. M0 is built. The rest is not started.</p>
+        <p class="soft">Plan one, written 15 November 2026. See Built so far for what has landed.</p>
         <span class="mark" translate="no">10K</span>
       </div>
       <h1>I bet I could, native</h1>
@@ -168,7 +168,18 @@ td.keys { white-space: nowrap; }
 
     <section id="built">
       <h2>Built so far</h2>
-      <p>M0 landed on 15 November 2026 and its “done when” holds. M1 to M8 are not started.</p>
+      <p>M0 and M1 landed on 15 November 2026 and the “done when” of each holds. The newest is first.</p>
+
+      <h3>M1: the rules, in TypeScript</h3>
+      <dl class="rules">
+        <div><dt>What was ported</dt><dd>All of <code>lib/bets/domain</code>, to <code>src/core</code>: the models and their field names, every step in a bet's life, reading and writing lengths of time, the scratchpad parser, the ledger's numbers and its folding into days, weeks and months, suggestions, and finding a name from a few letters. A bet, a project and a pool line are plain objects, and the steps are plain functions. A length of time is a number of milliseconds, and files keep whole seconds.</dd></div>
+        <div><dt>Every Dart case has its case</dt><dd>The 61 cases in the seven files under <code>test/bets/domain</code> each have a vitest case with the same inputs and the same expected values, in <code>bet-machine</code>, <code>durations</code>, <code>ledger</code>, <code>models</code>, <code>name-match</code> and <code>notes-outline</code> <code>.test.ts</code>. Two differ on purpose, as this plan says: a project's <code>parked</code> switch is one of three states, and the name of an iOS Shortcut is no longer a setting.</dd></div>
+        <div><dt>The new rules</dt><dd>Each has tests. A finish at an earlier time, kept between the bet's start or last resume and now, with <code>resumedAt</code> recording that resume. Time away counted as a pause after the fact. A project's three states, with a closing line when it is done, and bringing it back. Where a pool line stands given the bets: open, running or spent, worked out by <code>settlePoolItem</code> each time. A bet made on a pool line, which starts from the ticket's description or the last attempt's notes. How a project's estimates run. Ledger numbers with the agents' bets kept apart.</dd></div>
+        <div><dt>The loose matcher is written here</dt><dd><code>src/core/fuzzy.ts</code> is a small matcher of the program's own, scoring as the web app's package did: the share of letters that were mistakes, plus a hundredth for each character the match starts in. No Fuse.js, so nothing under another licence came in. The ported suggestion cases pass against it.</dd></div>
+        <div><dt>Two functions came from the interface</dt><dd>The Dart domain tests call <code>groupLabel</code> from the ledger page and <code>paletteMatches</code> from the palette. Both are rules, so both are in <code>src/core</code> now.</dd></div>
+        <div><dt>Nothing but rules</dt><dd><code>src/core/core.node.test.ts</code> fails if a file there imports anything but its own neighbours, or reaches for the page. <code>npm test</code> runs 132 cases and <code>npm run typecheck</code> passes.</dd></div>
+        <div><dt>Not carried over</dt><dd><code>shortcutName</code>. The settings for the alarm and for being away are added with M5, where they are used.</dd></div>
+      </dl>
 
       <h3>M0: an empty window that is already a Lammy 10K program</h3>
       <dl class="rules">
