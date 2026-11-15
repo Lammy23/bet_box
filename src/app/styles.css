@@ -1,0 +1,154 @@
+/* Every colour here is a token, and the tokens are a theme's. A theme is an
+   object in src/theme.ts with a value for each of the eighteen names in the
+   first block below, and the script puts the chosen one on the page before
+   anything is drawn. What is written here is the brand theme, Lammy 10K's
+   near-black, white and gold, so the stylesheet is right by itself too.
+   Nothing below this block names a colour of its own. */
+:root {
+  --ground: #0e0e10;
+  --chrome: #141416;
+  --raised: #1a1a1d;
+  --ink: #ffffff;
+  --ink-soft: #a3a3ab;
+  --rule: #25252a;
+  --rule-strong: #3a3a41;
+  /* The accent as a fill, what is written on it, and the accent as text or a thin line. */
+  --accent: #f5b800;
+  --on-accent: #0e0e10;
+  --accent-ink: #f5b800;
+  /* A clock past its estimate. */
+  --overtime: #ff8a4c;
+  /* The kinds of line in a scratchpad. A next: line takes the accent. */
+  --step: #8ec5f7;
+  --problem: #fda4af;
+  --attempt: #e0a7b2;
+  --solution: #86efac;
+  --todo: #c4a7ff;
+  --question: #67d7ec;
+  --record: #b8c2d1;
+
+  /* Worked out from those, so a new theme does not have to say them. */
+  --hover: color-mix(in srgb, var(--ink) 6%, transparent);
+  --selected: color-mix(in srgb, var(--ink) 11%, transparent);
+
+  /* By scheme, dark or light, not by theme. The close button of the window,
+     under the pointer: Windows' own red, and what is drawn on it. */
+  --close: #c42b1c;
+  --on-close: #ffffff;
+
+  /* One spacing scale, one radius and one height for a row or a button. Everything is built from these. */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --radius: 4px;
+  --row: 28px;
+  --titlebar: 34px;
+  /* The faces. These are a font theme's, set from src/theme.ts as the colours
+     are; what is written here is the brand's pair. The display face is for
+     names and moments, never for anything typed or read at length, and the
+     four values after it say how it is set: sizes in the stylesheet are the
+     brand's tall, narrow capitals', and a wider face is scaled down from them.
+     The mono face is for code. */
+  --font-display: 'Bebas Neue', 'Arial Narrow', Impact, sans-serif;
+  --font-body: 'Montserrat Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'Cascadia Code', Consolas, monospace;
+  --display-weight: 400;
+  --display-scale: 1;
+  --display-tracking: 0.02em;
+  --display-leading: 0.95;
+  --display-nudge: 2px;
+  /* The maker's mark is always in the maker's face, whatever fonts are chosen. */
+  --font-brand: 'Bebas Neue', 'Arial Narrow', Impact, sans-serif;
+  /* Stronger than the browser's own curves. Ease-out for what enters or answers a press, ease-in-out for what moves across the screen. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  color-scheme: dark;
+}
+
+:root[data-scheme='light'] {
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* The window never scrolls as a whole, and never bounces at its edges. What
+   scrolls is the one content area of whatever screen is open. */
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body {
+  background: var(--ground);
+  color: var(--ink);
+  /* The interface is one face at one size. The display face is for names and moments, the mono face for code. */
+  font: 13px/1.45 var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  /* A program, not a page: the arrow everywhere, and its own words are not for selecting.
+     What a person would copy is given back its selection where it is drawn. */
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#root {
+  height: 100%;
+  min-height: 0;
+  display: grid;
+}
+
+/* The arrow on everything pressed. The hand is for links to the web. */
+button,
+select,
+label,
+summary,
+[role='tab'],
+[role='option'],
+[role='switch'] {
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Nothing drags out of the window as a ghost. */
+img,
+a,
+canvas {
+  -webkit-user-drag: none;
+}
+
+/* Thin scrollbars in the theme's own colours. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule-strong) transparent;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-body);
+  margin: 0;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+}
+
+/* The ring shows for the keyboard and not for the mouse. */
+:focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 2px;
+  border-radius: 3px;
+}

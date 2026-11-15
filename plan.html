@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>I bet I could, native: plan one</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;500;700&family=Montserrat:wght@400;500;600;700&display=swap">
+<style>
+/* The Lammy 10K brand: near-black ground, white text, gold for the one thing
+   that matters. Capitals come from the display face only. One reading column,
+   with a rail of sections on a wide screen. */
+:root {
+  --ground: #0e0e10;
+  --chrome: #141416;
+  --raised: #1a1a1d;
+  --ink: #ffffff;
+  --ink-soft: #a3a3ab;
+  --rule: #25252a;
+  --rule-strong: #3a3a41;
+  --accent: #f5b800;
+  --on-accent: #0e0e10;
+  --accent-ink: #f5b800;
+  --ember: #ff8a4c;
+  --font-display: "Bebas Neue", "Arial Narrow", Impact, sans-serif;
+  --font-body: "Montserrat", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+  color-scheme: dark;
+}
+@media print {
+  :root {
+    --ground: #ffffff; --chrome: #f4f4f1; --raised: #f4f4f1; --ink: #0e0e10; --ink-soft: #55555e;
+    --rule: #dcdcd6; --rule-strong: #b9b9b2; --accent-ink: #7a5a00; --ember: #b4470f;
+    color-scheme: light;
+  }
+  .rail { display: none; }
+}
+
+* { box-sizing: border-box; }
+html { background: var(--ground); }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 15px/1.65 var(--font-body); }
+.page {
+  max-width: 1160px; margin: 0 auto; padding: 40px 16px 88px;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px 56px;
+}
+.main { display: grid; gap: 64px; min-width: 0; }
+.main > section, .masthead { display: grid; gap: 16px; min-width: 0; }
+.main > section > *, .masthead > * { min-width: 0; }
+
+/* rail */
+.rail-label { margin: 0 0 8px; font-weight: 600; font-size: 0.8rem; color: var(--ink-soft); }
+.rail ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.rail a { color: var(--ink-soft); text-decoration: none; font-size: 0.86rem; }
+.rail a:hover { color: var(--ink); }
+@media (min-width: 1080px) {
+  .page { grid-template-columns: 176px minmax(0, 1fr); }
+  .rail { position: sticky; top: 28px; align-self: start; }
+  .rail ul { flex-direction: column; gap: 7px; }
+}
+
+/* type */
+h1, h2 { font-family: var(--font-display); font-weight: 400; margin: 0; letter-spacing: 0.02em; text-wrap: balance; }
+h1 { font-size: clamp(3.4rem, 11vw, 6.4rem); line-height: 0.92; }
+h2 { font-size: 2.3rem; line-height: 1; border-top: 1px solid var(--rule); padding-top: 22px; scroll-margin-top: 16px; }
+h3 { font: 600 1.05rem/1.35 var(--font-body); margin: 12px 0 0; text-wrap: balance; }
+p { margin: 0; max-width: 70ch; }
+a { color: var(--accent-ink); }
+a:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; border-radius: 3px; }
+ul, ol { margin: 0; padding-left: 1.25em; max-width: 70ch; display: grid; gap: 8px; }
+code { font: 0.86em var(--font-mono); background: var(--raised); padding: 0.1em 0.35em; border-radius: 4px; overflow-wrap: anywhere; }
+pre { margin: 0; background: var(--chrome); border: 1px solid var(--rule); border-radius: 6px; padding: 14px 16px; overflow-x: auto; font: 0.8rem/1.5 var(--font-mono); }
+pre code { background: none; padding: 0; font-size: 1em; overflow-wrap: normal; }
+/* Box drawings: one system face for every character, so the lines meet. */
+pre.wire, pre.wire code { font-family: "Cascadia Mono", "Cascadia Code", Consolas, "Courier New", monospace; line-height: 1.35; }
+kbd { font: 500 0.8em var(--font-mono); border: 1px solid var(--rule-strong); border-radius: 4px; padding: 0.05em 0.4em; white-space: nowrap; }
+.soft { color: var(--ink-soft); }
+.note { color: var(--ink-soft); font-size: 0.92rem; }
+
+/* masthead */
+.masthead { border-top: 3px solid var(--accent); padding-top: 20px; }
+.mast-top { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.mark { font: 400 1.5rem/1 var(--font-display); color: var(--accent-ink); letter-spacing: 0.04em; }
+.lede { font-size: 1.12rem; line-height: 1.6; max-width: 62ch; }
+.decisions { margin: 8px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0 32px; }
+.decisions > div { border-top: 1px solid var(--rule); padding: 14px 0 8px; display: grid; gap: 4px; align-content: start; }
+.decisions dt { font-weight: 600; font-size: 0.8rem; color: var(--ink-soft); }
+.decisions dd { margin: 0; }
+.decisions .pick { font-weight: 600; font-size: 1.02rem; line-height: 1.35; }
+.decisions .why { color: var(--ink-soft); font-size: 0.9rem; line-height: 1.5; }
+
+/* tables */
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.92rem; line-height: 1.5; }
+.scroll table { min-width: 600px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 18px 10px 0; border-bottom: 1px solid var(--rule); }
+th:last-child, td:last-child { padding-right: 0; }
+thead th { font-weight: 600; font-size: 0.8rem; color: var(--ink-soft); border-bottom-color: var(--rule-strong); white-space: nowrap; }
+tbody th { font-weight: 600; }
+tbody th code { overflow-wrap: normal; white-space: nowrap; }
+td.keys { white-space: nowrap; }
+
+/* a list of named rules */
+.rules { margin: 0; display: grid; }
+.rules > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px 28px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+.rules dt { font-weight: 600; }
+.rules dd { margin: 0; max-width: 64ch; }
+@media (min-width: 720px) { .rules > div { grid-template-columns: 200px minmax(0, 1fr); } }
+
+/* figures */
+.fig { margin: 0; display: grid; gap: 10px; }
+.fig figcaption { color: var(--ink-soft); font-size: 0.9rem; max-width: 70ch; }
+.pair { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.pair > *, .stack > * { min-width: 0; }
+.stack { display: grid; gap: 16px; }
+@media (min-width: 900px) { .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* milestones */
+.ms { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 4px 16px; padding: 18px 0; border-bottom: 1px solid var(--rule); }
+.ms-id { font: 400 2rem/1 var(--font-display); color: var(--accent-ink); letter-spacing: 0.03em; }
+.ms-size { display: block; margin-top: 4px; font-size: 0.8rem; color: var(--ink-soft); }
+.ms-body { display: grid; gap: 8px; min-width: 0; }
+.ms-body h3 { margin: 0; }
+.ms-body p, .ms-body ul { max-width: 68ch; }
+.done b { font-weight: 600; color: var(--accent-ink); }
+</style>
+</head>
+<body>
+<div class="page">
+  <nav class="rail" aria-label="On this page">
+    <p class="rail-label">On this page</p>
+    <ul>
+      <li><a href="#top">The plan in short</a></li>
+      <li><a href="#built">Built so far</a></li>
+      <li><a href="#start">Start here</a></li>
+      <li><a href="#rules">What stays, what changes</a></li>
+      <li><a href="#stack">Stack and sources</a></li>
+      <li><a href="#vault">The vault</a></li>
+      <li><a href="#window">The window</a></li>
+      <li><a href="#screens">Screens</a></li>
+      <li><a href="#new">New things</a></li>
+      <li><a href="#agents">Agents</a></li>
+      <li><a href="#keys">Keys</a></li>
+      <li><a href="#data">Moving your data</a></li>
+      <li><a href="#order">Order of work</a></li>
+      <li><a href="#unsure">Not tried yet</a></li>
+      <li><a href="#later">Later</a></li>
+      <li><a href="#confirm">Defaults, confirmed</a></li>
+    </ul>
+  </nav>
+
+  <main class="main">
+    <header class="masthead" id="top">
+      <div class="mast-top">
+        <p class="soft">Plan one, written 15 November 2026. M0 is built. The rest is not started.</p>
+        <span class="mark" translate="no">10K</span>
+      </div>
+      <h1>I bet I could, native</h1>
+      <p class="lede">I bet I could is a timeboxing program built around one sentence: “I bet I could ⟨do this⟩ in ⟨this long⟩.” Today it is a Flutter web app with its data in Firebase. This plan rebuilds it as a Lammy 10K desktop program: installed from an <code>.exe</code>, its data in plain files, all of it usable from the keyboard, in a window 400 to 500 pixels wide that sits beside your work.</p>
+      <dl class="decisions">
+        <div><dt>Where it is built</dt><dd class="pick">A new folder, with a repository of its own</dd><dd class="why"><code>C:\Coding_Projects\I_Bet_I_Could</code>, the folder this file is in. The Flutter app stays where it is and is only read from.</dd></div>
+        <div><dt>Shell and interface</dt><dd class="pick">Tauri 2, React, TypeScript</dd><dd class="why">The stack Type Card runs on, so its frame, themes, keys and MCP code can be copied.</dd></div>
+        <div><dt>Data</dt><dd class="pick">Markdown files in a folder you choose</dd><dd class="why">No database, no server, no account. Firebase is exported once and left behind.</dd></div>
+        <div><dt>Window</dt><dd class="pick">One column, 400 to 500 wide</dd><dd class="why">On a 2560 by 1440 screen. A small timer stays on top when the column is put away.</dd></div>
+        <div><dt>Phone</dt><dd class="pick">Dropped</dd><dd class="why">Windows 11 only. Nothing is designed for touch.</dd></div>
+        <div><dt>Agents</dt><dd class="pick">An MCP server on standard input and output</dd><dd class="why">An agent takes a ticket, bets on it and writes in the scratchpad while you watch.</dd></div>
+      </dl>
+    </header>
+
+    <section id="built">
+      <h2>Built so far</h2>
+      <p>M0 landed on 15 November 2026. M1 to M8 are not started.</p>
+
+      <h3>M0: an empty window that is already a Lammy 10K program</h3>
+      <dl class="rules">
+        <div><dt>The repository</dt><dd>On <code>main</code>, with an MIT <code>LICENSE</code>. Tauri 2.12, React 19.3, TypeScript 7, Vite 8 and vitest 5, at the versions Type Card runs: both lockfiles began as copies of Type Card's. Left out of its stack: the database plugin and Type Card's own libraries.</dd></div>
+        <div><dt>The window</dt><dd><code>npm run tauri dev</code> opens a window with no frame of the system's and a titlebar of its own: the name in the display face, and minimise, maximise and close. Nothing is under the bar yet.</dd></div>
+        <div><dt>Where it opens</dt><dd>At the right edge of the screen it is on, 460 wide and as tall as the work area. <code>src-tauri/src/lib.rs</code> works that out. Windows keeps an edge that is not drawn round a window with no frame, which put the first try 8 pixels off the screen, so the sum allows for it. The window is made hidden and shown once it is in place.</dd></div>
+        <div><dt>Themes and fonts</dt><dd><code>src/theme.ts</code> has Lammy 10K and Paper, and Type Card's four font themes. The colour roles are this program's: <code>overtime</code>, and seven for the kinds of scratchpad line (<code>step</code>, <code>problem</code>, <code>attempt</code>, <code>solution</code>, <code>todo</code>, <code>question</code>, <code>record</code>). The brand theme has the values this plan gives. Paper has the web app's light values, with a violet for <code>todo</code>. Each reads at 4.5 to 1 or better on the ground, the chrome and a raised panel in both themes.</dd></div>
+        <div><dt>Before the first paint</dt><dd>The theme is on the page before anything is drawn, and the first screen waits for the two faces of the chosen font theme, for half a second at most, so the name is never drawn in a fallback face. Every face ships through <code>@fontsource</code>.</dd></div>
+        <div><dt>Tests</dt><dd><code>npm test</code> runs 26 cases in three files. Two are adapted from Type Card: the themes, and the desktop rules (no pointing hand, no colour outside the tokens, a bar on every screen, nothing scrolls but the content). One is new, <code>src/local.node.test.ts</code>: it fails when a page, a stylesheet or a script is given a way to ask another machine for something. <code>cargo test --lib</code> runs five cases on where the window opens. <code>npm run typecheck</code> passes.</dd></div>
+      </dl>
+
+      <h3>How M0's “done when” was checked</h3>
+      <dl class="rules">
+        <div><dt>A frameless window 460 wide</dt><dd>Asked of Windows while the program ran. The content is 575 by 1378 of the screen's own pixels, which is 460 wide at this screen's 125%. What is drawn runs from 1983,0 to 2560,1380, flush with the work area, with one pixel above the content, so there is no titlebar of the system's.</dd></div>
+        <div><dt>In the brand theme</dt><dd>Read from inside the window: theme and fonts <code>lammy</code>, ground <code>#0e0e10</code>, a bar 34 high, both brand faces loaded. Paper with the Classic fonts was looked at in a browser tab as well.</dd></div>
+        <div><dt>Minimise and close</dt><dd>Each button was pressed from inside the page, and Windows asked what happened. Maximise filled the work area and the same button put the window back. Minimise minimised it. After Close the program was gone within a second.</dd></div>
+        <div><dt>Nothing but localhost</dt><dd>Inside the window the page loaded 31 files, all from <code>localhost:1420</code>, and made 5 calls to <code>ipc.localhost</code>. That name is Tauri's own channel between the page and the shell. It is answered inside the program and is not a request to another machine. The built files name no outside address in a stylesheet, and every font is a local file.</dd></div>
+        <div><dt>Not checked by machine</dt><dd>Dragging the window by its bar, and the three buttons under a real mouse. Both need a hand on the mouse.</dd></div>
+      </dl>
+
+      <h3>What is not there, and what differs from the plan</h3>
+      <dl class="rules">
+        <div><dt>The icon is a placeholder</dt><dd>A gold line on near-black, drawn in <code>public/favicon.svg</code>, which the icons in <code>src-tauri/icons</code> are made from. The plan names no icon and Tauri will not build without one.</dd></div>
+        <div><dt>The window forgets</dt><dd>It opens in the same place every time. Remembering its size and place comes with the settings kept on this machine.</dd></div>
+        <div><dt>Only the titlebar</dt><dd>No box to find anything, no tabs, no status bar and no <code>10K</code> mark yet. They come with the screens in M3 and M4.</dd></div>
+        <div><dt>Colours not yet judged on screen</dt><dd>Nothing draws overtime or the kinds of line until M3. The values pass the contrast test and are still to be looked at beside the gold.</dd></div>
+        <div><dt>Slate is left out</dt><dd>Type Card ships a third colour theme. This program ships the two the plan names.</dd></div>
+        <div><dt>A light theme at start</dt><dd>The window's own colour is the brand's near-black. With Paper chosen it would show dark for a moment before the page turns it light. Nothing can choose Paper until Appearance is built in M4, so the fix is left for then: show the window from the page once it has drawn.</dd></div>
+        <div><dt>No content security policy</dt><dd><code>csp</code> is <code>null</code>, as in Type Card. A policy that allows only the program's own files would be a second guard on promise 2. It needs a release build to test against, so it is a question for M8.</dd></div>
+        <div><dt>Line endings</dt><dd><code>.gitattributes</code> keeps every file on LF. Git on this machine turns line endings into CRLF on checkout, and the desktop test looks for a line break in the stylesheet.</dd></div>
+        <div><dt>Files the plan's table does not list</dt><dd>Brought from Type Card because the listed ones need them: a cut-down <code>src/settings.ts</code>, which is what puts the theme on the page, and <code>isDesktop</code> in <code>src/vault/index.ts</code>.</dd></div>
+        <div><dt>Tauri's names</dt><dd>The ones M0 uses were checked against the installed 2.12 source and its configuration schema, not written from memory: <code>decorations</code>, <code>shadow</code>, <code>visible</code>, <code>backgroundColor</code>, the monitor's <code>work_area</code>, and the window's <code>set_size</code>, <code>set_position</code> and <code>show</code>.</dd></div>
+      </dl>
+    </section>
+
+    <section id="start">
+      <h2>Start here</h2>
+      <p>This file is the whole brief. It is written for a new chat that has seen none of the conversation it came from. It sits in the new folder as <code>plan.html</code>. Ask for the first milestone that Built so far does not list.</p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th scope="col">Folder</th><th scope="col">What it is</th><th scope="col">How it is used</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>C:\Coding_Projects\I_Bet_I_Could</code></th><td>The native program. On 15 November 2026 it held this plan and the four skills, and nothing else.</td><td>Everything is written here.</td></tr>
+            <tr><th scope="row"><code>C:\Coding_Projects\Timeboxing_Todo_List_App</code></th><td>The Flutter app: 11,900 lines of Dart, 21 test files, in daily use.</td><td>Read only. It is the source of the rules and of how each screen behaves. Its <code>README.md</code> is the fullest description of the product.</td></tr>
+            <tr><th scope="row"><code>C:\Coding_Projects\Type_Card</code></th><td>Another Lammy 10K program, already on this stack. MIT, same author.</td><td>Read only. Code is copied from it and adapted.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li><b>The four skills are already here.</b> <code>.claude/skills/</code> holds <code>lammy-10k</code>, <code>frontend-design</code>, <code>emil-design-eng</code> and <code>web-design-guidelines</code>, copied from <code>C:\Coding_Projects\Type_Card\.claude\skills\</code> on 15 November 2026. Follow them for all interface work. Where they disagree, <code>lammy-10k</code> wins.</li>
+        <li><b>One milestone at a time, in order.</b> Each ends with a “done when” that can be checked. Do not start the next until the one before it holds.</li>
+        <li><b>“As today” means as the Flutter app does it.</b> The Dart file to read is named beside it.</li>
+        <li><b>How it should feel.</b> Calm, and quick to act in. Nothing ends on a stray key or click: Done, Give up and Delete ask first. A field shows when it becomes useful, not before. Every feature has a key, and the key is in the list.</li>
+        <li><b>Keep this file current.</b> When a milestone lands, add a “Built so far” section at the top saying what was built and what was not, as Type Card's <code>plan-3.html</code> does.</li>
+        <li><b>Leave the Flutter app and its Firebase project alone.</b> Nothing in this plan deploys, deletes or changes them.</li>
+      </ul>
+
+      <h3>The words this plan uses</h3>
+      <dl class="rules">
+        <div><dt>Bet</dt><dd>One “I bet I could ⟨text⟩ in ⟨estimate⟩”. It runs against a clock and ends one of three ways: <i>won</i> (finished inside the estimate), <i>done in overtime</i> (finished after it), or <i>gave up</i>.</dd></div>
+        <div><dt>Live bet</dt><dd>A bet that has started and not ended. It may be paused. Several can be live at once.</dd></div>
+        <div><dt>Scratchpad</dt><dd>The notes written while a bet runs: a markdown outline where a keyword after the bullet says what a line is (<code>step:</code>, <code>problem:</code>, <code>solution:</code> and so on).</dd></div>
+        <div><dt>Pool</dt><dd>Lines that could become bets. A menu, not a queue: no dates, no order, no counts.</dd></div>
+        <div><dt>Ticket</dt><dd>New. A pool line that belongs to a project and has a kind: task, feature or bug. It may have a description.</dd></div>
+        <div><dt>Project</dt><dd>A goal too big for one bet. It holds one next bet at a time, and notes for its whole life.</dd></div>
+        <div><dt>Ledger</dt><dd>Every finished bet, with the estimate against what it took.</dd></div>
+        <div><dt>Vault</dt><dd>New. The folder you choose, where everything above is kept as files.</dd></div>
+        <div><dt>Column</dt><dd>New. The program's main window, tall and 400 to 500 wide.</dd></div>
+        <div><dt>Pill</dt><dd>New. A small see-through timer that stays above other windows while the column is put away.</dd></div>
+        <div><dt>Agent</dt><dd>New. An AI program you connect yourself, such as Claude Code, that reaches the vault through the MCP server.</dd></div>
+      </dl>
+    </section>
+
+    <section id="rules">
+      <h2>What stays, what changes</h2>
+      <p>The idea does not change. Points fail for tasks you set yourself, so three judges you do not control replace them: the clock, the artifact (what the bet produced) and your forecast (how far your estimates run from what happened). These hold in the native program exactly as they do today:</p>
+      <ul>
+        <li>Time is worked out from timestamps, never from ticks, so a sleeping machine cannot make the clock wrong.</li>
+        <li>Pauses are free and recorded. Overtime is recorded, not punished.</li>
+        <li>A project is never broken down up front. It holds one next bet.</li>
+        <li>The ledger's numbers cover a rolling window (the last 20 finished bets by default), never a lifetime total.</li>
+        <li>The longest bet is an hour unless you change it.</li>
+        <li>Every action has a key.</li>
+      </ul>
+      <div class="scroll">
+        <table>
+          <thead><tr><th scope="col">Today</th><th scope="col">In the native program</th><th scope="col">Why</th></tr></thead>
+          <tbody>
+            <tr><td>“Nothing pushes”: no sound, no notification.</td><td>The clock speaks once when an estimate runs out, and again every ten minutes of overtime unless that is switched off. Still no streaks, badges or counts.</td><td>You forget a bet is running, finish the work and never mark it.</td></tr>
+            <tr><td>A web app on phone and desktop, in sync through Firebase.</td><td>One Windows program. Files in a vault.</td><td>A live database is more than a typing-focused tool needs, and the phone is hardly used.</td></tr>
+            <tr><td>A pool line is one line of text.</td><td>A pool line may be a ticket: it has a project, a kind and a description.</td><td>So work can be handed to an agent, and a project can show what is open on it.</td></tr>
+            <tr><td>Betting on a pool line removes it.</td><td>The line is hidden while its bet runs, removed when the bet is finished, and back in the pool if the bet is given up.</td><td>A ticket that was given up is still open work. One rule for every line is simpler than two.</td></tr>
+            <tr><td>A project is live or parked.</td><td>Live, parked or done.</td><td>Asked for.</td></tr>
+            <tr><td>Every bet is yours.</td><td>A bet can be run by an agent. Its numbers are kept apart from yours in the ledger.</td><td>So an agent's overruns do not bend your own forecast.</td></tr>
+            <tr><td>A tab bar on the phone, a rail on the desktop.</td><td>A row of four tabs under the titlebar.</td><td>The window is too narrow for a sidebar.</td></tr>
+            <tr><td>Four accents, light and dark.</td><td>The Lammy 10K theme (near-black, white, gold), a light theme, an accent of your own, and font themes.</td><td>The house rules.</td></tr>
+            <tr><td>An iOS Shortcut starts a timer on the lock screen.</td><td>Gone, with its setting.</td><td>The program rings by itself.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="stack">
+      <h2>Stack and sources</h2>
+      <p>Use the versions in Type Card's <code>package.json</code> and <code>src-tauri/Cargo.toml</code>: Tauri 2.12, React 19.3, TypeScript 7, Vite 8, vitest 5, Rust 1.90 on the 2024 edition, Node 24 or later. Leave out <code>tauri-plugin-sql</code>: there is no database.</p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th scope="col">Added to Type Card's stack</th><th scope="col">For</th><th scope="col">Licence</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">CodeMirror 6 (<code>@codemirror/state</code>, <code>view</code>, <code>commands</code>)</th><td>The scratchpad editor: colouring by kind, the grey completion after the caret, the Enter and Tab rules.</td><td>MIT</td></tr>
+            <tr><th scope="row"><code>tauri-plugin-global-shortcut</code></th><td>Keys that work from any program.</td><td>MIT or Apache 2.0</td></tr>
+            <tr><th scope="row"><code>tauri-plugin-opener</code></th><td>Opening a link in your browser, never inside the window.</td><td>MIT or Apache 2.0</td></tr>
+            <tr><th scope="row"><code>tauri-plugin-single-instance</code></th><td>Starting the program twice shows the one already running.</td><td>MIT or Apache 2.0</td></tr>
+            <tr><th scope="row"><code>windows</code> crate</th><td>How long the keyboard and mouse have been still, and the alarm sound.</td><td>MIT or Apache 2.0</td></tr>
+            <tr><th scope="row">A fuzzy matcher</th><td>Suggestions in the composer. The Dart <code>fuzzy</code> package is a port of Fuse.js, so Fuse.js at threshold 0.4 behaves the same. Writing a small one is also fine: the ported tests decide.</td><td>Fuse.js is Apache 2.0</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Promise 1 of the house rules: anything bundled under a licence other than MIT is named with its licence in About. That includes the fonts (SIL Open Font Licence).</p>
+
+      <h3>The new repository</h3>
+      <div class="scroll">
+        <table>
+          <thead><tr><th scope="col">Folder</th><th scope="col">Holds</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>src/core</code></th><td>The rules, with no interface: bets and their transitions, durations, the outline parser, ledger numbers, suggestions, the file format. Runs in plain Node. Nothing in it imports React, the DOM or Tauri.</td></tr>
+            <tr><th scope="row"><code>src/vault</code></th><td>Opening a vault: on the desktop through Rust, and in memory for tests and for <code>npm run dev</code> in a browser, seeded with sample bets.</td></tr>
+            <tr><th scope="row"><code>src/app</code></th><td>The screens.</td></tr>
+            <tr><th scope="row"><code>src/editor</code></th><td>The scratchpad, on CodeMirror.</td></tr>
+            <tr><th scope="row"><code>src/mcp</code></th><td>The MCP protocol, copied from Type Card.</td></tr>
+            <tr><th scope="row"><code>cli</code></th><td>The command-line tool: the MCP server and a checker for vault files, bundled into one <code>.mjs</code> file.</td></tr>
+            <tr><th scope="row"><code>src-tauri</code></th><td>Rust: reading, writing and watching the vault, the pill window, the alarm, idle time.</td></tr>
+            <tr><th scope="row"><code>kit</code></th><td><code>AGENTS.md</code> and the skill for agents, as they are written into a vault.</td></tr>
+            <tr><th scope="row"><code>.claude/skills</code></th><td>The four skills.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>What is ported from the Flutter app</h3>
+      <p>The files under <code>lib/bets/domain</code> have no Flutter in them. They translate to TypeScript nearly line for line, and their tests come first: port a test file, then make it pass.</p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th scope="col">Dart file in <code>lib/bets/domain</code></th><th scope="col">What it is</th><th scope="col">Its tests in <code>test/bets/domain</code></th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>bet.dart</code>, <code>project.dart</code>, <code>pool_item.dart</code>, <code>bet_settings.dart</code></th><td>The models, their JSON field names, and how elapsed and remaining time are worked out.</td><td><code>models_test.dart</code></td></tr>
+            <tr><th scope="row"><code>bet_machine.dart</code></th><td>Every transition: start, pause, resume, finish, give up, retry. A transition that makes no sense returns the bet unchanged.</td><td><code>bet_machine_test.dart</code></td></tr>
+            <tr><th scope="row"><code>durations.dart</code></th><td>Reading <code>45</code>, <code>45m</code>, <code>1h30</code>, <code>1.5h</code>, <code>1:30</code>, and writing <code>12:34</code>, <code>+01:10</code>, <code>1h 30m</code>, <code>+7m</code>.</td><td><code>durations_test.dart</code></td></tr>
+            <tr><th scope="row"><code>notes_outline.dart</code></th><td>The scratchpad parser: bullets, keywords, checkboxes, headings, code blocks, inline markdown, open TODOs, the <code>next:</code> line and its estimate, adding <code>learned:</code> lines to a project's notes.</td><td><code>notes_outline_test.dart</code></td></tr>
+            <tr><th scope="row"><code>ledger_stats.dart</code>, <code>ledger_groups.dart</code></th><td>The rolling numbers, and the folding of the ledger into days, weeks and months.</td><td><code>ledger_stats_test.dart</code>, <code>ledger_groups_test.dart</code></td></tr>
+            <tr><th scope="row"><code>bet_suggestions.dart</code>, <code>name_match.dart</code></th><td>Suggestions from the pool and from history while composing, and finding a project from a few letters.</td><td><code>models_test.dart</code> (suggestions), <code>name_match_test.dart</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The interface is rewritten, not ported. These Dart files hold behaviour worth reading before writing its replacement: <code>lib/bets/ui/scratchpad/outline_editing.dart</code> with <code>test/bets/ui/outline_editing_test.dart</code> (what Enter, Tab and Shift+Tab do in the outline), <code>lib/widgets/caret_ghost.dart</code> (the grey completion), <code>lib/bets/ui/bet_result_sheet.dart</code> (what is asked when a bet ends), <code>lib/bets/ui/command_palette.dart</code> (what the palette lists), <code>lib/bets/ui/keyboard_help.dart</code> (every key), <code>lib/widgets/single_keys.dart</code> (single keys that wait while you type) and <code>lib/theme/app_palette.dart</code> (the colour of each kind of line).</p>
+
+      <h3>What is copied from Type Card</h3>
+      <div class="scroll">
+        <table>
+          <thead><tr><th scope="col">File in <code>C:\Coding_Projects\Type_Card</code></th><th scope="col">Gives</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>src/theme.ts</code>, <code>src/theme.test.ts</code>, the token block at the top of <code>src/app/styles.css</code></th><td>Colour themes and font themes as plain objects, the contrast check, the accent of your own, back to the brand. Add this program's colour roles to the list of theme colours.</td></tr>
+            <tr><th scope="row"><code>src/app/WindowBar.tsx</code>, <code>src/app/frame.css</code></th><td>The program's own titlebar and window buttons.</td></tr>
+            <tr><th scope="row"><code>src/app/desktop.ts</code>, <code>desktop.node.test.ts</code>, <code>screens.node.test.ts</code></th><td>Behaving like a program and not a page, and the tests that hold the code to the house rules, including the one that fails when a screen cannot be walked with <kbd>J</kbd> and <kbd>K</kbd>.</td></tr>
+            <tr><th scope="row"><code>src/shortcuts.ts</code>, <code>src/app/KeysPanel.tsx</code>, <code>ShortcutsTable.tsx</code></th><td>Chords, reassigning a key, the panel that lists every key.</td></tr>
+            <tr><th scope="row"><code>src/app/Palette.tsx</code>, <code>Confirm.tsx</code>, <code>zoom.ts</code>, <code>compact.ts</code></th><td>The command palette, the dialog that asks first, zoom, and how a window is resized and kept on top.</td></tr>
+            <tr><th scope="row"><code>src/mcp/protocol.ts</code> and its test, <code>cli/typecard.ts</code>, <code>tools/bundle-cli.ts</code>, <code>src/mcp.node.test.ts</code></th><td>The MCP protocol as it stands, the shape of the command-line entry, bundling it into one file, and a test that speaks the protocol to the real command.</td></tr>
+            <tr><th scope="row"><code>src-tauri/src/watch.rs</code>, <code>vault.rs</code>, <code>capabilities/default.json</code>, <code>tauri.conf.json</code></th><td>Watching a folder and reporting once a burst of changes has settled, file work kept inside the vault, the Recycle Bin, and the frameless window.</td></tr>
+            <tr><th scope="row"><code>kit/AGENTS.md</code>, <code>src/vault/kit.ts</code></th><td>How a vault explains itself to an agent, and how the program keeps those files up to date without overwriting one you changed.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="vault">
+      <h2>The vault</h2>
+      <p>Everything you make is a file you can read without the program. The first run asks you to make a vault or open a folder as one. Vaults you have opened are remembered.</p>
+      <pre><code>my-vault/
+  bets/
+    2026-11/
+      2026-11-15-1432-write-the-importer.md     one file for each bet, live or finished
+  projects/
+    i-bet-i-could.md                            one file for each project
+  pool/
+    overtime-colour-too-close-to-gold.md        one file for each pool line
+  settings.json                                 the rules of your bets
+  AGENTS.md                                     for agents
+  .claude/skills/ibeticould/                    the skill for agents
+  .ibeticould/
+    ibeticould.mjs                              the MCP server and the checker
+    kit.json                                    which of these files the program wrote</code></pre>
+
+      <div class="pair">
+        <figure class="fig">
+          <pre><code>---
+id: b-20261115-143205
+text: "Write the importer for the old bets"
+allocatedSeconds: 2700
+startedAt: 2026-11-15T14:32:05.000Z
+pausedTotalSeconds: 120
+pauseCount: 1
+finishedAt: 2026-11-15T15:20:41.000Z
+outcome: overtime
+actualSeconds: 2796
+attempt: 1
+projectId: i-bet-i-could
+ticketKind: feature
+artifact: "src/vault/import.ts"
+---
+- step: read the export
+  - problem: dates are strings
+    - solution: already UTC, parse and keep
+- learned: the old ids are worth keeping
+- next: write the import tests in 30m</code></pre>
+          <figcaption>A bet. The header holds the fields of <code>Bet.toJson()</code> under the same names. The body is the scratchpad.</figcaption>
+        </figure>
+        <div class="stack">
+        <figure class="fig">
+          <pre><code>---
+id: p-20261115-101500
+text: "Overtime colour is too close to the gold"
+createdAt: 2026-11-15T10:15:00.000Z
+touchedAt: 2026-11-15T10:15:00.000Z
+projectId: i-bet-i-could
+kind: bug
+---
+Seen on a live card in the brand theme.
+The clock should read as overtime at a glance.</code></pre>
+          <figcaption>A pool line that is a ticket. The body is its description. A plain pool line has no <code>projectId</code>, no <code>kind</code> and usually no body.</figcaption>
+        </figure>
+        <figure class="fig">
+          <pre><code>---
+id: i-bet-i-could
+name: "I bet I could"
+goal: "A native program I use every day"
+state: live
+createdAt: 2026-11-15T09:00:00.000Z
+nextBetText: "Port the duration parser"
+nextBetAllocatedSeconds: 1800
+---
+## How to run it
+npm run tauri dev</code></pre>
+          <figcaption>A project. <code>state</code> is <code>live</code>, <code>parked</code> or <code>done</code>. The body is the project's notes.</figcaption>
+        </figure>
+        </div>
+      </div>
+
+      <h3>Rules of the format</h3>
+      <dl class="rules">
+        <div><dt>The header is flat</dt><dd>Between two <code>---</code> lines, one <code>key: value</code> to a line, nothing nested. Words a person wrote (<code>text</code>, <code>name</code>, <code>goal</code>, <code>artifact</code>, <code>closing</code>) are written as JSON strings in double quotes, so the header is valid YAML for any other tool and a small reader of our own is enough. No YAML library.</dd></div>
+        <div><dt>Same names as today</dt><dd>A bet's fields are those of <code>Bet.toJson()</code> in <code>lib/bets/domain/bet.dart</code>, except <code>notes</code>, which is the body. The same goes for projects and pool lines. Dates are UTC ISO 8601 strings and lengths are whole seconds, as in Firebase, so importing is a copy.</dd></div>
+        <div><dt>New fields on a bet</dt><dd><code>resumedAt</code> (when it last came out of a pause), <code>ticketKind</code>, <code>poolId</code> (the pool line it was bet from), <code>by: agent</code> with <code>agent: "Claude Code"</code> when an agent runs it. A bet with no <code>by</code> is yours.</dd></div>
+        <div><dt>New fields on a pool line</dt><dd><code>projectId</code>, <code>kind</code> (<code>task</code>, <code>feature</code> or <code>bug</code>), <code>assignedSeconds</code> (the time you allotted when handing it to an agent), <code>addedBy: agent</code>, <code>betId</code> (the bet now running on it), <code>attempts</code> and <code>lastBetId</code>.</dd></div>
+        <div><dt>New fields on a project</dt><dd><code>state</code> replaces <code>parked</code>. A done project has <code>completedAt</code> and <code>closing</code>, a line saying what it produced.</dd></div>
+        <div><dt>The id is in the header</dt><dd>It never changes. The file's name is for people: the local date and time and a few words of the text. The program never renames a file, and nothing breaks if you do.</dd></div>
+        <div><dt>Keys it does not know are kept</dt><dd>A header line the program does not recognise is written back as it was.</dd></div>
+        <div><dt>A file with no header is still read</dt><dd>A <code>.md</code> file dropped into <code>pool/</code> with only words in it is a pool line: its first line is the text, the rest is the description, and its dates are the file's. A note saved from any editor lands in the pool.</dd></div>
+        <div><dt>A file that cannot be read</dt><dd>Is named, with what is wrong and on which line, at the top of the Bets tab. The rest of the vault loads.</dd></div>
+        <div><dt>Writes are whole and safe</dt><dd>A file is written to a temporary name beside it and renamed into place, so nothing ever reads half a file. Before changing a file the program reads it again, so a change made a moment ago by something else is not lost.</dd></div>
+        <div><dt>Deleting</dt><dd>Goes to the Recycle Bin, after asking.</dd></div>
+        <div><dt>Watching</dt><dd>The program watches the vault and reads again any file that changes, about 200 milliseconds after the folder goes quiet. It ignores a change that matches what it just wrote. A scratchpad open in the editor is replaced by a change from outside only when it has nothing unsaved.</dd></div>
+      </dl>
+
+      <h3>What is kept where</h3>
+      <dl class="rules">
+        <div><dt>In the vault, <code>settings.json</code></dt><dd>What describes your bets: the longest bet, whether a bet opens in focus mode, live projects at once, pool fade days, the ledger window, the alarm and its repeat, and how long away counts as away.</dd></div>
+        <div><dt>On this machine only</dt><dd>What describes this screen: the colour theme, accent and fonts, zoom, the column's size and place, the pill's place, the keys that work from any program, and the list of vaults.</dd></div>
+      </dl>
+      <p class="note">Reading every bet file at start is the simple way and is the plan. If opening the vault with your real history takes longer than about 300 milliseconds, add an index in <code>.ibeticould/</code> that is rebuilt whenever it disagrees with the folder. Do not add it before measuring.</p>
+    </section>
+
+    <section id="window">
+      <h2>The window</h2>
+      <p>The column is one tall window. It opens at the right edge of the screen at the full height of the work area and 460 wide, and remembers where you leave it. Its least size is 360 by 420. Everything must read well from 400 to 500 wide: at 13px that is 50 to 60 characters a line, enough for a nested outline.</p>
+      <div class="pair">
+        <figure class="fig">
+          <pre class="wire"><code>┌──────────────────────────────────────────────┐
+│ I BET I COULD        Find  Ctrl+K     – □ ×  │
+├──────────────────────────────────────────────┤
+│ Bets     Projects     Pool     Ledger        │
+├──────────────────────────────────────────────┤
+│ I bet I could…                               │
+│ 45m       Capstone                 [ Start ] │
+│                                              │
+│ Write the importer                     12:34 │
+│ ━━━━━━━━━━━━━━━━━━━━━──────────────          │
+│ Pause     Done     Give up             Focus │
+│                                              │
+│ Finished today                               │
+│ Port the parser       25m, took 22m      won │
+│ Read the Tauri docs   15m, took 31m     over │
+│                                              │
+├──────────────────────────────────────────────┤
+│ My vault                                 10K │
+└──────────────────────────────────────────────┘</code></pre>
+          <figcaption>The Bets tab. Titlebar 34px, tabs 28px, status bar 24px. Only the part between the tabs and the status bar scrolls. Start is the one filled gold button.</figcaption>
+        </figure>
+        <figure class="fig">
+          <pre class="wire"><code>┌──────────────────────────────────────────────┐
+│ Write the importer                    – □ ×  │
+├──────────────────────────────────────────────┤
+│                                              │
+│                    12:34                     │
+│ ━━━━━━━━━━━━━━━━━━━━━──────────────          │
+│ Pause    Done    Give up      Capstone notes │
+├──────────────────────────────────────────────┤
+│ - step: read the export                      │
+│   - problem: dates are strings               │
+│     - solution: already UTC                  │
+│ - next: write the tests in 30m               │
+│ - s▌tep:                                     │
+│                                              │
+│                                              │
+│                                              │
+│                                              │
+│                                              │
+│                                              │
+└──────────────────────────────────────────────┘</code></pre>
+          <figcaption>Focus mode: one bet, its clock and its scratchpad. The clock is the one large thing in the program, in the display face. The ring of the web app is dropped for a line, to give the height to the scratchpad.</figcaption>
+        </figure>
+      </div>
+      <dl class="rules">
+        <div><dt>No sidebar</dt><dd>The four views are a row of tabs under the titlebar, switched with <kbd>1</kbd> to <kbd>4</kbd>. The other sidebar rules in <code>lammy-10k</code> are written for a wide window and do not apply. The skill says so itself since 15 November 2026, under “The sidebar”, here and in Type Card: <i>A program whose window is meant to be narrower than 640px has no sidebar. Its views are a row of tabs under the titlebar, switched with the number keys.</i></dd></div>
+        <div><dt>Titlebar</dt><dd>The program's own, with <code>data-tauri-drag-region</code>. The name in the display face at the left, the box that finds anything in the middle, and minimise, maximise and close at the right, each 46 by 34. Close turns red under the pointer. In focus mode the name gives way to the bet's text.</dd></div>
+        <div><dt>Status bar</dt><dd>The vault's name, the running bet's clock whenever the Bets tab is not showing, whether sound is off, the zoom while it is not 100%, and the <code>10K</code> mark in the corner.</dd></div>
+        <div><dt>Density</dt><dd>13px interface text, 28px rows, buttons and inputs, spacing in fours, 4px corners on controls and 6px on panels, no shadows on flat chrome. All from <code>lammy-10k</code>.</dd></div>
+        <div><dt>The clock's digits do not shift</dt><dd>The display face may have no fixed-width figures. If it has not, set each digit in a cell of one width, so <code>12:34</code> does not jiggle as it counts.</dd></div>
+        <div><dt>Colour carries meaning only</dt><dd>Gold is the next thing to do and time left. Overtime is ember. Each kind of scratchpad line has its hue. The kinds were chosen against cool accents: with gold as the accent, the old amber for <code>TODO</code> and the old ember sit too close to it. Start from the dark values in <code>lib/theme/app_palette.dart</code> (step <code>#8EC5F7</code>, problem <code>#FDA4AF</code>, try and result <code>#E0A7B2</code>, solution and win <code>#86EFAC</code>, question and idea <code>#67D7EC</code>, decision and learned <code>#B8C2D1</code>), move <code>TODO</code> to a violet near <code>#C4A7FF</code> and overtime to a redder ember near <code>#FF8A4C</code>, give <code>next:</code> the accent, and judge them on screen. Each must reach 4.5 to 1 on the ground in both themes, as <code>test/theme/app_theme_test.dart</code> checks today, and each is a theme token. Overtime never relies on colour alone: the clock also gains a <code>+</code>.</dd></div>
+        <div><dt>Motion</dt><dd>Nothing animates on a key press. A line an agent adds may fade in, opacity only. Buttons scale down slightly while held. With reduced motion asked for, movement goes and fades stay.</dd></div>
+      </dl>
+
+      <h3>The pill</h3>
+      <figure class="fig">
+        <pre class="wire"><code>resting, 60% opaque          under the pointer, opaque
+
+┌────────────┐               ┌───────────────────────────────┐
+│   12:34    │               │ 12:34    Write the importer   │
+│ ━━━━━━──── │               │ ━━━━━━━━━━━━━━──────────      │
+└────────────┘               │ Pause      Done      Give up  │
+                             └───────────────────────────────┘</code></pre>
+        <figcaption>A second small window: no frame, see-through, above other windows, not in the taskbar. It opens at the top right of the screen and remembers where you drag it.</figcaption>
+      </figure>
+      <dl class="rules">
+        <div><dt>When it shows</dt><dd>While a bet is live and the column is put away or minimised. A setting changes that to always while a bet is live, or never. It appears without taking the keyboard from the program you are typing in.</dd></div>
+        <div><dt>What it shows</dt><dd>The time left on your running bet and a line that empties. In overtime it is ember, fully opaque, and counts up with a <code>+</code>. Paused, it says so and dims. If only agents' bets are live, it shows the one that runs out soonest, marked as an agent's.</dd></div>
+        <div><dt>Under the pointer</dt><dd>It turns opaque and grows to show the bet's text with Pause, Done and Give up. Done and Give up ask first, as everywhere.</dd></div>
+        <div><dt>A click</dt><dd>Brings the column back in focus mode on that bet, with the caret in the scratchpad. So does the key that works from any program.</dd></div>
+        <div><dt>Closing the column</dt><dd>While a bet is live, closing the column (the close button or <kbd>Ctrl+W</kbd>) puts it away and leaves the pill, so the clock and the alarm carry on. The window is hidden, not destroyed. With no bet live, closing quits the program. <kbd>Ctrl+Q</kbd> quits either way and asks first while a bet is live, saying that the clock keeps counting and nothing will ring. With the pill set to never, closing while a bet is live minimises.</dd></div>
+      </dl>
+    </section>
+
+    <section id="screens">
+      <h2>Screens</h2>
+      <p>The Flutter README describes each of these at length. What follows is the short form, with what differs. Every screen is finished only when the checklist at the end of <code>lammy-10k</code> holds for it.</p>
+      <dl class="rules">
+        <div><dt>First run</dt><dd>Make a vault or open a folder as one, and below that, bring in the bets from the web app. A titlebar to drag by.</dd></div>
+        <div><dt>Bets</dt><dd>As today (<code>bets_page.dart</code>, <code>bet_composer.dart</code>, <code>bet_card.dart</code>). The composer starts as one line and shows the estimate, the project and Start as each becomes useful. Suggestions come from the pool as you type and from history on request, each with what it took last time. Live bets are cards. What finished today is listed under them. New: a line under the estimate when the project's bets run long or short (see New things), and an agent's live bet shows as a card marked as an agent's.</dd></div>
+        <div><dt>Focus mode</dt><dd>As today (<code>focus_page.dart</code>). Opens when a bet starts unless switched off. The clock, its controls, the scratchpad, and a way to swap the scratchpad for the project's notes and back. There is no browser full screen to offer any more.</dd></div>
+        <div><dt>Scratchpad</dt><dd>As today (<code>lib/bets/ui/scratchpad/</code>). Keywords coloured as typed. The first letters of a keyword after a bullet show the rest in grey, <kbd>Tab</kbd> takes it and <kbd>Esc</kbd> waves it off. <kbd>Enter</kbd> continues the list and steps out of it on an empty item. <kbd>Tab</kbd> and <kbd>Shift+Tab</kbd> move lines in and out. Headings, checkboxes, bold, italics, code, links and fenced code work, and nothing inside a code block is read as a keyword. An outline view draws the notes as a tree that folds. Notes save a moment after typing stops and at once on leaving. The phone's toolbar is not carried over. The editor's own text is in the body face, code in the mono face.</dd></div>
+        <div><dt>When a bet ends</dt><dd>As today (<code>bet_result_sheet.dart</code>): the outcome, the estimate against the actual, the wins the notes mention, a place for the artifact, open TODOs and questions to send to the pool, ideas to choose from, the project's next bet filled in from a <code>next:</code> line, and <code>learned:</code> lines to keep in the project's notes. New: one of the project's open tickets can be picked as the next bet. For an agent's bet the sheet does not open by itself. It opens from the finished bet, under Review.</dd></div>
+        <div><dt>Projects</dt><dd>As today (<code>projects_page.dart</code>, <code>project_notes_page.dart</code>): live projects up to the limit, parked ones folded away, each with its goal, its next bet and its notes. New: a project lists its open tickets as lines, with no totals, and done projects fold away under their own heading.</dd></div>
+        <div><dt>Pool</dt><dd>As today (<code>pool_page.dart</code>): one line each, newest touched first, faded lines folded away and still found by search. New: a line may show a project and a kind, opens to a description, and can be handed to an agent.</dd></div>
+        <div><dt>Ledger</dt><dd>As today (<code>ledger_page.dart</code>, <code>finished_bet_tile.dart</code>, <code>bet_details_sheet.dart</code>): the rolling numbers, the last seven days in full, then weeks and months folded. New: the numbers are yours alone, agents' bets have a line of numbers of their own, and a row says when an agent ran it.</dd></div>
+        <div><dt>Find anything</dt><dd><kbd>Ctrl+K</kbd> or the box in the titlebar, as today: actions, running bets, projects' notes and next bets, pool lines, past bets. Every action of the program is in it with its key.</dd></div>
+        <div><dt>Keys</dt><dd><kbd>F1</kbd> from anywhere lists every key, with the keys of the place you are in first.</dd></div>
+        <div><dt>Settings</dt><dd>One column of sections, walked with <kbd>J</kbd> and <kbd>K</kbd>, <kbd>→</kbd> or <kbd>Enter</kbd> to step into one and <kbd>Esc</kbd> to step back out. Bets (longest bet, focus on start, live projects, pool fade days, ledger window). Alarm (sound, repeat in overtime, away after). Pill (when it shows, how see-through). Keys (the ones that work from any program). Appearance (colour theme, accent, fonts, zoom, back to the brand). Vault (the folder, switch, bring in the web app's bets). Agents (the lines to paste, the files for agents). About.</dd></div>
+        <div><dt>About</dt><dd>The version, the MIT licence, the licences of what is bundled, and the promise in plain words: the program sends nothing anywhere, with no analytics, no crash reports and no check for updates. Your bets are files in the folder you chose. An agent you connect yourself can read and write that folder, and what it sends to its maker is between you and it.</dd></div>
+      </dl>
+      <p class="note">Words follow the house rules: sentence case, plain verbs, a button says what it does, an error says what happened and what to do, an empty screen says what would fill it. Outcomes are named <i>won</i>, <i>done in overtime</i> and <i>gave up</i> everywhere.</p>
+    </section>
+
+    <section id="new">
+      <h2>New things</h2>
+
+      <h3>Tickets</h3>
+      <p>A ticket is a pool line with a project and a kind. There is no board and no status to set: where a ticket is says what state it is in.</p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th scope="col">What happens</th><th scope="col">The pool line</th><th scope="col">The bet</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">A ticket is made</th><td>A file in <code>pool/</code>. From a project (<kbd>T</kbd>), from the pool, or by an agent.</td><td>None yet.</td></tr>
+            <tr><th scope="row">Someone bets on it</th><td>Gets <code>betId</code> and is hidden from the pool and from the project's open tickets.</td><td>Carries the line's text, project and kind. Its scratchpad starts with the description under a <code>## Ticket</code> heading, or with the last attempt's notes on a retry.</td></tr>
+            <tr><th scope="row">The bet is won or done in overtime</th><td>Removed.</td><td>In the ledger, with its kind.</td></tr>
+            <tr><th scope="row">The bet is given up</th><td>Back in the pool. <code>attempts</code> goes up and <code>lastBetId</code> points at the bet, so the next bet on it is attempt two and brings the notes along.</td><td>In the ledger as gave up.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Which of these a line is in is worked out from the files each time the vault is read, by one function in <code>src/core</code> with tests: a line whose <code>betId</code> names a live bet is hidden, one whose bet was finished is removed, one whose bet was given up or cannot be found is shown again. A crash half-way cannot leave a ticket lost. Plain pool lines follow the same rule.</p>
+
+      <h3>Finishing a project</h3>
+      <p><kbd>C</kbd> on a project asks for a closing line, which is what the project produced, as a bet's artifact is. The project becomes done: it stops counting toward the live limit, leaves the composer's project list, and folds away under Done with its bets, the time worked, a strip of outcomes and how its estimates ran. Tickets still open on it stay in the pool, and the sheet says how many before you confirm. A done project can be brought back.</p>
+
+      <h3>The alarm</h3>
+      <ul>
+        <li>When one of your bets runs out of estimate, one soft chime sounds and the clock turns ember. That is all.</li>
+        <li>While the bet stays in overtime the chime sounds again every ten minutes. Settings can change that to 5, 15 or 30 minutes, or switch it off.</li>
+        <li>A paused bet is silent. An agent's bet never rings. <kbd>F2</kbd> turns sound off and on, and the status bar says when it is off.</li>
+        <li>The time is kept and the sound is played by the Rust side, not the page, so it rings with the column hidden. The page tells Rust when each live bet runs out whenever that changes. The sound is made from tones at run time, as Type Card's <code>src/app/sound.ts</code> does, so there is no sound file to ship. See Not tried yet.</li>
+      </ul>
+
+      <h3>Away</h3>
+      <p>While one of your bets is running, Rust asks Windows now and then how long the keyboard and mouse have been still (<code>GetLastInputInfo</code>). When they have been still for five minutes or more and you come back, the live card and the pill say so and ask: <i>Away 23m, since 14:02. Count it as a pause?</i> Count it takes the time away out of the working time and records a pause. Keep the time leaves the bet as it was, which is right when you were reading on paper or talking it through. It waits for an answer without a sound and without taking the keyboard. Settings change the five minutes, or switch this off. A locked screen counts as being away.</p>
+
+      <h3>Finished earlier</h3>
+      <p>The question that confirms Done has one field: when. It says <i>now</i>. Type a length such as <code>10m</code> and the bet is recorded as finished that long ago, with the outcome the clock gave then. If you were away when you came to press Done, the field offers the time you left. A finish can be moved back no further than the bet's start or its last resume, so the recorded pauses stay true. That is what the new <code>resumedAt</code> field is for.</p>
+
+      <h3>How this project's estimates run</h3>
+      <p>When the composer has a project chosen, and that project has five or more finished bets of your own, a line in soft ink under the estimate says how they ran: <i>In Capstone, bets take about 1.4× the estimate.</i> It is the median of actual over estimate across that project's last finished bets, the same sum the ledger does. It says nothing when the figure is between 0.9 and 1.1.</p>
+    </section>
+
+    <section id="agents">
+      <h2>Agents</h2>
+      <p>The program makes no request to anything but this machine, and that does not change. The MCP server is a Node script the agent's own program starts. It talks on standard input and output and reads and writes the vault's files, with the same rules from <code>src/core</code> that the program uses. The program is watching the vault, so what the agent writes shows up as it lands. The server works with the program closed too.</p>
+      <figure class="fig">
+        <pre class="wire"><code>  you ──keys──>  the program  ──watches──>  the vault  <──writes──  MCP server  <──tools──  an agent
+                      └────────writes────────>  (files)                (Node, stdio)</code></pre>
+      </figure>
+
+      <h3>Handing over a ticket</h3>
+      <ol>
+        <li>On a ticket, <kbd>A</kbd> asks how long you bet it will take. The ticket then shows as waiting for an agent with that time.</li>
+        <li>You tell your agent to take it. Settings has a sentence to copy for that, beside the lines that connect the server.</li>
+        <li>The agent calls <code>start_bet</code>. The clock starts then, with your time. A live card appears, marked as an agent's with the agent's name.</li>
+        <li>As it works it calls <code>note</code>, and each line appears in the card's scratchpad. Every reply tells it how much time is left.</li>
+        <li>It calls <code>finish_bet</code> with what it produced, or <code>give_up</code> with why. The ledger gets a row either way.</li>
+      </ol>
+      <p>You can also tell an agent to work a ticket you have not handed over. It then has to give an estimate of its own, and the ledger records how that held.</p>
+
+      <h3>The tools</h3>
+      <div class="scroll">
+        <table>
+          <thead><tr><th scope="col">Tool</th><th scope="col">Writes</th><th scope="col">What it does</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>get_guide</code></th><td>No</td><td>How a vault works, the scratchpad's keywords, and the rules below.</td></tr>
+            <tr><th scope="row"><code>overview</code></th><td>No</td><td>Live bets, live projects with their next bets, and tickets waiting for an agent.</td></tr>
+            <tr><th scope="row"><code>list_tickets</code></th><td>No</td><td>Pool lines, by project, by kind, or only those waiting.</td></tr>
+            <tr><th scope="row"><code>read_project</code></th><td>No</td><td>A project's goal, notes, next bet, open tickets and its last finished bets.</td></tr>
+            <tr><th scope="row"><code>read_bet</code></th><td>No</td><td>One bet with its scratchpad.</td></tr>
+            <tr><th scope="row"><code>ledger</code></th><td>No</td><td>Finished bets with estimate, actual, outcome and who ran them, by project or by words in the text, with the rolling numbers.</td></tr>
+            <tr><th scope="row"><code>add_ticket</code></th><td>Yes</td><td>A new pool line with a project, a kind and a description, marked as added by an agent. It starts nothing. This is how an agent proposes work, steps and all.</td></tr>
+            <tr><th scope="row"><code>start_bet</code></th><td>Yes</td><td>Bets on a ticket. Uses the time you allotted, or needs an estimate when you allotted none. Returns the bet's id, the ticket, the project's notes and when the time runs out. Refuses a ticket that already has a live bet, and an estimate longer than your longest bet.</td></tr>
+            <tr><th scope="row"><code>note</code></th><td>Yes</td><td>Adds one line to the scratchpad of a bet the agent started: a kind, the words, and how deep it nests. Returns the time left.</td></tr>
+            <tr><th scope="row"><code>time_left</code></th><td>No</td><td>Time left on a bet, below zero in overtime.</td></tr>
+            <tr><th scope="row"><code>finish_bet</code></th><td>Yes</td><td>Ends the bet as done. The artifact is required. The clock decides between won and overtime.</td></tr>
+            <tr><th scope="row"><code>give_up</code></th><td>Yes</td><td>Ends the bet as gave up. The reason is required and is added as a <code>problem:</code> line. The ticket goes back to the pool.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Rules of the server</h3>
+      <dl class="rules">
+        <div><dt>What an agent may change</dt><dd>It may add pool lines, and write to bets it started itself. It cannot write to your bets, to a project's notes or to settings, and it cannot delete anything. What it learned stays in its scratchpad as <code>learned:</code> lines, which you can keep in the project's notes from Review.</dd></div>
+        <div><dt>You can end an agent's bet</dt><dd>Done and Give up work on its card as on your own. After that, every tool that writes to the bet answers that it has ended, which is the only way the program can stop an agent. It cannot stop one that does not ask.</dd></div>
+        <div><dt>An agent's bet does not pause</dt><dd>Time the agent spends waiting for you to approve something counts. The bet is on the two of you.</dd></div>
+        <div><dt>Suggestions are pool lines</dt><dd>An agent that reads the ledger and proposes what to do next writes tickets. Nothing an agent adds starts by itself, and each line it added says so until you touch it.</dd></div>
+        <div><dt>It stays in the vault</dt><dd>Every path is resolved inside the vault's folder, as Type Card's <code>resolve_inside</code> does. The server opens no socket.</dd></div>
+      </dl>
+
+      <h3>What the vault tells an agent</h3>
+      <p>As in Type Card, the program writes these into a vault and keeps them up to date, leaving alone any you have changed: <code>AGENTS.md</code> (what the folder is and its rules), <code>.claude/skills/ibeticould/SKILL.md</code> (how to work a ticket: start the bet, note as you go with the keywords, watch the time, finish with an artifact or give up honestly) and <code>.ibeticould/ibeticould.mjs</code> (the server and the checker in one file that needs only Node). Settings shows the lines to paste into an agent's program:</p>
+      <pre><code>{
+  "mcpServers": {
+    "ibeticould": {
+      "command": "node",
+      "args": ["C:/path/to/vault/.ibeticould/ibeticould.mjs", "mcp", "C:/path/to/vault"]
+    }
+  }
+}</code></pre>
+      <p class="note">The same file has one more command, <code>check</code>, which reads every file in a vault and names any the program could not use. It is for after editing files by hand.</p>
+    </section>
+
+    <section id="keys">
+      <h2>Keys</h2>
+      <p>The whole program works with the mouse unplugged. Single keys act only while you are not typing in a field. Every key below is in the palette and in the list that <kbd>F1</kbd> opens. Keys marked new are not in the Flutter app.</p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th scope="col">Where</th><th scope="col">Key</th><th scope="col">Does</th></tr></thead>
+          <tbody>
+            <tr><th scope="row" rowspan="10">Anywhere in the column</th><td class="keys"><kbd>Ctrl+K</kbd> <kbd>Ctrl+P</kbd></td><td>Find anything</td></tr>
+            <tr><td class="keys"><kbd>1</kbd> to <kbd>4</kbd></td><td>Bets, Projects, Pool, Ledger</td></tr>
+            <tr><td class="keys"><kbd>/</kbd> <kbd>N</kbd></td><td>Back to the known place: the Bets tab, with the caret in the composer</td></tr>
+            <tr><td class="keys"><kbd>F</kbd></td><td>Focus on the running bet</td></tr>
+            <tr><td class="keys"><kbd>P</kbd></td><td>Park a thought in the pool</td></tr>
+            <tr><td class="keys"><kbd>F1</kbd> <kbd>Ctrl+/</kbd> <kbd>?</kbd></td><td>Every key</td></tr>
+            <tr><td class="keys"><kbd>Ctrl+,</kbd> <kbd>,</kbd></td><td>Settings. New</td></tr>
+            <tr><td class="keys"><kbd>F2</kbd></td><td>Sound off and on. New</td></tr>
+            <tr><td class="keys"><kbd>Ctrl+=</kbd> <kbd>Ctrl+-</kbd> <kbd>Ctrl+0</kbd></td><td>Zoom in, out, and back to 100%. New</td></tr>
+            <tr><td class="keys"><kbd>Ctrl+W</kbd> <kbd>Ctrl+Q</kbd></td><td>Put the column away, and quit. New</td></tr>
+
+            <tr><th scope="row" rowspan="9">Lists</th><td class="keys"><kbd>J</kbd> <kbd>K</kbd> <kbd>↓</kbd> <kbd>↑</kbd></td><td>Down and up through bets, lines, rows and projects</td></tr>
+            <tr><td class="keys"><kbd>Enter</kbd></td><td>Open it: focus mode, details, a bet on a line, the next bet</td></tr>
+            <tr><td class="keys"><kbd>B</kbd></td><td>Bet on it, or bet again</td></tr>
+            <tr><td class="keys"><kbd>E</kbd> <kbd>X</kbd></td><td>Edit, and delete after asking, a pool line or a project</td></tr>
+            <tr><td class="keys"><kbd>Space</kbd></td><td>Pause or resume a running bet</td></tr>
+            <tr><td class="keys"><kbd>D</kbd> <kbd>G</kbd></td><td>Done, or give up, after asking</td></tr>
+            <tr><td class="keys"><kbd>T</kbd> <kbd>C</kbd></td><td>On a project: a new ticket, and finish the project after asking. New</td></tr>
+            <tr><td class="keys"><kbd>A</kbd></td><td>On a ticket: hand it to an agent. New</td></tr>
+            <tr><td class="keys"><kbd>Esc</kbd></td><td>Step back out, one level at a time</td></tr>
+
+            <tr><th scope="row" rowspan="3">Composer</th><td class="keys"><kbd>Tab</kbd></td><td>Next field: estimate, project, Start. In Project, take the match in grey</td></tr>
+            <tr><td class="keys"><kbd>Enter</kbd></td><td>Start the bet, from any field</td></tr>
+            <tr><td class="keys"><kbd>↑</kbd> <kbd>↓</kbd> <kbd>Esc</kbd></td><td>In Project: another match, or put back the project there was</td></tr>
+
+            <tr><th scope="row" rowspan="4">Focus mode</th><td class="keys"><kbd>Space</kbd></td><td>Pause or resume</td></tr>
+            <tr><td class="keys"><kbd>D</kbd> <kbd>G</kbd></td><td>Done, or give up, after asking</td></tr>
+            <tr><td class="keys"><kbd>W</kbd> <kbd>S</kbd></td><td>Write in the notes, and swap to the project's notes and back</td></tr>
+            <tr><td class="keys"><kbd>Esc</kbd></td><td>Leave the notes, then focus mode</td></tr>
+
+            <tr><th scope="row" rowspan="3">Scratchpad</th><td class="keys"><kbd>Tab</kbd> <kbd>Shift+Tab</kbd></td><td>Move the line in or out. After the first letters of a keyword, <kbd>Tab</kbd> finishes it</td></tr>
+            <tr><td class="keys"><kbd>Enter</kbd></td><td>Continue the list</td></tr>
+            <tr><td class="keys"><kbd>Esc</kbd></td><td>Wave off a keyword in grey, then leave the notes</td></tr>
+
+            <tr><th scope="row" rowspan="4">From any program. New</th><td class="keys"><kbd>Ctrl+Alt+B</kbd></td><td>Show the column on the running bet's scratchpad, or put it away</td></tr>
+            <tr><td class="keys"><kbd>Ctrl+Alt+P</kbd></td><td>Park a thought: a one-line box where the pill sits. <kbd>Enter</kbd> saves it to the pool and gives the keyboard back</td></tr>
+            <tr><td class="keys"><kbd>Ctrl+Alt+D</kbd></td><td>Done on the running bet. The column comes up asking when</td></tr>
+            <tr><td class="keys"><kbd>Ctrl+Alt+Space</kbd></td><td>Pause or resume the running bet</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li>The four keys that work from any program can each be reassigned or switched off in Settings. If another program already holds one, Settings says which key failed, next to it.</li>
+        <li>Anything that cannot be undone asks first, with the focus on Cancel. A dialog takes the keyboard while it is open, and <kbd>Esc</kbd> closes it and puts the focus back where it was.</li>
+        <li>The focus ring shows for the keyboard and not for the mouse.</li>
+        <li>In a release build the browser's own keys do nothing: reload, find in page, print, view source.</li>
+      </ul>
+    </section>
+
+    <section id="data">
+      <h2>Moving your data</h2>
+      <p>The ledger is the part worth keeping: it is the record your forecast is judged against.</p>
+      <ol>
+        <li>In the Firebase console, open the Realtime Database and export it as JSON. That is done by you, by hand, once. The file never leaves the machine.</li>
+        <li>In the program, choose the file from the first-run screen, from Settings under Vault, or from the palette.</li>
+        <li>The program reads <code>users/⟨id⟩/bets</code>, <code>projects</code>, <code>pool</code> and <code>settings/bets</code>, as laid out in <code>lib/bets/data/stores.dart</code>, and writes one file for each. It asks which user when the export holds more than one.</li>
+        <li>It says what it brought in: how many bets, projects and pool lines, and any it could not read, by name.</li>
+      </ol>
+      <dl class="rules">
+        <div><dt>Ids are kept</dt><dd>Each file keeps its Firebase key as its <code>id</code>, so a retry still points at the bet it retried and a bet at its project.</dd></div>
+        <div><dt>Running it twice is safe</dt><dd>An id already in the vault is skipped.</dd></div>
+        <div><dt>What maps to what</dt><dd><code>notes</code> becomes the file's body. <code>parked: true</code> becomes <code>state: parked</code>. <code>shortcutName</code> is dropped. A longest bet stored before settings version 2 as the old eight hours becomes one hour, as <code>bet_settings.dart</code> already does.</dd></div>
+        <div><dt>The web app afterwards</dt><dd>Stays as it is. Switching off hosting or deleting the database is your decision, later, and is no part of the build.</dd></div>
+      </dl>
+    </section>
+
+    <section id="order">
+      <h2>Order of work</h2>
+      <p>Each milestone leaves something that runs. The program can replace the web app for daily use after M4. Sizes are against each other, not hours.</p>
+      <div>
+        <div class="ms">
+          <div><span class="ms-id">M0</span><span class="ms-size">Small</span></div>
+          <div class="ms-body">
+            <h3>An empty window that is already a Lammy 10K program</h3>
+            <p>The folder, this plan and the four skills are in place. Make the repository, with an MIT <code>LICENSE</code>. Set up Tauri, React, TypeScript, Vite and vitest from Type Card's configuration. Copy the themes, the tokens, the titlebar, <code>desktop.ts</code> and their tests. Ship the fonts inside the program through <code>@fontsource</code>. Put the theme and fonts on the page before the first paint.</p>
+            <p class="done"><b>Done when</b> <code>npm run tauri dev</code> opens a frameless window 460 wide in the brand theme that drags by its bar, with minimise and close working; <code>npm test</code> and <code>npm run typecheck</code> pass, the copied theme and desktop tests among them; and the network panel shows no request to anything but localhost.</p>
+          </div>
+        </div>
+        <div class="ms">
+          <div><span class="ms-id">M1</span><span class="ms-size">Medium</span></div>
+          <div class="ms-body">
+            <h3>The rules, in TypeScript</h3>
+            <p>Port <code>lib/bets/domain</code> to <code>src/core</code>, each test file first. Then add what is new: a finish at an earlier time and the <code>resumedAt</code> field, counting time away as a pause, a project's three states, where a pool line stands given the bets, how a project's estimates run, and ledger numbers that leave out agents' bets.</p>
+            <p class="done"><b>Done when</b> every case in the seven Dart test files under <code>test/bets/domain</code> has a passing vitest case with the same inputs and the same expected values, each new rule has tests, and nothing in <code>src/core</code> imports React, the DOM or Tauri.</p>
+          </div>
+        </div>
+        <div class="ms">
+          <div><span class="ms-id">M2</span><span class="ms-size">Medium</span></div>
+          <div class="ms-body">
+            <h3>The vault</h3>
+            <p>The file format in <code>src/core</code>, as text in and an object out and back, with round-trip tests. In Rust: read a whole vault, write a file safely, send one to the Recycle Bin, watch and report which files changed. A vault in memory for tests and for the browser preview. The first-run screen. Bringing in the Firebase export.</p>
+            <p class="done"><b>Done when</b> your real export comes in with the counts it reports matching the export; bringing it in again writes nothing; a bet file changed in another editor shows in the program within a second; a file broken on purpose is named with its fault while the rest loads; and <code>cargo test --lib</code> passes.</p>
+          </div>
+        </div>
+        <div class="ms">
+          <div><span class="ms-id">M3</span><span class="ms-size">Large</span></div>
+          <div class="ms-body">
+            <h3>The loop: bet, focus, write, finish</h3>
+            <p>The Bets tab with its composer, live cards and what finished today. Focus mode. The scratchpad on CodeMirror. The sheet when a bet ends. The dialogs that ask first. The clock in the status bar.</p>
+            <p class="done"><b>Done when</b>, with the mouse unplugged, you start a bet, write a nested outline, pause, resume, finish, fill in the sheet, and find the bet's file in the vault with the notes in it; the cases in <code>test/bets/ui/outline_editing_test.dart</code> pass against the new editor's commands; nothing is cut off at 400 or at 500 wide; and the checklist at the end of <code>lammy-10k</code> holds for each screen.</p>
+          </div>
+        </div>
+        <div class="ms">
+          <div><span class="ms-id">M4</span><span class="ms-size">Large</span></div>
+          <div class="ms-body">
+            <h3>The other three tabs, and everything around them</h3>
+            <p>Pool, Projects with their notes, and the Ledger. Finding anything. The list of keys. Settings for the rules of bets and for appearance. Zoom.</p>
+            <p class="done"><b>Done when</b> everything the Flutter README describes for the four tabs can be done here from the keyboard alone; <kbd>F1</kbd> lists every key; the copied test that fails when a screen cannot be walked with <kbd>J</kbd> and <kbd>K</kbd> passes; and you have used it for a whole working day in place of the web app.</p>
+          </div>
+        </div>
+        <div class="ms">
+          <div><span class="ms-id">M5</span><span class="ms-size">Medium</span></div>
+          <div class="ms-body">
+            <h3>Being there: the pill, the alarm, away, keys from anywhere</h3>
+            <p>Three things here have not been tried, and each is checked on its own before anything is built on it: a see-through window above the others, a sound with the column hidden, and a key that works from another program. Then the pill, what closing does, the four keys and their settings, the alarm and its repeat, the away question, and finishing earlier.</p>
+            <p class="done"><b>Done when</b>, with the column put away and a bet running, the pill shows the right time, the chime sounds at zero and again ten minutes later, <kbd>Ctrl+Alt+B</kbd> brings the column back on the scratchpad, and Done with <code>10m</code> records a finish ten minutes earlier with the outcome that fits; after five minutes with hands off, coming back shows the away question, and Count it shortens the working time by the time away; and neither the pill appearing nor the chime takes the keyboard from the program you are typing in.</p>
+          </div>
+        </div>
+        <div class="ms">
+          <div><span class="ms-id">M6</span><span class="ms-size">Medium</span></div>
+          <div class="ms-body">
+            <h3>Tickets, and projects that finish</h3>
+            <p>Pool lines gain a project, a kind and a description. Projects list their open tickets. Projects can be finished and brought back. The composer says how a project's estimates run.</p>
+            <p class="done"><b>Done when</b> a ticket made on a project shows there and in the pool; betting on it hides it; giving up brings it back as attempt two with the notes; finishing removes it and the ledger row shows its kind; a finished project stops counting toward the live limit, shows its totals and can be brought back; and the line about estimates appears once a project has five finished bets.</p>
+          </div>
+        </div>
+        <div class="ms">
+          <div><span class="ms-id">M7</span><span class="ms-size">Medium</span></div>
+          <div class="ms-body">
+            <h3>Agents</h3>
+            <p>The command-line tool with the MCP server and the checker, bundled into one file. The twelve tools. Handing over a ticket. An agent's live card, Review, and its numbers in the ledger. The files a vault holds for agents, and the Agents section of Settings.</p>
+            <p class="done"><b>Done when</b>, from Claude Code with the server connected, “take the waiting ticket and work it” puts a live card in the program whose scratchpad fills in as the agent works; the bet ends in the ledger as the agent's; Give up pressed in the program makes the agent's next <code>note</code> answer that the bet has ended; and a test speaks the protocol to the real command, as Type Card's <code>src/mcp.node.test.ts</code> does.</p>
+          </div>
+        </div>
+        <div class="ms">
+          <div><span class="ms-id">M8</span><span class="ms-size">Small</span></div>
+          <div class="ms-body">
+            <h3>An installer</h3>
+            <p>The <code>.exe</code> from Tauri's bundler. About, with the promise and every licence. One running copy at a time. The browser's keys stopped in the release build. A README. <code>web-design-guidelines</code> run over every screen.</p>
+            <p class="done"><b>Done when</b> the installer from <code>npm run tauri build</code> installs on a Windows 11 account that has never had it, the first run makes a vault, and everything but opening a link works with the network unplugged.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="unsure">
+      <h2>Not tried yet</h2>
+      <p>None of this plan has been run. These are the parts most likely to go differently from how they are written here.</p>
+      <dl class="rules">
+        <div><dt>Tauri's names</dt><dd>Every Tauri option, plugin and call named in this plan is from memory of Tauri 2. Check each against the current documentation before relying on it.</dd></div>
+        <div><dt>The pill's window</dt><dd>A see-through, frameless window above the others and out of the taskbar is believed to work in Tauri 2 on Windows 11. Type Card only ever keeps a window on top. Growing it under the pointer means resizing the window, since a see-through part of a window still takes clicks.</dd></div>
+        <div><dt>Ringing while hidden</dt><dd>A hidden web page has its timers slowed and may not be allowed to make a sound that no key press started. That is why the plan keeps the time and plays the chime in Rust. Playing a short sound built in memory through Windows' own <code>PlaySound</code>, or through the <code>rodio</code> crate, are the two ways to try.</dd></div>
+        <div><dt>Keys from any program</dt><dd>Registering fails when another program holds the chord. On keyboards where AltGr is Ctrl and Alt together, a Ctrl+Alt chord can clash with typing a character.</dd></div>
+        <div><dt>The editor</dt><dd>CodeMirror 6 is expected to do everything the Flutter editor does, through decorations and key bindings. The grey completion after the caret is the piece to prove first.</dd></div>
+        <div><dt>Reading every file at start</dt><dd>Not measured until your real history is in a vault.</dd></div>
+        <div><dt>Two writers</dt><dd>Reading again before each write makes a lost change unlikely, not impossible. A scratchpad edited in the program and in another editor at the same moment keeps whichever saved last.</dd></div>
+        <div><dt>Node for agents</dt><dd>The MCP server needs Node on the machine. It is there already for anyone who builds the program, but an installed copy on another machine would need it too.</dd></div>
+        <div><dt>The installer</dt><dd><code>npm run tauri build</code> has not been tried in Type Card either.</dd></div>
+      </dl>
+    </section>
+
+    <section id="later">
+      <h2>Later</h2>
+      <p>Left out on purpose. None is scheduled.</p>
+      <dl class="rules">
+        <div><dt>Running in the tray</dt><dd>Staying open with no window and no bet, and starting with Windows, so a thought can be parked at any time.</dd></div>
+        <div><dt>Docking to the screen's edge</dt><dd>Windows lets a window reserve an edge as the taskbar does, so that maximised windows stop beside it. It would suit the column. Whether Tauri allows it is unknown.</dd></div>
+        <div><dt>The program starting an agent itself</dt><dd>A button that launches an agent on a ticket and can stop it at zero. It needs your say first: the program would be starting something that talks to the network, which sits close to promise 2.</dd></div>
+        <div><dt>Which window was in front</dt><dd>A local record, kept only if switched on, of what you were looking at during a bet.</dd></div>
+        <div><dt>One vault on two machines</dt><dd>Files in a synced folder mostly work, since each bet is its own file. Two machines changing one live bet is not handled.</dd></div>
+        <div><dt>macOS</dt><dd>The house rules cover its titlebar. Idle time and the alarm are written for Windows.</dd></div>
+        <div><dt>A walkthrough</dt><dd>Last, once the screens have stopped moving, as in Type Card's plan.</dd></div>
+      </dl>
+    </section>
+
+    <section id="confirm">
+      <h2>Defaults, confirmed</h2>
+      <p>The plan made these choices for you, and you agreed to all seven on 15 November 2026.</p>
+      <dl class="rules">
+        <div><dt>The folder and the identifier</dt><dd><code>C:\Coding_Projects\I_Bet_I_Could</code>, and <code>com.lammy10k.ibeticould</code> as the program's identifier.</dd></div>
+        <div><dt>Where the column opens</dt><dd>At the right edge of the screen, full height, 460 wide.</dd></div>
+        <div><dt>A given-up line comes back</dt><dd>Any pool line whose bet is given up returns to the pool. Today it is gone once bet on.</dd></div>
+        <div><dt>The alarm repeats</dt><dd>Every ten minutes of overtime, until switched off.</dd></div>
+        <div><dt>Keys from any program</dt><dd><kbd>Ctrl+Alt+B</kbd>, <kbd>Ctrl+Alt+P</kbd>, <kbd>Ctrl+Alt+D</kbd> and <kbd>Ctrl+Alt+Space</kbd>.</dd></div>
+        <div><dt>The house rules gain a line</dt><dd>A window narrower than 640px has tabs and no sidebar. The line is in both copies of <code>lammy-10k</code>: this folder's and Type Card's.</dd></div>
+        <div><dt>The ring gives way to a line</dt><dd>Focus mode's clock is a large figure over a line that empties, not a ring.</dd></div>
+      </dl>
+    </section>
+  </main>
+</div>
+</body>
+</html>

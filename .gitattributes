@@ -1,0 +1,2 @@
+# One kind of line ending everywhere. Some tests read the source as text and look for a line break.
+* text=auto eol=lf

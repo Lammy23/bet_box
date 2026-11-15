@@ -1,0 +1,79 @@
+/*
+ * The window and what stays put in it: the bar it is dragged by, and the one
+ * part under the bar that scrolls. Sizes are the house rules', from
+ * .claude/skills/lammy-10k, and every colour is a token from styles.css.
+ */
+
+/* ---- the window: its bar, and the screen that has the rest of it ---------- */
+
+/* The bar stays put and the screen under it scrolls. */
+.window {
+  display: grid;
+  grid-template-rows: var(--titlebar) minmax(0, 1fr);
+  height: 100vh;
+  background: var(--ground);
+}
+
+.window > main {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+/* The window is dragged by this bar (data-tauri-drag-region, in WindowBar.tsx). */
+.titlebar {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-width: 0;
+  height: var(--titlebar);
+  padding-left: var(--s3);
+  white-space: nowrap;
+  background: var(--chrome);
+  border-bottom: 1px solid var(--rule);
+}
+
+/* macOS lays its red, yellow and green buttons over the left end of the bar. */
+:root[data-platform='macos'][data-desktop] .titlebar {
+  padding-left: 78px;
+}
+
+.titlebar-end {
+  display: flex;
+  align-self: stretch;
+  justify-content: flex-end;
+  margin-left: auto;
+}
+
+.wordmark {
+  padding-top: var(--display-nudge);
+  font: var(--display-weight) calc(18px * var(--display-scale)) / 1 var(--font-display);
+  letter-spacing: var(--display-tracking);
+  pointer-events: none;
+}
+
+/* Minimise, maximise, close: the size and the manner of Windows' own. */
+.window-buttons {
+  display: flex;
+}
+
+.window-buttons button {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  padding: 0;
+  color: var(--ink-soft);
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+
+.window-buttons button:hover {
+  color: var(--ink);
+  background: var(--hover);
+}
+
+.window-buttons .window-close:hover {
+  color: var(--on-close);
+  background: var(--close);
+}
