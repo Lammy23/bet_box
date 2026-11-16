@@ -120,7 +120,12 @@
   overflow: hidden;
 }
 
-.find + .titlebar-end {
+/* Settings, beside Find, where a gear is looked for. */
+.titlebar-settings {
+  margin-left: var(--s1);
+}
+
+.titlebar-settings + .titlebar-end {
   margin-left: var(--s1);
 }
 

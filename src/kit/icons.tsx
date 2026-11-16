@@ -1,3 +1,5 @@
+// From the Lammy 10K kit, ui/icons.tsx. Change it there and run npm run kit, never here.
+import './icons.css'
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 
 /**
@@ -24,6 +26,7 @@ const PATHS = {
   write: <path d="M2.5 4h11M2.5 8h11M2.5 12h7" />,
   swap: <path d="M3 5.5h9.5L10 3M13 10.5H3.5L6 13" strokeLinejoin="round" />,
   search: <path d="M7 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM10.6 10.6l3 3" />,
+  settings: <path d="M12.72 6.36L14.45 6.59V9.41L12.72 9.64L12.5 10.18L13.56 11.56L11.56 13.56L10.18 12.5L9.64 12.72L9.41 14.45H6.59L6.36 12.72L5.82 12.5L4.44 13.56L2.44 11.56L3.5 10.18L3.28 9.64L1.55 9.41V6.59L3.28 6.36L3.5 5.82L2.44 4.44L4.44 2.44L5.82 3.5L6.36 3.28L6.59 1.55H9.41L9.64 3.28L10.18 3.5L11.56 2.44L13.56 4.44L12.5 5.82zM8 10.1a2.1 2.1 0 1 0 0-4.2 2.1 2.1 0 0 0 0 4.2z" strokeLinejoin="round" />,
 } as const satisfies Record<string, ReactNode>
 
 export type IconName = keyof typeof PATHS

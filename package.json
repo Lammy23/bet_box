@@ -14,7 +14,8 @@
     "typecheck": "tsc -b",
     "test": "vitest run",
     "test:watch": "vitest",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "kit": "node ../Lammy_10K_Kit/sync.mjs ."
   },
   "dependencies": {
     "@codemirror/commands": "^6.11.1",

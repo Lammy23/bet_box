@@ -5,6 +5,7 @@ import { suggestBets } from '../core/bet-suggestions.ts'
 import { formatRemaining } from '../core/durations.ts'
 import { plainInline } from '../core/notes-outline.ts'
 import { hasNextBet } from '../core/project.ts'
+import { IconButton } from '../kit/icons.tsx'
 import { type GlobalKeyId, globalKeys } from '../settings.ts'
 import { isDesktop } from '../vault/index.ts'
 import { finishedBets, liveBets, poolLines, projectsIn, type VaultStore } from '../vault/store.ts'
@@ -436,6 +437,7 @@ export function Frame({ store }: { store: VaultStore }) {
                 Find
                 <kbd>Ctrl+K</kbd>
               </button>
+              <IconButton icon="settings" label="Settings" keys="Ctrl+," className="icon-btn titlebar-settings" tabIndex={-1} onClick={() => ui.open('settings')} />
             </>
           )}
         </WindowBar>

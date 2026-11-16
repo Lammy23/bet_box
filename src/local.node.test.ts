@@ -40,7 +40,8 @@ describe('nothing is asked of another machine', () => {
 
   it('has no call that sends or fetches', () => {
     const calls = /\bfetch\s*\(|XMLHttpRequest|\bWebSocket\b|\bEventSource\b|sendBeacon|\bimport\s*\(\s*["'`]https?:/
-    for (const path of sources.filter((file) => !file.endsWith('.css'))) {
+    // The kit's checks name these calls in order to look for them, and are never run in the program.
+    for (const path of sources.filter((file) => !file.endsWith('.css') && name(file) !== 'src/kit/checks.ts')) {
       expect(readFileSync(path, 'utf8'), `${name(path)} can make a request`).not.toMatch(calls)
     }
   })

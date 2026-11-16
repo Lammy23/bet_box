@@ -136,7 +136,7 @@ export const KEY_SECTIONS: readonly KeySection[] = [
     place: 'settings',
     title: 'Settings',
     rows: [
-      { keys: ['Ctrl+F'], does: 'Search the settings. Settings opens on the search' },
+      { keys: ['Ctrl+F'], does: 'Search the settings. Up from the first section reaches the search too' },
       { keys: ['Enter'], does: 'In the search, open the first setting found' },
       { keys: ['J', 'K', '↓', '↑'], does: 'Along the sections, and through the controls of one' },
       { keys: ['Enter', '→'], does: 'Step into a section' },

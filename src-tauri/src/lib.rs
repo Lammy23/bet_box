@@ -9,6 +9,8 @@ use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
+use tauri::menu::{Menu, MenuItem};
+use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Emitter, Manager, PhysicalPosition, PhysicalRect, PhysicalSize, State, WebviewWindow, WindowEvent};
 
 /// How wide the column opens, in logical pixels. Its least size is in tauri.conf.json.
@@ -174,6 +176,47 @@ fn quit(app: AppHandle) {
   app.exit(0);
 }
 
+/// Bring the column back in front, with the keyboard, from the taskbar's tray.
+fn show_column(app: &AppHandle) {
+  if let Some(column) = app.get_webview_window("main") {
+    let _ = column.show();
+    let _ = column.unminimize();
+    let _ = column.set_focus();
+  }
+}
+
+/// The program's icon in the tray, beside the clock: a click brings the column back, and its menu shows it or quits.
+fn make_tray(app: &tauri::App) -> tauri::Result<()> {
+  let show = MenuItem::with_id(app, "show", "Show I bet I could", true, None::<&str>)?;
+  let quit = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
+  let menu = Menu::with_items(app, &[&show, &quit])?;
+  let mut tray = TrayIconBuilder::with_id("main")
+    .tooltip("I bet I could")
+    .menu(&menu)
+    .show_menu_on_left_click(false)
+    .on_menu_event(|app, event| match event.id.as_ref() {
+      "show" => show_column(app),
+      "quit" => app.exit(0),
+      _ => {}
+    })
+    .on_tray_icon_event(|tray, event| {
+      if let TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. } = event {
+        show_column(tray.app_handle());
+      }
+    });
+  if let Some(icon) = app.default_window_icon() {
+    tray = tray.icon(icon.clone());
+  }
+  tray.build(app)?;
+  Ok(())
+}
+
+/// Whether a close asked for now comes from outside the column: the taskbar's Close window, while the column is
+/// minimised or put away. That one quits. The column's own close button and Ctrl+W are decided by its page.
+fn closed_from_outside(window: &tauri::Window) -> bool {
+  window.is_minimized().unwrap_or(false) || !window.is_visible().unwrap_or(true)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
   tauri::Builder::default()
@@ -210,6 +253,10 @@ pub fn run() {
           }
         });
       }
+      // The icon in the tray. A program that has none still runs: the column and the pill are enough.
+      if let Err(error) = make_tray(app) {
+        log::warn!("the tray icon could not be made: {error}");
+      }
       // Tell every window when the person comes back from being away.
       let handle = app.handle().clone();
       app.manage(away::start(move |stretch| {
@@ -220,6 +267,9 @@ pub fn run() {
     .on_window_event(|window, event| match (window.label(), event) {
       // The pill's window would keep the program running with the column gone, so closing the column ends it.
       ("main", WindowEvent::Destroyed) => window.app_handle().exit(0),
+      // Close window in the taskbar's menu, with the column minimised: quit, whatever its page would say. The clock of a
+      // live bet keeps counting in its file.
+      ("main", WindowEvent::CloseRequested { .. }) if closed_from_outside(window) => window.app_handle().exit(0),
       ("pill", WindowEvent::Moved(position)) => pill::moved(window, *position),
       _ => {}
     })

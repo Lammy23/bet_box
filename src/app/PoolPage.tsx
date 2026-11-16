@@ -1,10 +1,10 @@
 import { useId, useState, type KeyboardEvent } from 'react'
 import { isFaded, type PoolItem } from '../core/pool-item.ts'
 import { poolFade } from '../core/bet-settings.ts'
+import { IconButton } from '../kit/icons.tsx'
 import { poolLines } from '../vault/store.ts'
 import { Confirm, Panel } from './Confirm.tsx'
 import { parkThought, useUi } from './doing.ts'
-import { IconButton } from './icons.tsx'
 import { isTyping } from './keys.ts'
 import { Inline } from './text.tsx'
 

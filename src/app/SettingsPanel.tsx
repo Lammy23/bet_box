@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from 'react'
 import { ALARM_REPEATS, type BetSettings, SETTINGS_RANGE } from '../core/bet-settings.ts'
 import { formatShort, parseDuration } from '../core/durations.ts'
+import { Icon } from '../kit/icons.tsx'
 import { getSettings, GLOBAL_KEYS, type GlobalKeyId, globalKeys, isBrandLook, onSettingsChange, type PillWhen, resetLook, updateSettings } from '../settings.ts'
 import { FONT_THEMES, isHexColor, themeOf, THEMES } from '../theme.ts'
 import { isDesktop } from '../vault/index.ts'
@@ -8,7 +9,6 @@ import { playChime } from './column.ts'
 import { Panel } from './Confirm.tsx'
 import { useUi } from './doing.ts'
 import { globalChordOf, releaseGlobalKeys, retakeGlobalKeys, useGlobalKeyFaults } from './global-keys.ts'
-import { Icon } from './icons.tsx'
 import { firstStop } from './keys.ts'
 import { findSettings, SECTIONS, type SectionId } from './settings-search.ts'
 import { switchVault } from './session.ts'
@@ -449,8 +449,9 @@ function OpenRow({ title, about, data, onOpen }: { title: string; about: string;
 }
 
 /**
- * Settings: a search, and under it one column of sections. Typing finds a
- * setting, Down steps to what was found, and Enter opens the first. J and K
+ * Settings: a search, and under it one column of sections. It opens on the
+ * sections. Up from the first, or Ctrl+F, reaches the search. Typing finds
+ * a setting, Down steps to what was found, and Enter opens the first. J and K
  * walk the sections, Right or Enter steps into one, and Esc steps back out,
  * then clears the search, then closes the panel. Ctrl+F goes back to the
  * search from anywhere in it.
@@ -544,7 +545,6 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
               <input
                 ref={search}
                 type="search"
-                data-autofocus
                 autoComplete="off"
                 spellCheck={false}
                 aria-label="Search settings"
@@ -557,8 +557,9 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
             </label>
             {query.trim() === '' ? (
               <ul className="rows" ref={list}>
-                {SECTIONS.map((entry) => (
-                  <OpenRow key={entry.id} title={entry.title} about={entry.about} data={{ 'data-section': entry.id }} onOpen={() => go(entry.id)} />
+                {SECTIONS.map((entry, index) => (
+                  // Settings opens on its sections, so J and K walk them at once. Up from the first reaches the search.
+                  <OpenRow key={entry.id} title={entry.title} about={entry.about} data={index === 0 ? { 'data-section': entry.id, 'data-autofocus': '' } : { 'data-section': entry.id }} onOpen={() => go(entry.id)} />
                 ))}
               </ul>
             ) : found.length === 0 ? (
