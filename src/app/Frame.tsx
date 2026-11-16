@@ -5,14 +5,14 @@ import { suggestBets } from '../core/bet-suggestions.ts'
 import { formatRemaining } from '../core/durations.ts'
 import { plainInline } from '../core/notes-outline.ts'
 import { hasNextBet } from '../core/project.ts'
-import { getSettings, type GlobalKeyId, globalKeys } from '../settings.ts'
+import { type GlobalKeyId, globalKeys } from '../settings.ts'
 import { isDesktop } from '../vault/index.ts'
 import { finishedBets, liveBets, poolLines, projectsIn, type VaultStore } from '../vault/store.ts'
 import { answeredAway, awayFor, useAway } from './away.ts'
 import { ownRunning, pillBetOf, pillState, useAlarm, useAwayWatch } from './being-there.ts'
 import { BetDetails } from './BetDetails.tsx'
 import { BetsPage } from './BetsPage.tsx'
-import { bringBack, closeColumn, columnHasFocus, onCloseAsked, onPillAction, type PillAction, type PillState, putAway, quit, showPill, useColumnAway } from './column.ts'
+import { bringBack, closeColumn, columnHasFocus, columnIsAway, onCloseAsked, onPillAction, type PillAction, type PillState, putAway, quit, showPill, useColumnAway } from './column.ts'
 import type { ComposerHandle } from './Composer.tsx'
 import { Confirm } from './Confirm.tsx'
 import { countAwayNow, finishNow, giveUpNow, type PanelName, parkThought, saveNow, type StartFrom, TABS, type TabId, togglePause, type Ui, UiContext } from './doing.ts'
@@ -224,8 +224,10 @@ export function Frame({ store }: { store: VaultStore }) {
   useEffect(
     () =>
       onCloseAsked(() => {
-        if (liveCount.current === 0) return true
-        void putAway(getSettings().pill === 'never')
+        // Asked while the column is away, the close came from the taskbar's menu: that one quits. The bet's clock
+        // keeps counting in its file.
+        if (liveCount.current === 0 || columnIsAway()) return true
+        void putAway()
         return false
       }),
     [],
@@ -254,7 +256,7 @@ export function Frame({ store }: { store: VaultStore }) {
         return
       }
       // The column: shown on the running bet's scratchpad, or put away when it is already in front.
-      if (here && !columnAway) void putAway(live.length === 0 || settings.pill === 'never')
+      if (here && !columnAway) void putAway()
       else backOn(bet?.id)
     })
   }

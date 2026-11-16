@@ -4,6 +4,7 @@ import { getCurrentWindow } from '@tauri-apps/api/window'
 import { type FormEvent, type PointerEvent, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { awayQuestion } from '../app/away.ts'
 import { Clock, TimeLine } from '../app/Clock.tsx'
+import { IconButton } from '../app/icons.tsx'
 import type { PillAction, PillState } from '../app/column.ts'
 import { useNow } from '../app/now.ts'
 import { betFromJson, betToJson, isAgentBet, isOvertime, isPaused, makeBet } from '../core/bet.ts'
@@ -15,8 +16,8 @@ import { isDesktop } from '../vault/index.ts'
 /**
  * The pill: a small window that stands in for the column while it is put
  * away. It shows the time left on the running bet and a line that empties.
- * Under the pointer it grows to the bet's words with Pause, Done and Give
- * up. A click brings the column back on the bet, and a drag moves it.
+ * Under the pointer it grows, from its corner, to the bet's words with
+ * Pause, Done and Give up. A click brings the column back on the bet, and a drag moves it.
  *
  * It never has the keyboard, so nothing typed in another program is ever
  * taken, apart from the one-line box that parks a thought, which asks for
@@ -25,6 +26,21 @@ import { isDesktop } from '../vault/index.ts'
  */
 
 const OFF: PillState = { mode: 'off', bet: null, away: null }
+
+/** How long the pill takes to grow under the pointer and to shrink back, in milliseconds. */
+const GROW_MS = 180
+const SHRINK_MS = 150
+const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)'
+
+/** The pill grows from its top right corner: a clip that shows only the part of it this size, pinned there. */
+function clipTo(full: DOMRect, part: { width: number; height: number } | null): string {
+  if (!part) return 'inset(0 0 0 0 round 6px)'
+  return `inset(0 0 ${Math.max(0, full.height - part.height)}px ${Math.max(0, full.width - part.width)}px round 6px)`
+}
+
+function stillness(): boolean {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
 
 /** Tell the column what was pressed. */
 function tell(action: PillAction): void {
@@ -87,6 +103,10 @@ export function Pill() {
   const press = useRef<{ x: number; y: number } | null>(null)
   // The corner the shell has the pill pinned at, so a drag that Settings is told of is not sent back.
   const pinned = useRef<string | null>(null)
+  // How large it is at rest, so growing can start from there and shrinking end there, and the move doing either.
+  const rest = useRef<{ width: number; height: number } | null>(null)
+  const motion = useRef<Animation | null>(null)
+  const shrinking = useRef(false)
 
   const mode = state.mode === 'clock' && bet === null ? 'off' : state.mode
   const away = mode === 'clock' ? state.away : null
@@ -139,6 +159,27 @@ export function Pill() {
 
   useEffect(() => () => clearTimeout(leaving.current), [])
 
+  // At rest, note its size. Grown, it was just at rest: it grows from that size to its own, from its top right corner.
+  // The window is see-through, so the part of it the clip hides is not seen while the window catches up.
+  useLayoutEffect(() => {
+    const element = box.current
+    if (!element || mode !== 'clock') return
+    if (!open) {
+      motion.current?.cancel()
+      motion.current = null
+      shrinking.current = false
+      const rect = element.getBoundingClientRect()
+      rest.current = { width: rect.width, height: rect.height }
+      return
+    }
+    if (stillness() || !rest.current) return
+    motion.current?.cancel()
+    const full = element.getBoundingClientRect()
+    const grow = element.animate([{ clipPath: clipTo(full, rest.current) }, { clipPath: clipTo(full, null) }], { duration: GROW_MS, easing: EASE_OUT })
+    grow.onfinish = () => grow.cancel()
+    motion.current = grow
+  }, [open, mode])
+
   // Hidden, it is under no pointer: when it shows again, it shows at rest.
   useEffect(() => {
     if (mode === 'off') setPointer(false)
@@ -146,11 +187,29 @@ export function Pill() {
 
   const enter = () => {
     clearTimeout(leaving.current)
+    // Back under the pointer while it shrinks: it grows again from where it has got to.
+    const shrink = motion.current
+    if (shrinking.current && shrink) {
+      shrinking.current = false
+      shrink.onfinish = () => shrink.cancel()
+      shrink.reverse()
+    }
     setPointer(true)
+  }
+  const shrinkBack = () => {
+    const element = box.current
+    // While it asks about time away it stays grown, so there is nothing to shrink.
+    if (!element || !rest.current || away !== null || stillness()) return setPointer(false)
+    motion.current?.cancel()
+    const full = element.getBoundingClientRect()
+    const shrink = element.animate([{ clipPath: clipTo(full, null) }, { clipPath: clipTo(full, rest.current) }], { duration: SHRINK_MS, easing: EASE_OUT, fill: 'forwards' })
+    shrinking.current = true
+    shrink.onfinish = () => setPointer(false)
+    motion.current = shrink
   }
   const leave = () => {
     clearTimeout(leaving.current)
-    leaving.current = window.setTimeout(() => setPointer(false), 250)
+    leaving.current = window.setTimeout(shrinkBack, 250)
   }
 
   // A press that does not move is a click, which brings the column back. One that moves drags the pill.
@@ -239,17 +298,9 @@ export function Pill() {
             </>
           ) : (
             <>
-              {!agent && (
-                <button type="button" className="btn" onClick={() => tell({ kind: 'pause' })}>
-                  {paused ? 'Resume' : 'Pause'}
-                </button>
-              )}
-              <button type="button" className="btn" onClick={() => tell({ kind: 'done' })}>
-                Done
-              </button>
-              <button type="button" className="btn" onClick={() => tell({ kind: 'giveup' })}>
-                Give up
-              </button>
+              {!agent && <IconButton icon={paused ? 'resume' : 'pause'} label={paused ? 'Resume' : 'Pause'} onClick={() => tell({ kind: 'pause' })} />}
+              <IconButton icon="done" label="Done" onClick={() => tell({ kind: 'done' })} />
+              <IconButton icon="giveUp" label="Give up" onClick={() => tell({ kind: 'giveup' })} />
             </>
           )}
         </div>

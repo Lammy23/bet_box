@@ -3,6 +3,7 @@ import { type Bet, hasNotes, isPaused } from '../core/bet.ts'
 import { describeSummary, notesPeek, summariseNotes, summaryIsEmpty } from '../core/notes-outline.ts'
 import { AwayAsk } from './AwayAsk.tsx'
 import { Clock, TimeLine } from './Clock.tsx'
+import { IconButton } from './icons.tsx'
 import { togglePause, useUi } from './doing.ts'
 import { isTyping } from './keys.ts'
 import { BetText } from './text.tsx'
@@ -49,19 +50,11 @@ export function BetCard({ bet }: { bet: Bet }) {
       )}
       <AwayAsk bet={bet} />
       <div className="card-actions">
-        <button type="button" className="btn" onClick={() => void togglePause(store, bet)}>
-          {isPaused(bet) ? 'Resume' : 'Pause'}
-        </button>
-        <button type="button" className="btn" onClick={() => ui.askEnd(id, true)}>
-          Done
-        </button>
-        <button type="button" className="btn" onClick={() => ui.askEnd(id, false)}>
-          Give up
-        </button>
+        <IconButton icon={isPaused(bet) ? 'resume' : 'pause'} label={isPaused(bet) ? 'Resume' : 'Pause'} keys="Space" onClick={() => void togglePause(store, bet)} />
+        <IconButton icon="done" label="Done" keys="D" onClick={() => ui.askEnd(id, true)} />
+        <IconButton icon="giveUp" label="Give up" keys="G" onClick={() => ui.askEnd(id, false)} />
         <span className="card-gap" />
-        <button type="button" className="btn btn-quiet" onClick={() => ui.focusOn(id)}>
-          Focus
-        </button>
+        <IconButton icon="focus" label="Focus" keys="Enter" className="btn btn-quiet btn-icon" onClick={() => ui.focusOn(id)} />
       </div>
     </li>
   )

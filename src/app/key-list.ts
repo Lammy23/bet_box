@@ -33,7 +33,7 @@ export const KEY_SECTIONS: readonly KeySection[] = [
       { keys: ['Ctrl+,', ','], does: 'Settings' },
       { keys: ['Ctrl+=', 'Ctrl+-', 'Ctrl+0'], does: 'Zoom in, out, and back to 100%' },
       { keys: ['F2'], does: 'Sound off and on' },
-      { keys: ['Ctrl+W'], does: 'Put the column away while a bet is live, and the pill stands in for it. With none live, close it' },
+      { keys: ['Ctrl+W'], does: 'Put the column away on the taskbar while a bet is live, and the pill stands in for it. With none live, close it' },
       { keys: ['Ctrl+Q'], does: 'Quit, after asking while a bet is live' },
       { keys: ['Esc'], does: 'Step back out, one level at a time' },
     ],
@@ -136,6 +136,8 @@ export const KEY_SECTIONS: readonly KeySection[] = [
     place: 'settings',
     title: 'Settings',
     rows: [
+      { keys: ['Ctrl+F'], does: 'Search the settings. Settings opens on the search' },
+      { keys: ['Enter'], does: 'In the search, open the first setting found' },
       { keys: ['J', 'K', '↓', '↑'], does: 'Along the sections, and through the controls of one' },
       { keys: ['Enter', '→'], does: 'Step into a section' },
       { keys: ['Esc'], does: 'Step back out, then close' },

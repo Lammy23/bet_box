@@ -6,6 +6,7 @@ import { OutlineView } from '../editor/OutlineView.tsx'
 import { Scratchpad, type ScratchpadHandle } from '../editor/Scratchpad.tsx'
 import { AwayAsk } from './AwayAsk.tsx'
 import { Clock, TimeLine } from './Clock.tsx'
+import { IconButton } from './icons.tsx'
 import { onSaveNow, saveNotes, togglePause, useUi } from './doing.ts'
 import { isTyping } from './keys.ts'
 
@@ -98,24 +99,14 @@ export function FocusPage({ bet, write, nudge = 0 }: { bet: Bet; write: boolean;
       </div>
 
       <div className="focus-actions">
-        <button type="button" className="btn" onClick={() => void togglePause(store, bet)}>
-          {isPaused(bet) ? 'Resume' : 'Pause'}
-        </button>
-        <button type="button" className="btn" onClick={() => ui.askEnd(id, true)}>
-          Done
-        </button>
-        <button type="button" className="btn" onClick={() => ui.askEnd(id, false)}>
-          Give up
-        </button>
+        <IconButton icon={isPaused(bet) ? 'resume' : 'pause'} label={isPaused(bet) ? 'Resume' : 'Pause'} keys="Space" onClick={() => void togglePause(store, bet)} />
+        <IconButton icon="done" label="Done" keys="D" onClick={() => ui.askEnd(id, true)} />
+        <IconButton icon="giveUp" label="Give up" keys="G" onClick={() => ui.askEnd(id, false)} />
         <span className="card-gap" />
         {project && (
-          <button type="button" className="btn btn-quiet" aria-pressed={ofProject} title="Swap to the project's notes and back (S)" onClick={swap}>
-            {ofProject ? 'Scratchpad' : `${project.name} notes`}
-          </button>
+          <IconButton icon="swap" label={ofProject ? 'Back to the scratchpad' : `${project.name} notes`} keys="S" className="btn btn-quiet btn-icon" aria-pressed={ofProject} onClick={swap} />
         )}
-        <button type="button" className="btn btn-quiet" aria-pressed={outline} title="Draw the notes as an outline, and back (O)" onClick={() => setOutline((now) => !now)}>
-          {outline ? 'Write' : 'Outline'}
-        </button>
+        <IconButton icon="outline" label="Outline" keys="O" className="btn btn-quiet btn-icon" aria-pressed={outline} onClick={() => setOutline((now) => !now)} />
       </div>
 
       <div className="focus-notes">

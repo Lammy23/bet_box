@@ -6,6 +6,7 @@ import { projectsIn } from '../vault/store.ts'
 import { Confirm, Panel } from './Confirm.tsx'
 import { useUi } from './doing.ts'
 import { EstimateField, readEstimate } from './fields.tsx'
+import { IconButton } from './icons.tsx'
 import { isTyping } from './keys.ts'
 import { Inline } from './text.tsx'
 
@@ -101,7 +102,7 @@ export function ProjectsPage() {
   }
   const togglePark = (project: Project) => {
     if (project.state === 'parked' && !room) {
-      ui.say(`Park another project first. ${limit} are live.`)
+      ui.say(`Park another project first. ${limit} are live, as Settings has it.`)
       return
     }
     void store.changeProject(project.id!, (current) => (current.state === 'parked' ? unparkProject(current) : parkProject(current)))
@@ -147,23 +148,13 @@ export function ProjectsPage() {
         {peek !== '' && <p className="card-about soft">Notes: {peek}</p>}
         <div className="card-actions">
           {project.state === 'live' && (
-            <button type="button" className="btn" tabIndex={-1} title={hasNextBet(project) ? 'Start the next bet (B)' : 'Set the next bet (B)'} onClick={() => bet(project)}>
-              {hasNextBet(project) ? 'Start' : 'Set next bet'}
-            </button>
+            <IconButton icon={hasNextBet(project) ? 'start' : 'bet'} label={hasNextBet(project) ? 'Start the next bet' : 'Set the next bet'} keys="B" tabIndex={-1} onClick={() => bet(project)} />
           )}
-          <button type="button" className="btn btn-quiet" tabIndex={-1} title="Open its notes (W)" onClick={() => ui.openNotes(project.id!)}>
-            Notes
-          </button>
-          <button type="button" className="btn btn-quiet" tabIndex={-1} title="Edit (E)" onClick={() => setForm({ project })}>
-            Edit
-          </button>
-          <button type="button" className="btn btn-quiet" tabIndex={-1} title={project.state === 'parked' ? 'Bring it back (Space)' : 'Park it (Space)'} onClick={() => togglePark(project)}>
-            {project.state === 'parked' ? 'Bring back' : 'Park'}
-          </button>
+          <IconButton icon="notes" label="Open its notes" keys="W" className="btn btn-quiet btn-icon" tabIndex={-1} onClick={() => ui.openNotes(project.id!)} />
+          <IconButton icon="edit" label="Edit" keys="E" className="btn btn-quiet btn-icon" tabIndex={-1} onClick={() => setForm({ project })} />
+          <IconButton icon={project.state === 'parked' ? 'bringBack' : 'park'} label={project.state === 'parked' ? 'Bring it back' : 'Park it'} keys="Space" className="btn btn-quiet btn-icon" tabIndex={-1} onClick={() => togglePark(project)} />
           <span className="card-gap" />
-          <button type="button" className="btn btn-quiet" tabIndex={-1} title="Delete (X)" onClick={() => setDeleting(project)}>
-            Delete
-          </button>
+          <IconButton icon="delete" label="Delete" keys="X" className="btn btn-quiet btn-icon" tabIndex={-1} onClick={() => setDeleting(project)} />
         </div>
       </li>
     )
@@ -175,7 +166,7 @@ export function ProjectsPage() {
         <h2>
           Live projects <span className="soft num">{live.length} of {limit}</span>
         </h2>
-        <button type="button" className="btn" disabled={!room} title={room ? undefined : `Park another project first. ${limit} are live.`} onClick={() => setForm({ project: null })}>
+        <button type="button" className="btn" disabled={!room} title={room ? undefined : `Park another project first. ${limit} are live, as Settings has it.`} onClick={() => setForm({ project: null })}>
           New project
         </button>
       </div>

@@ -6,12 +6,12 @@ import { isDesktop } from '../vault/index.ts'
 
 /**
  * The column and the pill as windows. The column is the program's main
- * window. Put away, it is hidden and not destroyed, so the clock and the
- * alarm carry on, and the pill stands in for it. Everything here does
- * nothing in a browser tab, which has no windows to move.
+ * window. Put away, it is minimised and not destroyed, so the clock and the
+ * alarm carry on, the pill stands in for it, and it stays on the taskbar,
+ * where a click brings it back and its menu's Close window quits. Everything
+ * here does nothing in a browser tab, which has no windows to move.
  */
 
-let hidden = false
 let minimised = false
 const listeners = new Set<() => void>()
 const tell = () => {
@@ -46,23 +46,20 @@ export function useColumnAway(): boolean {
       listeners.add(listener)
       return () => listeners.delete(listener)
     },
-    () => hidden || minimised,
+    () => minimised,
   )
 }
 
 export function columnIsAway(): boolean {
-  return hidden || minimised
+  return minimised
 }
 
-/** Put the column away. Minimised, it stays on the taskbar: that is for when the pill is set never to show. */
-export async function putAway(minimise = false): Promise<void> {
+/** Put the column away: minimised, so it stays on the taskbar. */
+export async function putAway(): Promise<void> {
   if (!isDesktop) return
-  if (minimise) await getCurrentWindow().minimize()
-  else {
-    await getCurrentWindow().hide()
-    hidden = true
-    tell()
-  }
+  await getCurrentWindow().minimize()
+  minimised = true
+  tell()
 }
 
 /** Bring the column back in front, with the keyboard. */
@@ -72,7 +69,6 @@ export async function bringBack(): Promise<void> {
   await column.show()
   await column.unminimize().catch(() => {})
   await column.setFocus().catch(() => {})
-  hidden = false
   minimised = false
   tell()
 }
@@ -105,7 +101,7 @@ export async function columnReady(ground: string): Promise<void> {
   await invoke('column_ready').catch(() => {})
 }
 
-/** Be asked before the window closes, by its button or by the system. `decide` says whether it may close. */
+/** Be asked before the window closes, by its button, by the taskbar or by the system. `decide` says whether it may close. */
 export function onCloseAsked(decide: () => boolean): () => void {
   if (!isDesktop) return () => {}
   let stopped = false

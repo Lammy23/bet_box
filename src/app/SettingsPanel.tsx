@@ -8,7 +8,9 @@ import { playChime } from './column.ts'
 import { Panel } from './Confirm.tsx'
 import { useUi } from './doing.ts'
 import { globalChordOf, releaseGlobalKeys, retakeGlobalKeys, useGlobalKeyFaults } from './global-keys.ts'
+import { Icon } from './icons.tsx'
 import { firstStop } from './keys.ts'
+import { findSettings, SECTIONS, type SectionId } from './settings-search.ts'
 import { switchVault } from './session.ts'
 import { canZoom, resetZoom, zoomBy } from './zoom.ts'
 
@@ -192,7 +194,7 @@ function PillSection() {
   const settings = useSettings()
   return (
     <>
-      <Setting label="When the pill shows" about="While a bet is live. With Never, closing the column while a bet is live minimises it." stacked>
+      <Setting label="When the pill shows" about="While a bet is live. Closing the column then puts it on the taskbar. Its menu there quits." stacked>
         {({ control, about }) => <Choices id={control} label="When the pill shows" describedBy={about} value={settings.pill} options={PILL_OPTIONS} onChange={(pill) => updateSettings({ pill })} />}
       </Setting>
       <Setting label="How solid it is at rest" about="Under the pointer, in overtime and while it asks something, it is solid." stacked>
@@ -419,49 +421,111 @@ function Vault({ onClose }: { onClose: () => void }) {
   )
 }
 
-const SECTIONS = [
-  { id: 'bets', title: 'Bets', about: 'The longest bet, focus mode, live projects, the pool, the ledger' },
-  { id: 'alarm', title: 'Alarm', about: 'The chime, how often it rings again, time away' },
-  { id: 'pill', title: 'Pill', about: 'When it shows, how solid it is, where it sits' },
-  { id: 'keys', title: 'Keys', about: 'The four that work from any program' },
-  { id: 'appearance', title: 'Appearance', about: 'Colours, accent, fonts, zoom' },
-  { id: 'vault', title: 'Vault', about: "The folder, another vault, the web app's bets" },
-] as const
-type SectionId = (typeof SECTIONS)[number]['id']
+
+/** A row that opens a section, or a setting in one. */
+function OpenRow({ title, about, data, onOpen }: { title: string; about: string; data: Record<string, string>; onOpen: () => void }) {
+  return (
+    <li
+      data-row
+      tabIndex={0}
+      {...data}
+      onClick={onOpen}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' || event.key === 'ArrowRight' || event.key === ' ') {
+          event.preventDefault()
+          onOpen()
+        }
+      }}
+    >
+      <span className="row-text">
+        <b>{title}</b>
+        <span className="soft">{about}</span>
+      </span>
+      <svg width="8" height="8" viewBox="0 0 8 8" aria-hidden="true" className="soft">
+        <path d="M2 1l4 3-4 3z" fill="currentColor" />
+      </svg>
+    </li>
+  )
+}
 
 /**
- * Settings: one column of sections. J and K walk them, Right or Enter
- * steps into one, and Esc steps back out, then closes the panel.
+ * Settings: a search, and under it one column of sections. Typing finds a
+ * setting, Down steps to what was found, and Enter opens the first. J and K
+ * walk the sections, Right or Enter steps into one, and Esc steps back out,
+ * then clears the search, then closes the panel. Ctrl+F goes back to the
+ * search from anywhere in it.
  */
 export function SettingsPanel({ onClose }: { onClose: () => void }) {
   const id = useId()
   const [section, setSection] = useState<SectionId | null>(null)
+  const [query, setQuery] = useState('')
+  // The setting the search led to, to put the keyboard on once its section is open.
+  const [target, setTarget] = useState<string | null>(null)
   const list = useRef<HTMLUListElement>(null)
+  const search = useRef<HTMLInputElement>(null)
   const controls = useRef<HTMLDivElement>(null)
-  const last = useRef<SectionId>('bets')
+  // The row that was opened, to come back onto.
+  const last = useRef<string>('[data-section="bets"]')
   const open = SECTIONS.find((entry) => entry.id === section)
+  const found = findSettings(query)
 
-  // Stepping into a section puts the keyboard on its first control.
+  // Stepping into a section puts the keyboard on its first control, or on the setting that was searched for.
   useEffect(() => {
-    if (section !== null) firstStop(controls.current)?.focus()
-  }, [section])
+    if (section === null) return
+    const root = controls.current
+    const label = target === null ? undefined : [...(root?.querySelectorAll('.setting-text label') ?? [])].find((each) => each.textContent === target)
+    const setting = label?.closest<HTMLElement>('.setting')
+    if (setting) {
+      setting.scrollIntoView({ block: 'nearest' })
+      ;(firstStop(setting.querySelector<HTMLElement>('.setting-control')) ?? firstStop(setting))?.focus()
+    } else firstStop(root)?.focus()
+  }, [section, target])
 
-  const stepOut = () => {
-    if (section === null) return onClose()
-    last.current = section
-    setSection(null)
-    // Back onto the section that was open, once the list is drawn again.
-    requestAnimationFrame(() => list.current?.querySelector<HTMLElement>(`[data-section="${last.current}"]`)?.focus())
+  const go = (which: SectionId, setting: string | null = null) => {
+    last.current = setting === null ? `[data-section="${which}"]` : `[data-found="${CSS.escape(setting)}"]`
+    setTarget(setting)
+    setSection(which)
   }
-  const onRowKey = (event: KeyboardEvent<HTMLLIElement>, which: SectionId) => {
-    if (event.key === 'Enter' || event.key === 'ArrowRight' || event.key === ' ') {
-      event.preventDefault()
-      setSection(which)
+  const backToList = (then: () => void) => {
+    setSection(null)
+    setTarget(null)
+    // Once the list is drawn again.
+    requestAnimationFrame(then)
+  }
+  const stepOut = () => {
+    if (section === null) {
+      if (query === '') return onClose()
+      // From what was found, Esc clears the search first, and leaves the keyboard in it.
+      setQuery('')
+      search.current?.focus()
+      return
     }
+    backToList(() => list.current?.querySelector<HTMLElement>(last.current)?.focus())
+  }
+  const onSearchKey = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'Enter' && found.length > 0) {
+      event.preventDefault()
+      go(found[0].section, found[0].label)
+    } else if (event.key === 'Escape' && query !== '') {
+      // The first Esc clears the search. The next one closes the panel.
+      event.preventDefault()
+      event.stopPropagation()
+      setQuery('')
+    }
+  }
+  const onPanelKey = (event: KeyboardEvent<HTMLDialogElement>) => {
+    if (!(event.ctrlKey || event.metaKey) || event.altKey || event.key.toLowerCase() !== 'f') return
+    event.preventDefault()
+    const toSearch = () => {
+      search.current?.focus()
+      search.current?.select()
+    }
+    if (section === null) toSearch()
+    else backToList(toSearch)
   }
 
   return (
-    <Panel className="sheet settings" labelledBy={id} onClose={stepOut}>
+    <Panel className="sheet settings" labelledBy={id} onClose={stepOut} onKey={onPanelKey}>
       <div className="sheet-body" data-arrow-nav>
         <header className="settings-head">
           {open && (
@@ -474,19 +538,45 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
           <h2 id={id}>{open ? open.title : 'Settings'}</h2>
         </header>
         {open === undefined ? (
-          <ul className="rows" ref={list}>
-            {SECTIONS.map((entry, index) => (
-              <li key={entry.id} data-row data-section={entry.id} data-autofocus={index === 0 || undefined} tabIndex={0} onClick={() => setSection(entry.id)} onKeyDown={(event) => onRowKey(event, entry.id)}>
-                <span className="row-text">
-                  <b>{entry.title}</b>
-                  <span className="soft">{entry.about}</span>
-                </span>
-                <svg width="8" height="8" viewBox="0 0 8 8" aria-hidden="true" className="soft">
-                  <path d="M2 1l4 3-4 3z" fill="currentColor" />
-                </svg>
-              </li>
-            ))}
-          </ul>
+          <>
+            <label className="settings-search">
+              <Icon name="search" />
+              <input
+                ref={search}
+                type="search"
+                data-autofocus
+                autoComplete="off"
+                spellCheck={false}
+                aria-label="Search settings"
+                placeholder="Search settings"
+                title="Search settings (Ctrl+F)"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                onKeyDown={onSearchKey}
+              />
+            </label>
+            {query.trim() === '' ? (
+              <ul className="rows" ref={list}>
+                {SECTIONS.map((entry) => (
+                  <OpenRow key={entry.id} title={entry.title} about={entry.about} data={{ 'data-section': entry.id }} onOpen={() => go(entry.id)} />
+                ))}
+              </ul>
+            ) : found.length === 0 ? (
+              <p className="soft settings-none">No setting matches “{query.trim()}”.</p>
+            ) : (
+              <ul className="rows" ref={list} aria-label="Settings found">
+                {found.map((entry) => (
+                  <OpenRow
+                    key={entry.label}
+                    title={entry.label}
+                    about={SECTIONS.find((each) => each.id === entry.section)!.title}
+                    data={{ 'data-found': entry.label }}
+                    onOpen={() => go(entry.section, entry.label)}
+                  />
+                ))}
+              </ul>
+            )}
+          </>
         ) : (
           <div className="settings-section" key={open.id} ref={controls}>
             {open.id === 'bets' && <Bets />}

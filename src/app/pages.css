@@ -293,6 +293,48 @@
   display: grid;
 }
 
+/* The search over every setting. It reads as a field, with the glass at its start. */
+.settings-search {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  height: var(--row);
+  margin-bottom: var(--s3);
+  padding: 0 var(--s2);
+  color: var(--ink-soft);
+  background: var(--ground);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  cursor: text;
+}
+
+.settings-search:focus-within {
+  border-color: var(--accent-ink);
+}
+
+.settings-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  outline: none;
+}
+
+.settings-search input::placeholder {
+  color: var(--ink-soft);
+}
+
+.settings-search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.settings-none {
+  padding: var(--s3) 0;
+}
+
 .setting {
   display: flex;
   align-items: center;

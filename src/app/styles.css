@@ -209,6 +209,16 @@ textarea {
   opacity: 0.4;
 }
 
+/* A button that shows an icon in place of its words: square, so a row of them stays short and calm. */
+.btn-icon {
+  width: var(--row);
+  padding: 0;
+}
+
+.icon {
+  flex: none;
+}
+
 /* Working on it: plainly not to be pressed, and plainly not idle. */
 .btn[data-busy] {
   opacity: 0.75;
