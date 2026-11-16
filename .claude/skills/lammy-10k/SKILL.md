@@ -175,12 +175,16 @@ No shadows on flat chrome. A hairline tells two things apart.
 
 ### Motion
 
-`emil-design-eng` has the rules. The ones that matter most on the desktop:
+A program should feel alive. When something changes state, it moves to the new state instead of jumping there. `emil-design-eng` has the rules for how. The ones that matter most on the desktop:
 
-- Something done from the keyboard does not animate. The command palette, the sidebar toggle and a tab change are instant.
-- Something opened with the mouse may ease in: under 200ms, `transform` and `opacity` only, a strong ease-out.
-- A button answers a press at once (a slight scale down while held).
-- With reduced motion asked for, movement goes and fades stay.
+- **Animate state changes.** A button's hover, press and disabled states, a switch, a checkbox, the chosen tab, the selected row, a panel opening and closing: each moves or fades to its new state. When a property changes because of something the person did, reach for a transition first.
+- **The keyboard never waits.** What a key press shows is there on the next frame: a tab's content, the command palette, the sidebar, a row stepped to with `J` or `K`. Only the marker that shows the choice may glide after it, such as the line under the chosen tab, a switch's knob or a row's highlight. It takes 150ms or less, as a transition, so a fast hand turns it around midway and is never held up.
+- **Short and quiet.** Press, hover and colour take 100–150ms. A marker that slides takes 150ms. Something opened with the mouse (a panel, a menu, a dialog) eases in under 200ms and leaves a little faster. Use the theme's strong `--ease-out`, and `--ease-in-out` for something that moves while on screen. Name each property: the kit's checks fail `transition: all`.
+- **Animate `transform`, `opacity` and colour.** Never width, height, top or left.
+- **Use transitions for anything that can be toggled**, so it turns around from where it is. Keyframes are for moments that play once.
+- **A button answers a press at once:** a slight scale down while held, about 0.96, and back on release.
+- **Keep loud motion rare.** Save it for moments like a bet won or a project finished. Whatever the person does dozens of times a day stays quiet.
+- **With reduced motion asked for**, movement goes and fades stay. Every end state is the same either way.
 
 ### Words
 
@@ -201,6 +205,6 @@ No shadows on flat chrome. A hairline tells two things apart.
 - [ ] Every icon button has a name, and shows it with its key under the pointer.
 - [ ] The program quits from Close window in the taskbar and from Quit in the tray, with something running.
 - [ ] `npm test` passes, the kit's checks with it, and `src/kit` matches the kit.
-- [ ] Nothing animates on a key press. Nothing moves with reduced motion on.
+- [ ] Every state change moves to its new state: hover, press, switches, the chosen tab, panels opening and closing. Nothing a key press shows waits for an animation. Nothing moves with reduced motion on.
 - [ ] No request leaves the machine.
 - [ ] `web-design-guidelines` has been run over the files that changed.
