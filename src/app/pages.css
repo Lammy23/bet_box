@@ -421,9 +421,10 @@
   text-align: center;
 }
 
-/* On or off. The knob sits at the side it is switched to, and gold means on. */
+/* On or off. The white knob slides to the side it is switched to, and gold means on. */
 .switch {
   position: relative;
+  flex: none;
   width: 36px;
   height: 20px;
   padding: 0;
@@ -438,8 +439,9 @@
   left: 2px;
   width: 16px;
   height: 16px;
-  background: var(--ink);
+  background: var(--knob);
   border-radius: 50%;
+  box-shadow: 0 1px 2px var(--scrim);
 }
 
 .switch[aria-checked="true"] {
@@ -447,8 +449,34 @@
 }
 
 .switch[aria-checked="true"] span {
-  left: 18px;
-  background: var(--on-accent);
+  transform: translateX(16px);
+}
+
+.switch:active span {
+  width: 19px;
+}
+
+.switch[aria-checked="true"]:active span {
+  transform: translateX(13px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .switch {
+    transition: background-color 160ms var(--ease-out);
+  }
+
+  .switch span {
+    transition:
+      transform 160ms var(--ease-out),
+      width 160ms var(--ease-out);
+  }
+}
+
+/* A switch with its words beside it, in a form. Clicking the words switches it too. */
+.switch-field {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
 }
 
 /* A key that works from any program, as a button that listens for a new one when pressed. */

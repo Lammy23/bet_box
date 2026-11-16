@@ -37,6 +37,8 @@
   --scrim: rgba(0, 0, 0, 0.55);
   --close: #c42b1c;
   --on-close: #ffffff;
+  /* A switch's knob, white on or off. */
+  --knob: #ffffff;
 
   /* One spacing scale, one radius and one height for a row or a button. Everything is built from these. */
   --s1: 4px;

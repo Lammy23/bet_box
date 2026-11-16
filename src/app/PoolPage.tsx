@@ -7,7 +7,7 @@ import { Confirm } from './Confirm.tsx'
 import { parkThought, useUi } from './doing.ts'
 import { isTyping } from './keys.ts'
 import { Inline } from './text.tsx'
-import { HandOver, LineForm, lineAbout } from './TicketForm.tsx'
+import { approveLine, HandOver, LineForm, lineAbout } from './TicketForm.tsx'
 
 /**
  * The pool: a menu, not a queue. One line for each thing you might bet on,
@@ -48,6 +48,7 @@ export function PoolPage() {
       else if (key === 'e') setEditing(item)
       else if (key === 'x') setDeleting(item)
       else if (key === 'a' && isTicket(item)) setHanding(item)
+      else if (key === 'y' && item.addedBy === 'agent') void approveLine(store, item)
       else if (event.key === ' ' && isFadedLine) void keep(item)
       else if (event.key === 'Escape') event.currentTarget.blur()
       else return
@@ -59,6 +60,7 @@ export function PoolPage() {
           <Inline text={item.text} />
           {lineAbout(item, vault) !== '' && <span className="line-about soft">{lineAbout(item, vault)}</span>}
         </span>
+        {item.addedBy === 'agent' && <IconButton icon="done" label="Approve it" keys="Y" className="btn btn-quiet btn-icon" tabIndex={-1} onClick={() => void approveLine(store, item)} />}
         {isFadedLine && (
           <IconButton icon="keep" label="Keep it in the pool" keys="Space" className="btn btn-quiet btn-icon" tabIndex={-1} onClick={() => void keep(item)} />
         )}

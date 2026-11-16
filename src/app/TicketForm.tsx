@@ -4,7 +4,7 @@ import { formatShort } from '../core/durations.ts'
 import { isTicket, makePoolItem, type PoolItem } from '../core/pool-item.ts'
 import { attemptOf, waitingForAgent } from '../core/pool-standing.ts'
 import type { Project } from '../core/project.ts'
-import type { VaultState } from '../vault/store.ts'
+import type { VaultState, VaultStore } from '../vault/store.ts'
 import { Panel } from './Confirm.tsx'
 import { useUi } from './doing.ts'
 import { EstimateField, ProjectField, readEstimate } from './fields.tsx'
@@ -19,8 +19,19 @@ export function lineAbout(item: PoolItem, vault: VaultState): string {
   if ((item.attempts ?? 0) > 0) parts.push(`attempt ${attemptOf(item)}`)
   const agent = agentWords(item, vault)
   if (agent !== '') parts.push(agent)
-  if (item.addedBy === 'agent') parts.push('added by an agent')
+  if (item.addedBy === 'agent') parts.push(PROPOSED_WORDS)
   return parts.filter((part) => part !== '').join(', ')
+}
+
+/** What a line an agent added says until the person approves it or deletes it. */
+export const PROPOSED_WORDS = 'proposed by an agent, Y approves it, X rejects it'
+
+/** Approve a line an agent proposed: it becomes the person's own, as if they had written it. */
+export async function approveLine(store: VaultStore, item: PoolItem): Promise<void> {
+  await store.changePoolItem(item.id!, (current) => {
+    const { addedBy: _, ...rest } = current
+    return { ...rest, touchedAt: new Date() }
+  })
 }
 
 /** Where a line stands with agents: "waiting for an agent, 30m", or, after an agent gave it up, that it can be handed over again. */
@@ -49,8 +60,14 @@ export function LineForm({ item, projectId, onClose }: { item: PoolItem | null; 
   const [kind, setKind] = useState<TicketKind | null>(item ? (item.kind ?? null) : projectId ? 'task' : null)
   const [description, setDescription] = useState(item?.description ?? '')
   const [problem, setProblem] = useState<string | null>(null)
+  // Handing a new ticket to an agent in the same panel. Editing keeps A for that.
+  const [toAgent, setToAgent] = useState(false)
+  const [estimate, setEstimate] = useState('')
   const owner = project === null ? undefined : vault.projects.get(project)
-  const canSave = text.trim() !== ''
+  const canHand = item === null && project !== null && kind !== null
+  const handing = canHand && toAgent
+  const read = readEstimate(estimate, vault.settings.maxBet)
+  const canSave = text.trim() !== '' && (!handing || read.length !== null)
 
   const save = async () => {
     if (!canSave) return
@@ -58,7 +75,14 @@ export function LineForm({ item, projectId, onClose }: { item: PoolItem | null; 
     const about = description.trim()
     const shape = (line: PoolItem): PoolItem => {
       const { projectId: _p, kind: _k, description: _d, addedBy: _a, ...rest } = line
-      return { ...rest, text: words, ...(project === null ? {} : { projectId: project }), ...(project !== null && kind !== null ? { kind } : {}), ...(about === '' ? {} : { description: about }) }
+      return {
+        ...rest,
+        text: words,
+        ...(project === null ? {} : { projectId: project }),
+        ...(project !== null && kind !== null ? { kind } : {}),
+        ...(about === '' ? {} : { description: about }),
+        ...(handing && read.length !== null ? { assigned: read.length } : {}),
+      }
     }
     try {
       if (item?.id === undefined) await store.addPoolItem(shape(makePoolItem({ text: words, createdAt: new Date() })))
@@ -104,6 +128,20 @@ export function LineForm({ item, projectId, onClose }: { item: PoolItem | null; 
           <span>What it is about, if there is more to say</span>
           <textarea name="description" rows={4} value={description} onChange={(event) => setDescription(event.target.value)} />
         </label>
+        {canHand && (
+          <label className="switch-field">
+            <button type="button" role="switch" className="switch" aria-checked={toAgent} onClick={() => setToAgent((on) => !on)}>
+              <span />
+            </button>
+            <span>Hand it to an agent</span>
+          </label>
+        )}
+        {handing && (
+          <>
+            <EstimateField value={estimate} onChange={setEstimate} max={vault.settings.maxBet} quickPicks />
+            <p className="soft">How long you bet it takes. The agent's clock starts with this time when it takes the ticket.</p>
+          </>
+        )}
         {item?.addedBy === 'agent' && <p className="soft">An agent added this line. Saving it makes it yours.</p>}
         {problem && (
           <p className="problem" role="alert">

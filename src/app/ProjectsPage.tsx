@@ -14,7 +14,7 @@ import { EstimateField, readEstimate } from './fields.tsx'
 import { isTyping } from './keys.ts'
 import { dayTitle } from './LedgerPage.tsx'
 import { Inline } from './text.tsx'
-import { agentWords, HandOver, KIND_WORDS, LineForm } from './TicketForm.tsx'
+import { agentWords, approveLine, HandOver, KIND_WORDS, LineForm, PROPOSED_WORDS } from './TicketForm.tsx'
 
 /** Make a project, or change one: its name, what done looks like, and its one next bet. */
 function ProjectForm({ project, onClose }: { project: Project | null; onClose: () => void }) {
@@ -205,17 +205,19 @@ export function ProjectsPage() {
       else if (key === 'e') setTicket({ item })
       else if (key === 'x') setDropping(item)
       else if (key === 'a') setHanding(item)
+      else if (key === 'y' && item.addedBy === 'agent') void approveLine(store, item)
       else if (event.key === 'Escape') event.currentTarget.blur()
       else return
       event.preventDefault()
     }
-    const about = [item.kind ? KIND_WORDS[item.kind] : '', (item.attempts ?? 0) > 0 ? `attempt ${attemptOf(item)}` : '', agentWords(item, vault), item.addedBy === 'agent' ? 'added by an agent' : ''].filter((part) => part !== '').join(', ')
+    const about = [item.kind ? KIND_WORDS[item.kind] : '', (item.attempts ?? 0) > 0 ? `attempt ${attemptOf(item)}` : '', agentWords(item, vault), item.addedBy === 'agent' ? PROPOSED_WORDS : ''].filter((part) => part !== '').join(', ')
     return (
       <li key={item.id} className="line ticket" data-row tabIndex={0} onKeyDown={onKey}>
         <span className="line-text selectable">
           <Inline text={item.text} />
           {about !== '' && <span className="line-about soft">{about}</span>}
         </span>
+        {item.addedBy === 'agent' && <IconButton icon="done" label="Approve it" keys="Y" className="btn btn-quiet btn-icon" tabIndex={-1} onClick={() => void approveLine(store, item)} />}
         <IconButton icon="start" label="Bet on it" keys="B" className="btn btn-quiet btn-icon" tabIndex={-1} onClick={() => ui.startFrom({ kind: 'pool', item })} />
         <IconButton icon="handOver" label="Hand it to an agent" keys="A" className="btn btn-quiet btn-icon" tabIndex={-1} onClick={() => setHanding(item)} />
         <IconButton icon="edit" label="Edit" keys="E" className="btn btn-quiet btn-icon" tabIndex={-1} onClick={() => setTicket({ item })} />

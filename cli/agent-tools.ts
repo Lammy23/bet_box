@@ -52,7 +52,7 @@ Write what you learned as "learned" lines. The person can keep them in the proje
 ## Rules
 
 - You may add tickets (add_ticket) and write to bets an agent started. You cannot write to the person's bets, to a project's notes or to the settings, and you cannot delete anything.
-- To propose work, add tickets. Nothing you add starts by itself, and each says it was added by an agent until the person touches it.
+- To propose work, add tickets: a bug you found on the way, what blocked you, an obvious next step. Nothing you add starts by itself. Each waits as proposed by an agent until the person approves it (Y) or rejects it (X).
 - If the person ends your bet in the program (Done or Give up on its card), every tool that writes to it answers that it has ended. Stop then.
 - Every path stays inside the vault. The server opens no socket.`
 

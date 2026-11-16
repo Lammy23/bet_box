@@ -41,7 +41,7 @@ A ticket you gave up stops waiting until the person hands it over again.
 
 ## Propose work
 
-`add_ticket` with a project, a kind (task, feature or bug) and a description. It waits in the pool marked as added by an agent, and starts nothing.
+When you find a bug on the way, are blocked by something, or see an obvious next step, `add_ticket` with a project, a kind (task, feature or bug) and a description. It waits as proposed by an agent and starts nothing. The person approves it or rejects it.
 
 ## Rules
 
