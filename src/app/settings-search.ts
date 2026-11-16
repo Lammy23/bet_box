@@ -30,6 +30,7 @@ export const FINDABLE: readonly { section: SectionId; label: string; words?: str
   ...GLOBAL_KEYS.map((key) => ({ section: 'keys' as const, label: key.label, words: `shortcut hotkey global ${key.fallback}` })),
   { section: 'agents', label: 'Connect an agent', words: 'mcp server claude code config json node' },
   { section: 'agents', label: 'Tell it to take a ticket', words: 'hand over prompt words sentence' },
+  { section: 'agents', label: 'Have it listen for tickets', words: 'listen wait channel notify automatic hand over' },
   { section: 'agents', label: 'The files for agents', words: 'AGENTS.md skill write again' },
   { section: 'appearance', label: 'Colours', words: 'theme dark light color' },
   { section: 'appearance', label: 'Accent', words: 'colour color' },

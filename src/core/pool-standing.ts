@@ -55,6 +55,24 @@ export function openTickets(projectId: string, pool: Iterable<PoolItem>, bets: R
   return openPool(pool, bets).filter((item) => item.projectId === projectId && isTicket(item))
 }
 
+/**
+ * The lines waiting for an agent, the longest waiting first: lines the
+ * person handed over with a time, that can be bet on now. A line an agent
+ * gave up on stops waiting until the person hands it over again, so an
+ * agent that keeps failing does not keep taking it. A line an agent added
+ * waits only once the person has handed it over, which makes it theirs.
+ */
+export function waitingForAgent(pool: Iterable<PoolItem>, bets: ReadonlyMap<string, Bet>): PoolItem[] {
+  return openPool(pool, bets)
+    .filter((item) => {
+      if (item.assigned === undefined || item.addedBy === 'agent') return false
+      const last = item.lastBetId === undefined ? undefined : bets.get(item.lastBetId)
+      const agentGaveUp = last !== undefined && last.by === 'agent' && last.outcome === 'gaveUp' && last.finishedAt !== undefined
+      return !agentGaveUp || item.touchedAt.getTime() > last.finishedAt!.getTime()
+    })
+    .sort((a, b) => a.touchedAt.getTime() - b.touchedAt.getTime())
+}
+
 /** Which attempt the next bet on a line would be: 1, or one more than the bets on it that were given up. */
 export function attemptOf(item: PoolItem): number {
   return (item.attempts ?? 0) + 1

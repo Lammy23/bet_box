@@ -17,6 +17,7 @@ The program watches this folder, so a change shows up in it as soon as it lands.
 
 Use the MCP server, which keeps to the program's rules: `node .ibeticould/ibeticould.mjs mcp .` in this folder. Its tools read the vault, add tickets, and run bets of the agent's own. The skill in `.claude/skills/ibeticould` says how to work a ticket.
 
+- To take work as the person hands it over, listen: `node .ibeticould/ibeticould.mjs wait .` ends as soon as a ticket is waiting for an agent. The skill says more.
 - Add work as tickets. Nothing an agent adds starts by itself.
 - Write only to bets an agent started. Never change the person's bets, a project's notes or `settings.json`, and never delete a file.
 - After editing any file by hand, run `node .ibeticould/ibeticould.mjs check .`, which names any file the program could not use.

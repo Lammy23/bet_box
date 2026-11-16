@@ -2,7 +2,7 @@ import { useId, useState } from 'react'
 import { TICKET_KINDS, type TicketKind } from '../core/bet.ts'
 import { formatShort } from '../core/durations.ts'
 import { isTicket, makePoolItem, type PoolItem } from '../core/pool-item.ts'
-import { attemptOf } from '../core/pool-standing.ts'
+import { attemptOf, waitingForAgent } from '../core/pool-standing.ts'
 import type { Project } from '../core/project.ts'
 import type { VaultState } from '../vault/store.ts'
 import { Panel } from './Confirm.tsx'
@@ -17,9 +17,17 @@ export function lineAbout(item: PoolItem, vault: VaultState): string {
   const project = item.projectId === undefined ? undefined : vault.projects.get(item.projectId)
   const parts = [item.kind ? KIND_WORDS[item.kind] : '', project?.name ?? '']
   if ((item.attempts ?? 0) > 0) parts.push(`attempt ${attemptOf(item)}`)
-  if (item.assigned !== undefined) parts.push(`waiting for an agent, ${formatShort(item.assigned)}`)
+  const agent = agentWords(item, vault)
+  if (agent !== '') parts.push(agent)
   if (item.addedBy === 'agent') parts.push('added by an agent')
   return parts.filter((part) => part !== '').join(', ')
+}
+
+/** Where a line stands with agents: "waiting for an agent, 30m", or, after an agent gave it up, that it can be handed over again. */
+export function agentWords(item: PoolItem, vault: VaultState): string {
+  if (item.assigned === undefined) return ''
+  if (waitingForAgent([item], vault.bets).length > 0) return `waiting for an agent, ${formatShort(item.assigned)}`
+  return 'an agent gave up, A hands it over again'
 }
 
 /** The projects a line can belong to: every one that is not done, and the one it is on already. */
@@ -128,7 +136,8 @@ export function HandOver({ item, onClose }: { item: PoolItem; onClose: () => voi
   const read = readEstimate(estimate, max)
   const hand = async (allotted: number | null) => {
     await store.changePoolItem(item.id!, (current) => {
-      const { assigned: _, ...rest } = current
+      // Handing a line over makes it the person's own, if an agent added it.
+      const { assigned: _, addedBy: _added, ...rest } = current
       return { ...(allotted === null ? rest : { ...rest, assigned: allotted }), touchedAt: new Date() }
     })
     onClose()

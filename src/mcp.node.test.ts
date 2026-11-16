@@ -39,7 +39,8 @@ function talk(...requests: [string, Record<string, unknown>?][]): Reply[] {
     .split('\n')
     .filter(Boolean)
     .map((line) => JSON.parse(line) as Reply)
-    .filter((reply) => reply.id !== 0)
+    // Replies only: not the handshake's, and not a notification the server pushed of its own accord.
+    .filter((reply) => typeof reply.id === 'number' && reply.id > 0)
 }
 const call = (name: string, args: Record<string, unknown> = {}) => talk(['tools/call', { name, arguments: args }])[0].result!
 const data = (name: string, args: Record<string, unknown> = {}) => call(name, args).structuredContent as Record<string, unknown>
@@ -56,7 +57,10 @@ beforeAll(async () => {
 })
 
 describe('ibeticould mcp', () => {
-  it('answers a handshake and lists its twelve tools', () => {
+  it('answers a handshake as a Claude Code channel, and lists its tools', () => {
+    const handshake = { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'x', version: '1' } } }
+    const hello = spawnSync(process.execPath, [join(root, 'cli', 'ibeticould.ts'), 'mcp', vault], { input: `${JSON.stringify(handshake)}\n`, encoding: 'utf8', cwd: root })
+    expect(JSON.parse(hello.stdout.split('\n')[0]).result.capabilities).toEqual({ tools: {}, experimental: { 'claude/channel': {} } })
     const [list] = talk(['tools/list'])
     expect((list.result as unknown as { tools: { name: string }[] }).tools.map((tool) => tool.name)).toEqual([
       'get_guide',
@@ -71,6 +75,7 @@ describe('ibeticould mcp', () => {
       'time_left',
       'finish_bet',
       'give_up',
+      'wait_for_ticket',
     ])
   })
 
@@ -122,8 +127,9 @@ describe('ibeticould mcp', () => {
     expect(reply.isError).toBe(true)
     expect(reply.content[0].text).toContain('has ended')
     expect(call('time_left', { bet }).content[0].text).toContain('has ended')
-    // The ticket is back in the pool as the next attempt.
-    expect(data('list_tickets', { waiting: true }).tickets).toEqual([expect.objectContaining({ id: waiting, attempt: 2 })])
+    // The ticket is back in the pool as the next attempt, and waits for an agent again only once the person hands it over again.
+    expect(data('list_tickets').tickets).toEqual(expect.arrayContaining([expect.objectContaining({ id: waiting, attempt: 2 })]))
+    expect(data('list_tickets', { waiting: true }).tickets).toEqual([])
   })
 
   it('finishes a bet only with an artifact, and the ledger keeps it as an agent\'s', () => {
@@ -165,5 +171,14 @@ describe('ibeticould check', () => {
     expect(JSON.parse(broken.stdout).faults).toEqual([expect.objectContaining({ path: 'projects/broken.md' })])
     rmSync(join(vault, 'projects', 'broken.md'))
     expect(readFileSync(join(vault, 'projects', 'capstone.md'), 'utf8')).toContain('name: "Capstone"')
+  })
+})
+
+describe('the name on an agent\'s bets', () => {
+  it('is the program as a person would say it', async () => {
+    const { agentName } = await import('../cli/agent-tools.ts')
+    expect(agentName('local-agent-mode-ibeticould_sandbox')).toBe('Claude Code')
+    expect(agentName('claude-code')).toBe('Claude Code')
+    expect(agentName('LM Studio')).toBe('LM Studio')
   })
 })

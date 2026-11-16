@@ -170,6 +170,15 @@ td.keys { white-space: nowrap; }
       <h2>Built so far</h2>
       <p>M0 to M7 landed on 15 November 2026. The newest is first. Where a “done when” needs your own data or your own hands, that part is listed as yours to try. M8 is not started.</p>
 
+      <h3>After M7: agents that listen for tickets</h3>
+      <dl class="rules">
+        <div><dt>Why</dt><dd>So that handing a ticket to an agent with <kbd>A</kbd> gets it taken at once, by an agent that is listening, without being told each time.</dd></div>
+        <div><dt>Which tickets wait</dt><dd><code>waitingForAgent</code> in <code>src/core/pool-standing.ts</code>: lines handed over with a time that can be bet on now, the longest waiting first. A line an agent gave up on stops waiting until you hand it over again, so a failing agent does not keep taking it, and the line says “an agent gave up, A hands it over again”. Handing over a line an agent added makes it yours.</dd></div>
+        <div><dt>Three ways to hear of it</dt><dd>The server declares itself a Claude Code channel (<code>claude/channel</code>), watches the vault's folder, and pushes <code>notifications/claude/channel</code> once for each hand-over, with the ticket's id, project and kind. A session started with <code>claude --dangerously-load-development-channels server:ibeticould</code> takes it in by itself: channels are a research preview of Claude Code's, and only work from its terminal command. <code>ibeticould wait &lt;vault&gt;</code> ends, printing the ticket, as soon as one is waiting: run in the background in any Claude Code session, the desktop app's included, its ending wakes the agent. <code>wait_for_ticket</code> does the same inside MCP for any other agent's program.</dd></div>
+        <div><dt>Settings, Agents</dt><dd>“Have it listen for tickets”: the words to say, and the command for a channel session, each with a copy button.</dd></div>
+        <div><dt>Tests</dt><dd>295 cases. <code>src/listen.node.test.ts</code> runs the real command: the channel event pushed on a hand-over and not again for the same one, <code>wait</code> ending at once, waiting, and giving up with 3, and <code>wait_for_ticket</code>. <code>src/core/waiting.test.ts</code> holds the rule.</dd></div>
+      </dl>
+
       <h3>M7: agents</h3>
       <dl class="rules">
         <div><dt>The command line</dt><dd><code>cli/ibeticould.ts</code> has two commands. <code>mcp &lt;vault&gt;</code> serves the vault over the Model Context Protocol on standard input and output, in both eras of the protocol, with Type Card's <code>src/mcp/protocol.ts</code> and its tests carried over. <code>check &lt;vault&gt;</code> names any file the program could not use, with the line, and <code>--json</code> gives the same as data. <code>tools/bundle-cli.ts</code> bundles both into one file that needs only Node.</dd></div>

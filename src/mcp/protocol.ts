@@ -54,6 +54,11 @@ export interface ServerInfo {
   /** What the server is for and how to use it, in words for the model. */
   instructions: string
   tools: readonly Tool[]
+  /**
+   * Capabilities beyond the protocol's own, declared under `experimental`:
+   * `{ 'claude/channel': {} }` lets Claude Code take events the server pushes.
+   */
+  experimental?: Json
 }
 
 /** A tool's refusal that is the caller's doing: a missing argument, a name that is not a set. */
@@ -75,7 +80,7 @@ export async function handle(server: ServerInfo, message: unknown): Promise<Json
   if (method === 'initialize') {
     const asked = params.protocolVersion
     const version = (LEGACY_VERSIONS as readonly unknown[]).includes(asked) ? asked : LEGACY_VERSIONS[0]
-    return success(id, { protocolVersion: version, capabilities: { tools: {} }, serverInfo: identity, instructions: server.instructions })
+    return success(id, { protocolVersion: version, capabilities: capabilitiesOf(server), serverInfo: identity, instructions: server.instructions })
   }
 
   // A request that names its revision is a modern one, and is held to that revision's rules.
@@ -92,7 +97,7 @@ export async function handle(server: ServerInfo, message: unknown): Promise<Json
 
   if (method === 'server/discover') {
     if (!modern) return failure(id, ERROR.invalidParams, `server/discover needs _meta["${VERSION_KEY}"]. Supported: ${MODERN_VERSIONS.join(', ')}`)
-    return done({ supportedVersions: [...MODERN_VERSIONS], capabilities: { tools: {} }, instructions: server.instructions })
+    return done({ supportedVersions: [...MODERN_VERSIONS], capabilities: capabilitiesOf(server), instructions: server.instructions })
   }
   if (method === 'ping') return done({})
   if (method === 'tools/list') {
@@ -137,6 +142,16 @@ export async function handleLine(server: ServerInfo, line: string): Promise<stri
   }
   const reply = await handle(server, message)
   return reply === null ? null : JSON.stringify(reply)
+}
+
+/** What the server can do: tools, and anything it declares beyond the protocol. */
+function capabilitiesOf(server: ServerInfo): Json {
+  return { tools: {}, ...(server.experimental ? { experimental: server.experimental } : {}) }
+}
+
+/** A message the server sends of its own accord, which is never answered. */
+export function notification(method: string, params: Json): Json {
+  return { jsonrpc: '2.0', method, params }
 }
 
 function isId(value: unknown): value is string | number {

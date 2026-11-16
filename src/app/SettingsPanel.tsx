@@ -379,6 +379,12 @@ function Appearance() {
 /** What to tell an agent once a ticket is handed to it. */
 export const HAND_OVER_WORDS = 'Take the ticket waiting for an agent in my I bet I could vault, and work it.'
 
+/** What to tell an agent to take each ticket as it is handed over. */
+export const LISTEN_WORDS = 'Listen for tickets in my I bet I could vault. Work each one as I hand it to you, then go back to listening.'
+
+/** Claude Code with the vault's server as a channel, so a hand-over reaches the session by itself. A research preview of Claude Code's. */
+export const LISTEN_COMMAND = 'claude --dangerously-load-development-channels server:ibeticould'
+
 /** Connecting an agent to this vault, and what to tell it. */
 function Agents() {
   const { vault } = useUi()
@@ -417,6 +423,22 @@ function Agents() {
             <div className="choices">
               <button id={control} type="button" className="btn" aria-describedby={about} onClick={() => void copy('words', HAND_OVER_WORDS)}>
                 {copied === 'words' ? 'Copied' : 'Copy the words'}
+              </button>
+            </div>
+          </div>
+        )}
+      </Setting>
+      <Setting label="Have it listen for tickets" about="Say this once, and the agent takes each ticket as you hand it over with A, then waits for the next. In Claude Code started with the command under it, a hand-over reaches it by itself." stacked>
+        {({ control, about }) => (
+          <div className="stack">
+            <pre className="code-block selectable">{LISTEN_WORDS}</pre>
+            <pre className="code-block selectable">{LISTEN_COMMAND}</pre>
+            <div className="choices">
+              <button id={control} type="button" className="btn" aria-describedby={about} onClick={() => void copy('listen', LISTEN_WORDS)}>
+                {copied === 'listen' ? 'Copied' : 'Copy the words'}
+              </button>
+              <button type="button" className="btn" onClick={() => void copy('command', LISTEN_COMMAND)}>
+                {copied === 'command' ? 'Copied' : 'Copy the command'}
               </button>
             </div>
           </div>

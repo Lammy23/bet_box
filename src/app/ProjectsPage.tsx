@@ -14,7 +14,7 @@ import { EstimateField, readEstimate } from './fields.tsx'
 import { isTyping } from './keys.ts'
 import { dayTitle } from './LedgerPage.tsx'
 import { Inline } from './text.tsx'
-import { HandOver, KIND_WORDS, LineForm } from './TicketForm.tsx'
+import { agentWords, HandOver, KIND_WORDS, LineForm } from './TicketForm.tsx'
 
 /** Make a project, or change one: its name, what done looks like, and its one next bet. */
 function ProjectForm({ project, onClose }: { project: Project | null; onClose: () => void }) {
@@ -209,7 +209,7 @@ export function ProjectsPage() {
       else return
       event.preventDefault()
     }
-    const about = [item.kind ? KIND_WORDS[item.kind] : '', (item.attempts ?? 0) > 0 ? `attempt ${attemptOf(item)}` : '', item.assigned !== undefined ? `waiting for an agent, ${formatShort(item.assigned)}` : '', item.addedBy === 'agent' ? 'added by an agent' : ''].filter((part) => part !== '').join(', ')
+    const about = [item.kind ? KIND_WORDS[item.kind] : '', (item.attempts ?? 0) > 0 ? `attempt ${attemptOf(item)}` : '', agentWords(item, vault), item.addedBy === 'agent' ? 'added by an agent' : ''].filter((part) => part !== '').join(', ')
     return (
       <li key={item.id} className="line ticket" data-row tabIndex={0} onKeyDown={onKey}>
         <span className="line-text selectable">

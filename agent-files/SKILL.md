@@ -1,6 +1,6 @@
 ---
 name: ibeticould
-description: How to work a ticket in an I bet I could vault, the person's bets on how long work takes. Use when asked to take, work or bet on a ticket, to add tickets to a project, or to read the ledger of an I bet I could vault, with the ibeticould MCP server or its command.
+description: How to work a ticket in an I bet I could vault, the person's bets on how long work takes. Use when asked to take, work or bet on a ticket, to listen for tickets handed to an agent, to add tickets to a project, or to read the ledger of an I bet I could vault, with the ibeticould MCP server or its command.
 ---
 
 # Working a ticket in I bet I could
@@ -28,6 +28,16 @@ Call `get_guide` once: it has the scratchpad keywords and the rules.
    - or `give_up` with the reason. That is not a failure to hide: the ticket goes back to the pool, and the next attempt starts from your notes.
 
 Write `learned` lines for anything worth keeping. The person can move them into the project's notes when they review your bet.
+
+## Listen for tickets
+
+When the person asks you to listen, take each ticket they hand to an agent as soon as they do, and go back to listening after each one:
+
+- **A channel event.** In a Claude Code session started with `claude --dangerously-load-development-channels server:ibeticould`, a hand-over arrives by itself as `<channel source="ibeticould" ticket_id="...">`. Take that ticket.
+- **The wait command.** In any other Claude Code session, run `node <vault>/.ibeticould/ibeticould.mjs wait <vault>` in the background. It ends as soon as a ticket is waiting and prints it, which wakes you. Take the ticket, work it, then run the command again.
+- **The wait tool.** Anywhere else, call `wait_for_ticket`, which returns when a ticket is waiting or after a few minutes. Call it again either way.
+
+A ticket you gave up stops waiting until the person hands it over again.
 
 ## Propose work
 
