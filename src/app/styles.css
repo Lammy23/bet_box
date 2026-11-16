@@ -199,8 +199,13 @@ textarea {
   border: 1px solid var(--rule-strong);
   border-radius: var(--radius);
   white-space: nowrap;
-  /* A press is answered at once: the button gives a little while it is held. */
-  transition: transform 120ms var(--ease-out);
+  /* A press is answered at once: the button gives a little while it is held. Its colours fade to a hover, and it fades when it is disabled. */
+  transition:
+    transform 120ms var(--ease-out),
+    color 120ms ease,
+    background-color 120ms ease,
+    border-color 120ms ease,
+    opacity 120ms ease;
 }
 
 .btn:active:not(:disabled) {

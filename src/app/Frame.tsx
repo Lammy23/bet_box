@@ -19,6 +19,7 @@ import { Confirm } from './Confirm.tsx'
 import { countAwayNow, finishNow, giveUpNow, type PanelName, parkThought, saveNow, type StartFrom, TABS, type TabId, togglePause, type Ui, UiContext } from './doing.ts'
 import { ConfirmEnd } from './EndBet.tsx'
 import { FocusPage } from './FocusPage.tsx'
+import { Tabs } from './Tabs.tsx'
 import { registerGlobalKeys, releaseGlobalKeys } from './global-keys.ts'
 import { ImportDialog } from './importing.tsx'
 import type { Place } from './key-list.ts'
@@ -433,7 +434,7 @@ export function Frame({ store }: { store: VaultStore }) {
           ) : (
             <>
               <Wordmark />
-              <button type="button" className="find" tabIndex={-1} aria-label="Find anything" onClick={() => ui.open('palette')}>
+              <button type="button" className="find" tabIndex={-1} aria-label="Find anything" title="Find anything (Ctrl+K)" onClick={() => ui.open('palette')}>
                 Find
                 <kbd>Ctrl+K</kbd>
               </button>
@@ -448,13 +449,7 @@ export function Frame({ store }: { store: VaultStore }) {
           <NotesPage key={noted.id} project={noted} write={notes?.write ?? false} onClose={leaveNotes} />
         ) : (
           <>
-            <nav className="tabs" role="tablist" aria-label="Views">
-              {TABS.map((entry) => (
-                <button key={entry.id} type="button" role="tab" className="tab" aria-selected={tab === entry.id} onClick={() => ui.goTo(entry.id)}>
-                  {entry.label}
-                </button>
-              ))}
-            </nav>
+            <Tabs open={tab} onOpen={(id) => ui.goTo(id)} />
 
             <div className="page">
               {tab === 'bets' && <BetsPage composer={composer} onOpenFinished={(bet) => ui.openDetails(bet.id!)} />}

@@ -118,6 +118,14 @@
   border: 1px solid var(--rule);
   border-radius: var(--radius);
   overflow: hidden;
+  container-type: inline-size;
+}
+
+/* In a narrow window the box has no room for its key: it drops it rather than cut it in half. The key is still under the pointer. */
+@container (max-width: 104px) {
+  .find kbd {
+    display: none;
+  }
 }
 
 /* Settings, beside Find, where a gear is looked for. */
@@ -138,6 +146,7 @@
 
 /* The four views, in a row under the bar. The window is too narrow for a sidebar. */
 .tabs {
+  position: relative;
   display: flex;
   align-items: stretch;
   gap: var(--s1);
@@ -162,7 +171,19 @@
 
 .tab[aria-selected='true'] {
   color: var(--ink);
-  border-bottom-color: var(--accent-ink);
+}
+
+/* The line under the open tab: one line for the row, moved and stretched to the tab, so it can glide.
+   It sits where the tab's own bottom border would, on the hairline under the row. */
+.tab-line {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 1px;
+  height: 2px;
+  background: var(--accent-ink);
+  transform-origin: left;
+  pointer-events: none;
 }
 
 .tab:focus-visible {
@@ -362,10 +383,50 @@
   }
 
   .btn {
-    transition: none;
+    transition:
+      color 120ms ease,
+      background-color 120ms ease,
+      border-color 120ms ease,
+      opacity 120ms ease;
   }
 
   .btn:active:not(:disabled) {
     transform: none;
   }
+}
+
+/* The line under the open tab glides to the next one, while the page itself is there at once.
+   Tabs.tsx places it with a transform alone: moved to the tab, stretched to its width. */
+@media (prefers-reduced-motion: no-preference) {
+  .tab-line[data-glide] {
+    transition: transform 150ms var(--ease-out);
+  }
+}
+
+/* Colours fade to a hover and back, in the time it takes to notice. A fade is
+   not movement, so it stays with less motion asked for. */
+.icon-btn,
+.tab,
+.fold,
+.find,
+.window-buttons button {
+  transition:
+    color 120ms ease,
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
+/* A row's own buttons fade in under the pointer (.btn fades its opacity). A hover is the pointer already.
+   For the keyboard (:focus-within) they are there at once. */
+@starting-style {
+  .line:hover > .btn {
+    opacity: 0;
+  }
+}
+
+/* While the theme changes, nothing fades: every colour changes on the same frame. theme.ts sets it. */
+:root[data-theme-changing] *,
+:root[data-theme-changing] *::before,
+:root[data-theme-changing] *::after {
+  transition: none !important;
 }

@@ -11,6 +11,8 @@ import { Panel } from './Confirm.tsx'
 import { useUi } from './doing.ts'
 import { globalChordOf, releaseGlobalKeys, retakeGlobalKeys, useGlobalKeyFaults } from './global-keys.ts'
 import { firstStop } from './keys.ts'
+import { version } from '../../package.json'
+import { MADE_WITH } from './credits.ts'
 import { findSettings, SECTIONS, type SectionId } from './settings-search.ts'
 import { switchVault, writeAgentFilesNow } from './session.ts'
 import { canZoom, resetZoom, zoomBy } from './zoom.ts'
@@ -20,14 +22,29 @@ export function useSettings() {
   return useSyncExternalStore(onSettingsChange, getSettings)
 }
 
-/** A setting: what it is on one line, a word about it under that, and its control beside or under them. */
-function Setting({ label, about, stacked = false, children }: { label: string; about?: string; stacked?: boolean; children: (ids: { control: string; about: string | undefined }) => ReactNode }) {
+/**
+ * A setting: what it is on one line, a word about it under that, and its control beside or under them.
+ * One that only tells (a folder, a version) has no control, and its name is not a label for one.
+ */
+function Setting({
+  label,
+  about,
+  stacked = false,
+  tells = false,
+  children,
+}: {
+  label: string
+  about?: string
+  stacked?: boolean
+  tells?: boolean
+  children: (ids: { control: string; about: string | undefined }) => ReactNode
+}) {
   const control = useId()
   const aboutId = useId()
   return (
     <div className={stacked ? 'setting setting-stacked' : 'setting'}>
       <div className="setting-text">
-        <label htmlFor={control}>{label}</label>
+        {tells ? <span className="setting-name">{label}</span> : <label htmlFor={control}>{label}</label>}
         {about && <p id={aboutId}>{about}</p>}
       </div>
       <div className="setting-control">{children({ control, about: about ? aboutId : undefined })}</div>
@@ -461,7 +478,7 @@ function Vault({ onClose }: { onClose: () => void }) {
   const { vault } = ui
   return (
     <>
-      <Setting label="The folder" stacked>
+      <Setting label="The folder" tells stacked>
         {() => <p className="path selectable">{vault.path ?? 'A sample vault, held in memory. Nothing in it is kept.'}</p>}
       </Setting>
       <Setting label="Another vault" about="Closes this one and goes back to the choice of vaults. The folder is not touched.">
@@ -501,6 +518,35 @@ function Vault({ onClose }: { onClose: () => void }) {
   )
 }
 
+
+/** What the program is, the promise that nothing is collected, and what it is made with. */
+function About() {
+  return (
+    <>
+      <Setting label="Version" tells>
+        {() => <p className="num selectable">{version}</p>}
+      </Setting>
+      <Setting label="No data is collected" tells about="Nothing you do here is sent anywhere. No analytics, no crash reports, no update checks. Your bets stay in the vault folder you chose, as files you can read without the program.">
+        {() => null}
+      </Setting>
+      <Setting label="Licence" tells about="MIT. The source is open: you may read it, change it and pass it on.">
+        {() => null}
+      </Setting>
+      <Setting label="Made with" tells about="Each piece is named with its licence in THIRD-PARTY.md, beside the source." stacked>
+        {() => (
+          <ul className="made-with selectable">
+            {MADE_WITH.map((credit) => (
+              <li key={credit.what}>
+                {credit.what}
+                <span className="soft">{credit.licence}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Setting>
+    </>
+  )
+}
 
 /** A row that opens a section, or a setting in one. */
 function OpenRow({ title, about, data, onOpen }: { title: string; about: string; data: Record<string, string>; onOpen: () => void }) {
@@ -667,6 +713,7 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
             {open.id === 'agents' && <Agents />}
             {open.id === 'appearance' && <Appearance />}
             {open.id === 'vault' && <Vault onClose={onClose} />}
+            {open.id === 'about' && <About />}
           </div>
         )}
       </div>

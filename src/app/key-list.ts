@@ -110,6 +110,7 @@ export const KEY_SECTIONS: readonly KeySection[] = [
     rows: [
       { keys: ['Enter', 'B'], does: "Start the project's next bet, or set one" },
       { keys: ['T'], does: 'Make a ticket on it' },
+      { keys: ['Alt+A'], does: 'Making a ticket: hand it to an agent as it is made' },
       { keys: ['E'], does: 'Edit the project and its next bet' },
       { keys: ['W'], does: 'Open its notes' },
       { keys: ['Space'], does: 'Park it, or bring a parked or done one back' },

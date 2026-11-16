@@ -355,7 +355,8 @@
   min-width: 0;
 }
 
-.setting-text label {
+.setting-text label,
+.setting-name {
   font-weight: 500;
 }
 
@@ -367,6 +368,28 @@
 .setting-control {
   flex: none;
   min-width: 0;
+}
+
+.setting-control:empty {
+  display: none;
+}
+
+/* About: what ships with the program, each with its licence under it. */
+.made-with {
+  display: grid;
+  gap: var(--s2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.made-with li {
+  display: grid;
+  gap: 2px;
+}
+
+.made-with .soft {
+  font-size: 12px;
 }
 
 .setting-number {
@@ -452,23 +475,23 @@
   transform: translateX(16px);
 }
 
+/* Held down, the knob stretches toward the other side (16px to 19px), its outer edge kept where it is. */
 .switch:active span {
-  width: 19px;
+  transform: translateX(1.5px) scaleX(1.1875);
 }
 
 .switch[aria-checked="true"]:active span {
-  transform: translateX(13px);
+  transform: translateX(14.5px) scaleX(1.1875);
+}
+
+/* The colour fades whatever is asked for. The knob moves only when motion is welcome. */
+.switch {
+  transition: background-color 160ms var(--ease-out);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .switch {
-    transition: background-color 160ms var(--ease-out);
-  }
-
   .switch span {
-    transition:
-      transform 160ms var(--ease-out),
-      width 160ms var(--ease-out);
+    transition: transform 160ms var(--ease-out);
   }
 }
 

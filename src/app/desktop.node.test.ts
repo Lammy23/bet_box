@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { componentColours, fontFamilies, listProblems, literalColours, pointerCursor, remoteRequests, type Source, transitionAll, unnamedIconButtons, windowPermissions, windowScroll } from '../kit/checks.ts'
+import { componentColours, fontFamilies, layoutTransitions, listProblems, literalColours, pointerCursor, remoteRequests, type Source, transitionAll, unnamedIconButtons, windowPermissions, windowScroll } from '../kit/checks.ts'
 
 /**
  * The rules that make this a desktop program and not a page, and the ones
@@ -37,8 +37,16 @@ describe('the house rules the kit checks', () => {
   it('names fonts only in the font tokens', () => none(fontFamilies(sheets, scripts)))
   it('has the pointing hand on links to the web and nothing else', () => none(pointerCursor(sheets, /^\.link\b/)))
   it('names what a transition changes', () => none(transitionAll(sheets)))
+  it('animates no size and no place', () => none(layoutTransitions(sheets)))
   it('never scrolls the window as a whole', () => none(windowScroll(sheets)))
   it('asks nothing of another machine', () => none(remoteRequests([...all, ...pages])))
+
+  // The check above reads the source. The window's own policy refuses a request to another machine at run time, whatever asks for it.
+  it('has a window that refuses requests to other machines', () => {
+    const csp: Record<string, string> = JSON.parse(readFileSync(join(root, 'src-tauri/tauri.conf.json'), 'utf8')).app.security.csp
+    expect(csp['default-src']).toBe("'self'")
+    for (const [directive, sources] of Object.entries(csp)) expect(sources, directive).not.toMatch(/https?:\/\/(?!ipc\.localhost\b)|\*|wss?:/)
+  })
   it('gives every icon button a name', () => none(unnamedIconButtons(scripts)))
 
   it('has a permission for every window command each window calls', () => {

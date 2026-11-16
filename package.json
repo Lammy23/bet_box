@@ -15,7 +15,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "tauri": "tauri",
-    "kit": "node ../Lammy_10K_Kit/sync.mjs ."
+    "kit": "node ../Lammy_10K_Kit/sync.mjs .",
+    "licences": "node tools/licences.mjs"
   },
   "dependencies": {
     "@codemirror/commands": "^6.11.1",

@@ -1,4 +1,5 @@
-import { useId, useState } from 'react'
+import { type KeyboardEvent, useId, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { TICKET_KINDS, type TicketKind } from '../core/bet.ts'
 import { formatShort } from '../core/durations.ts'
 import { isTicket, makePoolItem, type PoolItem } from '../core/pool-item.ts'
@@ -23,8 +24,8 @@ export function lineAbout(item: PoolItem, vault: VaultState): string {
   return parts.filter((part) => part !== '').join(', ')
 }
 
-/** What a line an agent added says until the person approves it or deletes it. */
-export const PROPOSED_WORDS = 'proposed by an agent, Y approves it, X rejects it'
+/** What a line an agent added says until the person approves it (Y) or deletes it (X). The keys are under the pointer and in the list of keys, not in the line. */
+export const PROPOSED_WORDS = 'proposed by an agent'
 
 /** Approve a line an agent proposed: it becomes the person's own, as if they had written it. */
 export async function approveLine(store: VaultStore, item: PoolItem): Promise<void> {
@@ -34,11 +35,11 @@ export async function approveLine(store: VaultStore, item: PoolItem): Promise<vo
   })
 }
 
-/** Where a line stands with agents: "waiting for an agent, 30m", or, after an agent gave it up, that it can be handed over again. */
+/** Where a line stands with agents: "waiting for an agent, 30m", or that an agent gave it up. A hands it over again. */
 export function agentWords(item: PoolItem, vault: VaultState): string {
   if (item.assigned === undefined) return ''
   if (waitingForAgent([item], vault.bets).length > 0) return `waiting for an agent, ${formatShort(item.assigned)}`
-  return 'an agent gave up, A hands it over again'
+  return 'an agent gave up'
 }
 
 /** The projects a line can belong to: every one that is not done, and the one it is on already. */
@@ -63,6 +64,7 @@ export function LineForm({ item, projectId, onClose }: { item: PoolItem | null; 
   // Handing a new ticket to an agent in the same panel. Editing keeps A for that.
   const [toAgent, setToAgent] = useState(false)
   const [estimate, setEstimate] = useState('')
+  const estimateRef = useRef<HTMLInputElement>(null)
   const owner = project === null ? undefined : vault.projects.get(project)
   const canHand = item === null && project !== null && kind !== null
   const handing = canHand && toAgent
@@ -93,9 +95,18 @@ export function LineForm({ item, projectId, onClose }: { item: PoolItem | null; 
     }
   }
 
+  // Alt+A flips the switch from anywhere in the panel, typing included, and turned on it puts the keyboard in the time.
+  const onKey = (event: KeyboardEvent<HTMLDialogElement>) => {
+    if (!canHand || !event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.code !== 'KeyA') return
+    event.preventDefault()
+    const on = !toAgent
+    flushSync(() => setToAgent(on))
+    if (on) estimateRef.current?.focus()
+  }
+
   const title = item === null ? (owner ? `New ticket on ${owner.name}` : 'New line') : isTicket(item) ? 'Edit ticket' : 'Edit this line'
   return (
-    <Panel className="confirm" labelledBy={id} onClose={onClose}>
+    <Panel className="confirm" labelledBy={id} onClose={onClose} onKey={onKey}>
       <form
         className="stack"
         onSubmit={(event) => {
@@ -130,18 +141,13 @@ export function LineForm({ item, projectId, onClose }: { item: PoolItem | null; 
         </label>
         {canHand && (
           <label className="switch-field">
-            <button type="button" role="switch" className="switch" aria-checked={toAgent} onClick={() => setToAgent((on) => !on)}>
+            <button type="button" role="switch" className="switch" aria-checked={toAgent} aria-keyshortcuts="Alt+A" title="Hand it to an agent (Alt+A)" onClick={() => setToAgent((on) => !on)}>
               <span />
             </button>
             <span>Hand it to an agent</span>
           </label>
         )}
-        {handing && (
-          <>
-            <EstimateField value={estimate} onChange={setEstimate} max={vault.settings.maxBet} quickPicks />
-            <p className="soft">How long you bet it takes. The agent's clock starts with this time when it takes the ticket.</p>
-          </>
-        )}
+        {handing && <EstimateField ref={estimateRef} value={estimate} onChange={setEstimate} max={vault.settings.maxBet} quickPicks />}
         {item?.addedBy === 'agent' && <p className="soft">An agent added this line. Saving it makes it yours.</p>}
         {problem && (
           <p className="problem" role="alert">

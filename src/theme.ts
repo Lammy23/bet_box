@@ -307,8 +307,20 @@ export function fontsReady(fonts: FontTheme, page: Document = document): Promise
   return Promise.race([read, patience])
 }
 
+/**
+ * Stop every transition until the frame after next, so that a new theme's
+ * colours all land at once and no button fades from the old one on its own.
+ */
+function holdTransitions(root: HTMLElement): void {
+  const view = root.ownerDocument.defaultView
+  if (!view?.requestAnimationFrame) return
+  root.dataset.themeChanging = ''
+  view.requestAnimationFrame(() => view.requestAnimationFrame(() => delete root.dataset.themeChanging))
+}
+
 /** Put a theme on the page: its colours as CSS variables, and its scheme where the stylesheet and the browser look for it. */
 export function showTheme(theme: Theme, accent: string | null, root: HTMLElement): void {
+  holdTransitions(root)
   for (const [name, value] of Object.entries(colorsOf(theme, accent))) root.style.setProperty(`--${name}`, value)
   root.dataset.theme = theme.id
   root.dataset.scheme = theme.scheme
