@@ -4,6 +4,7 @@
 .btn-icon {
   width: var(--row);
   padding: 0;
+  justify-content: center;
 }
 
 .icon {

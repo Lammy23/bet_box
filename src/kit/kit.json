@@ -23,14 +23,14 @@
     {
       "path": "src/kit/icons.css",
       "from": "ui/icons.css",
-      "kitSha": "4252c5327329650072e09c00fc078fe9be8be069bdab9f3f13f2025045d2d396",
-      "sha": "b044dd9f4b79ad935f5960b0e1e05538993f78f241bd017434a99daefe0c56c6"
+      "kitSha": "b7f6f77f746b72483ffe68271554642da44a309bbf926f162f3f3950c25a56f0",
+      "sha": "9a22bd4ae79cea20e00a7e6184c18331e26077a299dacf7354a57593f93de962"
     },
     {
       "path": "src/kit/icons.tsx",
       "from": "ui/icons.tsx",
-      "kitSha": "84abcddd14bcc957b993a39a26b38522a0effaa0fad3735a5bf838ec5e989a0a",
-      "sha": "ff59baf4c3af3287dc1ed5c669dd345a9de07e12243e494ea0ffe05b0c2cf4d9"
+      "kitSha": "ce07829e1f1fe271a3b991bdedab0cae49b0089b9da81e6aaf957de7ee829a26",
+      "sha": "a1c6d050e737addb8f620d7b33ea099677301703ec74051d1fd67cebd1b4a91c"
     },
     {
       "path": "src/kit/checks.ts",
