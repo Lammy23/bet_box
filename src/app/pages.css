@@ -460,3 +460,27 @@
 .key-chord[aria-invalid="true"] {
   border-color: var(--problem);
 }
+
+/* What a pool line is besides its words: its kind, its project, its attempt. */
+.line-about {
+  display: block;
+  font-size: 12px;
+}
+
+/* A ticket offered as the next bet: its words may be long, so it wraps. */
+.ticket-pick {
+  height: auto;
+  min-height: var(--row);
+  padding: var(--s1) var(--s2);
+  white-space: normal;
+  text-align: left;
+}
+
+/* A project's open tickets, inside its card. */
+.tickets {
+  margin: 0;
+}
+
+.estimate-run {
+  font-size: 12px;
+}

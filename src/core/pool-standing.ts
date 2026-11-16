@@ -55,6 +55,11 @@ export function openTickets(projectId: string, pool: Iterable<PoolItem>, bets: R
   return openPool(pool, bets).filter((item) => item.projectId === projectId && isTicket(item))
 }
 
+/** Which attempt the next bet on a line would be: 1, or one more than the bets on it that were given up. */
+export function attemptOf(item: PoolItem): number {
+  return (item.attempts ?? 0) + 1
+}
+
 /** The heading a ticket's description sits under at the top of its bet's scratchpad. */
 export const TICKET_HEADING = '## Ticket'
 
@@ -72,7 +77,7 @@ export function betOnPoolItem(item: PoolItem, allocated: Duration, now: Date, la
     now,
     projectId: item.projectId,
     previousBetId: item.lastBetId,
-    attempt: (item.attempts ?? 0) + 1,
+    attempt: attemptOf(item),
     notes,
   })
   if (item.id !== undefined) bet.poolId = item.id

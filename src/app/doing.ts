@@ -2,7 +2,7 @@ import { createContext, useContext } from 'react'
 import { type Bet, isPaused } from '../core/bet.ts'
 import { countAway, finishBet, giveUpBet, pauseBet, resumeBet, retryBet, startBet } from '../core/bet-machine.ts'
 import { makePoolItem, type PoolItem } from '../core/pool-item.ts'
-import { betOnPoolItem } from '../core/pool-standing.ts'
+import { betOnPoolItem, poolStanding } from '../core/pool-standing.ts'
 import { withNotes } from '../core/project.ts'
 import type { Duration } from '../core/time.ts'
 import type { VaultState, VaultStore } from '../vault/store.ts'
@@ -42,8 +42,17 @@ export function giveUpNow(store: VaultStore, id: string): Promise<Bet | undefine
   return store.changeBet(id, (current) => giveUpBet(current, new Date()))
 }
 
-/** Bet again on a bet that was given up: the next attempt, with its notes. */
+/**
+ * Bet again on a bet that was given up: the next attempt, with its notes. A
+ * bet made on a ticket is tried again on the ticket, which holds the count
+ * of attempts and is hidden again while the new bet runs.
+ */
 export function retryNow(store: VaultStore, previous: Bet, allocated?: Duration): Promise<Bet> {
+  const state = store.getState()
+  const line = previous.poolId === undefined ? undefined : state.pool.get(previous.poolId)
+  if (line && line.lastBetId === previous.id && poolStanding(line, state.bets) === 'open') {
+    return startBetNow(store, { text: line.text, allocated: allocated ?? previous.allocated, projectId: line.projectId, from: line })
+  }
   return store.addBet(retryBet(previous, new Date(), allocated))
 }
 

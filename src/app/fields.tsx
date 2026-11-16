@@ -1,8 +1,23 @@
 import { useId, useMemo, useRef, useState, type KeyboardEvent, type Ref } from 'react'
 import { formatShort, parseDuration } from '../core/durations.ts'
+import { describeEstimateRun, estimateRun } from '../core/ledger-stats.ts'
 import { matchByName } from '../core/name-match.ts'
 import type { Project } from '../core/project.ts'
 import { type Duration, MINUTE } from '../core/time.ts'
+import { useUi } from './doing.ts'
+
+/**
+ * How the chosen project's estimates run, in soft ink under the estimate:
+ * "In Capstone, bets take about 1.4× the estimate." It says nothing until
+ * the project has five finished bets of your own, nor when they run close.
+ */
+export function EstimateRun({ projectId }: { projectId: string | null | undefined }) {
+  const { vault } = useUi()
+  const project = projectId ? vault.projects.get(projectId) : undefined
+  const ratio = useMemo(() => (project?.id === undefined ? null : estimateRun(vault.bets.values(), project.id, vault.settings.ledgerWindow)), [project?.id, vault.bets, vault.settings.ledgerWindow])
+  if (!project || ratio === null) return null
+  return <p className="soft estimate-run">{describeEstimateRun(project.name, ratio)}</p>
+}
 
 /** What an estimate typed into a field comes to: a length, or why it is not one yet. */
 export function readEstimate(text: string, max: Duration): { length: Duration | null; error: string | null } {

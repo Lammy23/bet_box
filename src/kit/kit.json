@@ -29,8 +29,8 @@
     {
       "path": "src/kit/icons.tsx",
       "from": "ui/icons.tsx",
-      "kitSha": "d0309323f888a647cae4ae2e8926d0f806f386aeacbe89ff41735239b811fd7f",
-      "sha": "8caefb1b651621ec977628f59a1486959a7d6824894415d6c2e76105289005d8"
+      "kitSha": "84abcddd14bcc957b993a39a26b38522a0effaa0fad3735a5bf838ec5e989a0a",
+      "sha": "ff59baf4c3af3287dc1ed5c669dd345a9de07e12243e494ea0ffe05b0c2cf4d9"
     },
     {
       "path": "src/kit/checks.ts",

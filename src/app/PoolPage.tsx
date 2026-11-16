@@ -1,47 +1,13 @@
-import { useId, useState, type KeyboardEvent } from 'react'
+import { useState, type KeyboardEvent } from 'react'
 import { isFaded, type PoolItem } from '../core/pool-item.ts'
 import { poolFade } from '../core/bet-settings.ts'
 import { IconButton } from '../kit/icons.tsx'
 import { poolLines } from '../vault/store.ts'
-import { Confirm, Panel } from './Confirm.tsx'
+import { Confirm } from './Confirm.tsx'
 import { parkThought, useUi } from './doing.ts'
 import { isTyping } from './keys.ts'
 import { Inline } from './text.tsx'
-
-/** Change the words of a pool line. */
-function EditLine({ item, onClose }: { item: PoolItem; onClose: () => void }) {
-  const { store } = useUi()
-  const id = useId()
-  const [text, setText] = useState(item.text)
-  const save = async () => {
-    const words = text.trim()
-    if (words === '') return
-    await store.changePoolItem(item.id!, (current) => ({ ...current, text: words, touchedAt: new Date() }))
-    onClose()
-  }
-  return (
-    <Panel className="confirm" labelledBy={id} onClose={onClose}>
-      <form
-        className="stack"
-        onSubmit={(event) => {
-          event.preventDefault()
-          void save()
-        }}
-      >
-        <h2 id={id}>Edit this line</h2>
-        <input className="park-input" name="line" aria-labelledby={id} autoComplete="off" data-autofocus value={text} onChange={(event) => setText(event.target.value)} />
-        <div className="actions">
-          <button type="button" className="btn" onClick={onClose}>
-            Cancel
-          </button>
-          <button type="submit" className="btn btn-primary" disabled={text.trim() === ''}>
-            Save
-          </button>
-        </div>
-      </form>
-    </Panel>
-  )
-}
+import { LineForm, lineAbout } from './TicketForm.tsx'
 
 /**
  * The pool: a menu, not a queue. One line for each thing you might bet on,
@@ -49,8 +15,10 @@ function EditLine({ item, onClose }: { item: PoolItem; onClose: () => void }) {
  * counts. Lines untouched for a while fold away under Faded and are still
  * found by the box that finds anything.
  *
- * On a line, Enter or B bets on it, E edits it, X deletes it after asking,
- * and on a faded line Space keeps it.
+ * A line with a project and a kind is a ticket, and says so under its
+ * words. On a line, Enter or B bets on it, E edits it (its words, project,
+ * kind and description), X deletes it after asking, and on a faded line
+ * Space keeps it.
  */
 export function PoolPage() {
   const ui = useUi()
@@ -87,6 +55,7 @@ export function PoolPage() {
       <li key={item.id} className="line" data-row tabIndex={0} onKeyDown={onKey}>
         <span className="line-text selectable">
           <Inline text={item.text} />
+          {lineAbout(item, vault) !== '' && <span className="line-about soft">{lineAbout(item, vault)}</span>}
         </span>
         {isFadedLine && (
           <IconButton icon="keep" label="Keep it in the pool" keys="Space" className="btn btn-quiet btn-icon" tabIndex={-1} onClick={() => void keep(item)} />
@@ -128,7 +97,7 @@ export function PoolPage() {
         </section>
       )}
 
-      {editing && <EditLine item={editing} onClose={() => setEditing(null)} />}
+      {editing && <LineForm item={editing} onClose={() => setEditing(null)} />}
       {deleting && (
         <Confirm
           title="Delete this line?"

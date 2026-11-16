@@ -9,9 +9,10 @@ import { OUTCOME_SHORT } from './BetsPage.tsx'
 import { useUi } from './doing.ts'
 import { isTyping } from './keys.ts'
 import { Inline } from './text.tsx'
+import { KIND_WORDS } from './TicketForm.tsx'
 
 /** "Today", "Yesterday", then "Wed 17 Sep", with the year when it is not this one. */
-function dayTitle(day: Date, now: Date): string {
+export function dayTitle(day: Date, now: Date): string {
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
   const days = Math.round((today.getTime() - day.getTime()) / 86_400_000)
   if (days === 0) return 'Today'
@@ -105,7 +106,7 @@ export function LedgerPage() {
         <span className="finished-text selectable">
           <Inline text={bet.text} />
         </span>
-        <span className="soft num">{[betFacts(bet), project?.name, bet.by === 'agent' ? (bet.agent ?? 'an agent') : ''].filter((part) => part !== undefined && part !== '').join(', ')}</span>
+        <span className="soft num">{[bet.ticketKind ? KIND_WORDS[bet.ticketKind] : '', betFacts(bet), project?.name, bet.by === 'agent' ? (bet.agent ?? 'an agent') : ''].filter((part) => part !== undefined && part !== '').join(', ')}</span>
         <span className="finished-outcome">{bet.outcome ? OUTCOME_SHORT[bet.outcome] : ''}</span>
         {bet.artifact && (
           <span className="finished-artifact soft selectable">

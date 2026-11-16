@@ -5,7 +5,7 @@ import { withNextBet } from '../core/project.ts'
 import { finishedBets, projectsIn } from '../vault/store.ts'
 import { Panel } from './Confirm.tsx'
 import { retryNow, startBetNow, type StartFrom, useUi } from './doing.ts'
-import { EstimateField, ProjectField, readEstimate } from './fields.tsx'
+import { EstimateField, EstimateRun, ProjectField, readEstimate } from './fields.tsx'
 
 /**
  * Start a bet that already has its words: all it asks is how long. The
@@ -65,6 +65,7 @@ export function StartBet({ from, onClose }: { from: StartFrom; onClose: () => vo
         <EstimateField value={estimate} onChange={setEstimate} max={max} quickPicks autoFocus />
         {last?.actual !== undefined && <p className="soft">Last time this took {formatShort(last.actual)}.</p>}
         {from.kind !== 'retry' && from.kind !== 'next' && projects.length > 0 && <ProjectField projects={projects} value={projectId} onChange={setProjectId} onEnter={() => void start()} />}
+        <EstimateRun projectId={projectId ?? given.projectId} />
         {problem && (
           <p className="problem" role="alert">
             {problem}

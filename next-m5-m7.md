@@ -1,4 +1,4 @@
-# What is left: M6 and M7
+# What is left: M7
 
 Written on 15 November 2026, part way through M5, and brought up to date
 when M5 landed the same day. `plan.html` is still the whole brief. This is
@@ -13,21 +13,11 @@ quitting, the alarm, away, finishing earlier, the four keys from any
 program and their settings. What was checked in the real window, and what
 differs from the plan, is under M5 in `plan.html`.
 
-## M6: tickets, and projects that finish
+## M6 is done
 
-The rules are already in `src/core` with tests (`pool-standing.ts`,
-`project.ts`, `ledger-stats.ts`). This milestone is screens.
-
-1. `T` on a project makes a ticket: a pool line with a project and a kind.
-   The pool's edit dialog gains project, kind and description.
-2. A project lists its open tickets (`openTickets`). The ledger row shows
-   the kind. The result sheet can pick an open ticket as the next bet.
-3. `C` on a project asks for a closing line and says how many tickets are
-   still open. Done projects fold under their own heading with totals, a
-   strip of outcomes and how the estimates ran, and can be brought back.
-4. The composer says "In X, bets take about 1.4× the estimate." from
-   `estimateRun`, once the project has five finished bets.
-5. Tests, plan entry, commit. "Done when" is in `plan.html`, M6.
+Tickets, a project's open tickets, finishing and bringing back projects,
+the kind in the ledger, a ticket as the next bet, and the line about how a
+project's estimates run. What was checked is under M6 in `plan.html`.
 
 ## M7: agents
 

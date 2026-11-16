@@ -6,7 +6,7 @@ import type { PoolItem } from '../core/pool-item.ts'
 import { finishedBets, poolLines, projectsIn } from '../vault/store.ts'
 import { BusyButton } from './BusyButton.tsx'
 import { startBetNow, useUi } from './doing.ts'
-import { EstimateField, ProjectField, readEstimate } from './fields.tsx'
+import { EstimateField, EstimateRun, ProjectField, readEstimate } from './fields.tsx'
 import { Inline } from './text.tsx'
 
 export interface ComposerHandle {
@@ -222,6 +222,7 @@ export function Composer({ ref }: { ref?: Ref<ComposerHandle> }) {
           </BusyButton>
         </div>
       )}
+      {showRest && <EstimateRun projectId={projectId} />}
 
       {problem && (
         <p className="problem" role="alert">

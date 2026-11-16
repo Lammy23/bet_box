@@ -2,13 +2,15 @@ import { useId, useMemo, useState } from 'react'
 import { type Bet, hasNotes } from '../core/bet.ts'
 import { formatDelta, formatShort } from '../core/durations.ts'
 import { describeSummary, kindWord, linesOf, nextBetIn, type NoteKind, openTodos, summariseNotes, summaryIsEmpty, withLearned } from '../core/notes-outline.ts'
-import { makePoolItem } from '../core/pool-item.ts'
+import { makePoolItem, type PoolItem } from '../core/pool-item.ts'
+import { openTickets } from '../core/pool-standing.ts'
 import { withNextBet, withNotes } from '../core/project.ts'
 import { BusyButton } from './BusyButton.tsx'
 import { Panel } from './Confirm.tsx'
 import { retryNow, startBetNow, useUi } from './doing.ts'
-import { EstimateField, readEstimate } from './fields.tsx'
+import { EstimateField, EstimateRun, readEstimate } from './fields.tsx'
 import { BetText, Inline } from './text.tsx'
+import { KIND_WORDS } from './TicketForm.tsx'
 
 /** What each outcome is called, everywhere. */
 export const OUTCOME_WORDS = { won: 'Won', overtime: 'Done in overtime', gaveUp: 'Gave up' } as const
@@ -84,6 +86,10 @@ export function ResultSheet({ bet, onClose }: { bet: Bet; onClose: () => void })
   const [learnedKept, setLearnedKept] = useState(false)
   const [nextText, setNextText] = useState(proposed?.text ?? project?.nextBetText ?? '')
   const [nextEstimate, setNextEstimate] = useState(proposed?.estimate ? formatShort(proposed.estimate) : project?.nextBetAllocated ? formatShort(project.nextBetAllocated) : '')
+  // A ticket on the project chosen as the next bet, in place of writing one.
+  const [ticket, setTicket] = useState<PoolItem | null>(null)
+  const tickets = project?.id === undefined || project.state === 'done' ? [] : openTickets(project.id, vault.pool.values(), vault.bets).sort((a, b) => b.touchedAt.getTime() - a.touchedAt.getTime())
+  const ticketsId = useId()
   const [problem, setProblem] = useState<string | null>(null)
   const next = readEstimate(nextEstimate, max)
 
@@ -126,8 +132,9 @@ export function ResultSheet({ bet, onClose }: { bet: Bet; onClose: () => void })
     attempt(async () => {
       if (next.length === null || project?.id === undefined) return
       await saveArtifact()
-      const started = await startBetNow(store, { text: nextText, allocated: next.length, projectId: project.id })
-      await store.changeProject(project.id, (current) => withNextBet(current, null, null))
+      const started = await startBetNow(store, { text: nextText, allocated: next.length, projectId: project.id, from: ticket ?? undefined })
+      // A ticket bet on leaves the project's own next bet where it was.
+      if (!ticket) await store.changeProject(project.id, (current) => withNextBet(current, null, null))
       onClose()
       ui.started(started)
     })
@@ -223,9 +230,43 @@ export function ResultSheet({ bet, onClose }: { bet: Bet; onClose: () => void })
             )}
             <label className="field">
               <span>I bet I could</span>
-              <input name="next-bet" autoComplete="off" placeholder="write the tests" value={nextText} onChange={(event) => setNextText(event.target.value)} />
+              <input
+                name="next-bet"
+                autoComplete="off"
+                placeholder="write the tests"
+                value={nextText}
+                onChange={(event) => {
+                  setNextText(event.target.value)
+                  // Words of its own are a bet of its own, not the ticket.
+                  if (ticket && event.target.value.trim() !== ticket.text) setTicket(null)
+                }}
+              />
             </label>
+            {tickets.length > 0 && (
+              <div className="field">
+                <span id={ticketsId}>Or one of its open tickets</span>
+                <div className="choices" role="group" aria-labelledby={ticketsId}>
+                  {tickets.map((each) => (
+                    <button
+                      key={each.id}
+                      type="button"
+                      className="btn ticket-pick"
+                      aria-pressed={ticket?.id === each.id}
+                      onClick={() => {
+                        if (ticket?.id === each.id) return setTicket(null)
+                        setTicket(each)
+                        setNextText(each.text)
+                      }}
+                    >
+                      {each.kind && <span className="soft">{KIND_WORDS[each.kind]}</span>}
+                      <Inline text={each.text} />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
             <EstimateField value={nextEstimate} onChange={setNextEstimate} max={max} />
+            <EstimateRun projectId={project.id} />
           </section>
         )}
 

@@ -168,7 +168,25 @@ td.keys { white-space: nowrap; }
 
     <section id="built">
       <h2>Built so far</h2>
-      <p>M0 to M5 landed on 15 November 2026. The newest is first. Where a “done when” needs your own data or your own hands, that part is listed as yours to try. M6 and M7 in short are in <code>next-m5-m7.md</code>. M8 is not started.</p>
+      <p>M0 to M6 landed on 15 November 2026. The newest is first. Where a “done when” needs your own data or your own hands, that part is listed as yours to try. M7 in short is in <code>next-m5-m7.md</code>. M8 is not started.</p>
+
+      <h3>M6: tickets, and projects that finish</h3>
+      <dl class="rules">
+        <div><dt>Tickets</dt><dd><kbd>T</kbd> on a project, or its ticket button, asks for what needs doing, its kind (task, feature or bug) and what it is about. The same form edits any pool line with <kbd>E</kbd>, so a plain line can be given a project and a kind, and a ticket can stop being one. A pool line says under its words what it is: “Bug, Capstone, attempt 2”, “added by an agent”. Saving a line an agent added makes it yours.</dd></div>
+        <div><dt>A project's open tickets</dt><dd>Listed inside its card, newest first, each a row that <kbd>J</kbd> and <kbd>K</kbd> reach: <kbd>Enter</kbd> or <kbd>B</kbd> bets on it, <kbd>E</kbd> edits it, <kbd>X</kbd> deletes it after asking. Betting hides it, giving up brings it back as the next attempt with its notes, and finishing removes it, all worked out from the files as before.</dd></div>
+        <div><dt>Trying again on a ticket</dt><dd>Try again, after giving up a bet made on a ticket, bets on the ticket again, so the attempt is counted there and the line is hidden while the new bet runs. Before, it made a free-standing retry and left the ticket showing.</dd></div>
+        <div><dt>The next bet can be a ticket</dt><dd>Under the next bet in the result sheet, the project's open tickets are offered. Picking one fills in the words, and Start now bets on the ticket and leaves the project's own next bet where it was. Typing other words lets go of the ticket.</dd></div>
+        <div><dt>The ledger names the kind</dt><dd>A finished bet made on a ticket says “Bug”, “Feature” or “Task” first in its row.</dd></div>
+        <div><dt>Finishing a project</dt><dd><kbd>C</kbd> asks what it produced, in a line, and says how many tickets are still open on it, which stay in the pool. Done projects fold under Done, newest first, each with its closing line, its bets and the time worked, the day it finished, a strip of outcomes and how its estimates ran. <kbd>Space</kbd> brings one back, if there is room among the live ones. A done project does not count toward the limit.</dd></div>
+        <div><dt>How this project's estimates run</dt><dd>With a project chosen, the composer, the start dialog and the result sheet's next bet say “In Capstone, bets take about 1.2× the estimate.” once it has five finished bets of your own, and nothing when they run between 0.9 and 1.1.</dd></div>
+        <div><dt>Tests</dt><dd>251 cases in <code>npm test</code>, with the whole life of a ticket worked through the store the screens use (<code>src/app/tickets.test.ts</code>).</dd></div>
+      </dl>
+      <h3>How M6's “done when” was checked</h3>
+      <dl class="rules">
+        <div><dt>In tests</dt><dd>A ticket made on a project shows there and in the pool; betting on it hides it and starts the scratchpad with its description; giving it up brings it back as attempt two, and trying again bets on it with the notes; finishing removes it and the ledger keeps its kind; a finished project stops counting toward the limit, keeps its open tickets in the pool and comes back live.</dd></div>
+        <div><dt>In the browser, on the sample vault</dt><dd>From the keyboard: <kbd>T</kbd> on Capstone made a task that showed on the card and in the pool as “Task, Capstone”. <kbd>C</kbd> said one ticket was still open, and finished it: live went from 2 of 4 to 1 of 4, and under Done it showed its closing line, 9 bets, 4h 38m worked and “Its bets took about 1.2× the estimate.”. <kbd>Space</kbd> brought it back. The composer, with Capstone chosen, said “In Capstone, bets take about 1.2× the estimate.”.</dd></div>
+        <div><dt>Yours to try</dt><dd>The same on your own vault, and a ticket picked as the next bet in the result sheet, which was not done by machine.</dd></div>
+      </dl>
 
       <h3>M5: being there: the pill, the alarm, away, keys from anywhere</h3>
       <dl class="rules">
