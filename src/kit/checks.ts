@@ -158,6 +158,47 @@ export function transitionAll(sheets: readonly Source[]): Problem[] {
   return problems
 }
 
+/** A size or a place, which the page has to be laid out again for on every frame it changes. */
+const LAYOUT_PROPERTY = /^(width|height|(min|max)-(width|height)|top|right|bottom|left|inset(-\w+)?|margin(-\w+)?|padding(-\w+)?)$/
+
+/** The parts of a value between its top-level commas, so that `cubic-bezier(0.2, 0, 0, 1)` stays whole. */
+function topLevelItems(value: string): string[] {
+  const items: string[] = []
+  let depth = 0
+  let start = 0
+  for (let index = 0; index < value.length; index++) {
+    if (value[index] === '(') depth++
+    else if (value[index] === ')') depth--
+    else if (value[index] === ',' && depth === 0) {
+      items.push(value.slice(start, index))
+      start = index + 1
+    }
+  }
+  items.push(value.slice(start))
+  return items.map((item) => item.trim()).filter((item) => item !== '')
+}
+
+/**
+ * What moves animates `transform` and `opacity`, and colours fade. A
+ * transition on a size or a place (width, height, top, left, margin, padding)
+ * lays the page out again on every frame: it stutters, and it pushes what is
+ * around it. Move with translate, grow with scale. An expander's
+ * `grid-template-rows` is the one size that may animate.
+ */
+export function layoutTransitions(sheets: readonly Source[]): Problem[] {
+  const problems: Problem[] = []
+  for (const { file, text } of sheets) {
+    for (const declaration of declarations(text)) {
+      if (declaration.property !== 'transition' && declaration.property !== 'transition-property') continue
+      const animated = topLevelItems(declaration.value).flatMap((item) => item.split(/\s+/))
+      if (animated.some((word) => LAYOUT_PROPERTY.test(word))) {
+        problems.push({ file, line: declaration.line, rule: 'a size or a place animated', text: `${declaration.selector} { ${declaration.text} }` })
+      }
+    }
+  }
+  return problems
+}
+
 /** The window never scrolls as a whole, and never bounces: some rule for `html` and `body` hides overflow and stops overscroll. */
 export function windowScroll(sheets: readonly Source[]): Problem[] {
   const both = sheets.flatMap(({ file, text }) => declarations(text).filter((each) => /\bhtml\b/.test(each.selector) && /\bbody\b/.test(each.selector)).map((each) => ({ file, ...each })))

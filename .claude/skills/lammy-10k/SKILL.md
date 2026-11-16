@@ -177,14 +177,18 @@ No shadows on flat chrome. A hairline tells two things apart.
 
 A program should feel alive. When something changes state, it moves to the new state instead of jumping there. `emil-design-eng` has the rules for how. The ones that matter most on the desktop:
 
-- **Animate state changes.** A button's hover, press and disabled states, a switch, a checkbox, the chosen tab, the selected row, a panel opening and closing: each moves or fades to its new state. When a property changes because of something the person did, reach for a transition first.
-- **The keyboard never waits.** What a key press shows is there on the next frame: a tab's content, the command palette, the sidebar, a row stepped to with `J` or `K`. Only the marker that shows the choice may glide after it, such as the line under the chosen tab, a switch's knob or a row's highlight. It takes 150ms or less, as a transition, so a fast hand turns it around midway and is never held up.
-- **Short and quiet.** Press, hover and colour take 100–150ms. A marker that slides takes 150ms. Something opened with the mouse (a panel, a menu, a dialog) eases in under 200ms and leaves a little faster. Use the theme's strong `--ease-out`, and `--ease-in-out` for something that moves while on screen. Name each property: the kit's checks fail `transition: all`.
-- **Animate `transform`, `opacity` and colour.** Never width, height, top or left.
+- **Animate state changes.** A button's hover, press and disabled states, a switch, a checkbox, the chosen tab and a panel opening: each moves or fades to its new state. When a property changes because of something the person did, reach for a transition first.
+- **The keyboard never waits.** What a key press shows is there on the next frame: a tab's content, the command palette, the sidebar, a row stepped to with `J` or `K`. Only the marker that shows the choice may glide after it, such as the line under the chosen tab or a switch's knob. It takes 150ms or less, as a transition, so a fast hand turns it around midway and is never held up.
+- **Know which was used last.** An attribute on the root says whether the keyboard or the pointer acted last (`data-input`, set in `desktop.ts`). Motion that is only for the pointer, such as a panel the mouse opened easing in, is scoped to `[data-input='pointer']`, so the same thing opened from the keyboard is simply there. A hover is the pointer already: what a hover shows, such as a row's buttons, may fade in on `:hover` alone, while the same buttons shown by `:focus-within` appear at once.
+- **Short and quiet.** Press, hover and colour take 100–150ms. A marker that slides takes 150ms. Something opened with the mouse (a panel, a menu, a dialog) eases in under 200ms. Use the theme's strong `--ease-out`, and `--ease-in-out` for something that moves while on screen. Name each property: the kit's checks fail `transition: all`.
+- **A panel that is drawn only while it is open goes at once when it closes.** Most are closed from the keyboard, where at once is right, and a fade out would mean keeping every panel drawn after it closed. Something that stays drawn when closed (a drawer, a toast) may leave, a little faster than it came.
+- **Animate `transform`, `opacity` and colour.** Never width, height, top, left, margin or padding: the kit's checks fail a transition on any of them. To glide a marker, keep one element and move it with `translateX` to the choice and `scaleX` to its width. To stretch something, scale it.
+- **Something that appears from `display: none` fades in from `@starting-style`.** It has no earlier frame to fade from otherwise.
 - **Use transitions for anything that can be toggled**, so it turns around from where it is. Keyframes are for moments that play once.
 - **A button answers a press at once:** a slight scale down while held, about 0.96, and back on release.
+- **A theme change lands on one frame.** Transitions stop while the new colours go on and start again two frames later, so no button fades from the old theme on its own.
 - **Keep loud motion rare.** Save it for moments like a bet won or a project finished. Whatever the person does dozens of times a day stays quiet.
-- **With reduced motion asked for**, movement goes and fades stay. Every end state is the same either way.
+- **With reduced motion asked for**, movement goes and fades stay: colours still fade, knobs and lines jump. Every end state is the same either way.
 
 ### Words
 
@@ -205,6 +209,6 @@ A program should feel alive. When something changes state, it moves to the new s
 - [ ] Every icon button has a name, and shows it with its key under the pointer.
 - [ ] The program quits from Close window in the taskbar and from Quit in the tray, with something running.
 - [ ] `npm test` passes, the kit's checks with it, and `src/kit` matches the kit.
-- [ ] Every state change moves to its new state: hover, press, switches, the chosen tab, panels opening and closing. Nothing a key press shows waits for an animation. Nothing moves with reduced motion on.
+- [ ] Every state change moves or fades to its new state: hover, press, switches, the chosen tab, panels the mouse opens. Nothing a key press shows waits for an animation. Nothing moves with reduced motion on.
 - [ ] No request leaves the machine.
 - [ ] `web-design-guidelines` has been run over the files that changed.

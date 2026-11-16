@@ -35,8 +35,8 @@
     {
       "path": "src/kit/checks.ts",
       "from": "checks/checks.ts",
-      "kitSha": "4a43587c40c0649bf06262de8ef5c48061d968cab118321251b19a27206ce86b",
-      "sha": "f315c1840171b847ec784c3887b815410da090d2afe3785e7533448e4040a646"
+      "kitSha": "5abfdef18256442f6b43fdcbb592c7ad3313acaf1d9bc4bbcf85bbcdc331ef8a",
+      "sha": "471c47387d1002f34d59ac6b7c6c4a8b325911c80e84211e819174f8564ea60e"
     },
     {
       "path": "src/kit/kit.node.test.ts",
@@ -77,8 +77,8 @@
     {
       "path": ".claude/skills/lammy-10k/SKILL.md",
       "from": "skills/lammy-10k/SKILL.md",
-      "kitSha": "c9ae8d8313c4d9181ed153f96aa7c456ac8dd31da9618a8540323eae69baca86",
-      "sha": "c9ae8d8313c4d9181ed153f96aa7c456ac8dd31da9618a8540323eae69baca86"
+      "kitSha": "49e172e5b90d07ad39c076e6f087085b1eb8b9389f604682f188f51bb7fe525e",
+      "sha": "49e172e5b90d07ad39c076e6f087085b1eb8b9389f604682f188f51bb7fe525e"
     },
     {
       "path": ".claude/skills/web-design-guidelines/SKILL.md",
