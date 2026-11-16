@@ -5,7 +5,7 @@
  */
 
 /** Where a set of keys works. */
-export type Place = 'anywhere' | 'lists' | 'composer' | 'focus' | 'scratchpad' | 'pool' | 'projects' | 'ledger' | 'notes' | 'settings'
+export type Place = 'anywhere' | 'global' | 'lists' | 'composer' | 'focus' | 'scratchpad' | 'pool' | 'projects' | 'ledger' | 'notes' | 'settings'
 
 export interface KeyRow {
   /** Each key that does it. Any one of them will. */
@@ -32,7 +32,20 @@ export const KEY_SECTIONS: readonly KeySection[] = [
       { keys: ['F1', 'Ctrl+/', '?'], does: 'Every key' },
       { keys: ['Ctrl+,', ','], does: 'Settings' },
       { keys: ['Ctrl+=', 'Ctrl+-', 'Ctrl+0'], does: 'Zoom in, out, and back to 100%' },
+      { keys: ['F2'], does: 'Sound off and on' },
+      { keys: ['Ctrl+W'], does: 'Put the column away while a bet is live, and the pill stands in for it. With none live, close it' },
+      { keys: ['Ctrl+Q'], does: 'Quit, after asking while a bet is live' },
       { keys: ['Esc'], does: 'Step back out, one level at a time' },
+    ],
+  },
+  {
+    place: 'global',
+    title: 'From any program',
+    rows: [
+      { keys: ['Ctrl+Alt+B'], does: "Show the column on the running bet's scratchpad, or put it away" },
+      { keys: ['Ctrl+Alt+P'], does: 'Park a thought: a one-line box where the pill sits. Enter saves it and gives the keyboard back' },
+      { keys: ['Ctrl+Alt+D'], does: 'Done on the running bet. The column comes up asking when' },
+      { keys: ['Ctrl+Alt+Space'], does: 'Pause or resume the running bet' },
     ],
   },
   {
@@ -43,7 +56,7 @@ export const KEY_SECTIONS: readonly KeySection[] = [
       { keys: ['Enter'], does: 'Open it: focus mode, a finished bet, a bet on a line, the next bet' },
       { keys: ['B'], does: 'Bet on it, or bet again' },
       { keys: ['Space'], does: 'Pause or resume a running bet' },
-      { keys: ['D', 'G'], does: 'Done, or give up, after asking' },
+      { keys: ['D', 'G'], does: 'Done, or give up, after asking. Done asks when: Enter for now, or 10m for ten minutes ago' },
       { keys: ['Tab'], does: 'On to the next control, as everywhere' },
     ],
   },
@@ -63,7 +76,7 @@ export const KEY_SECTIONS: readonly KeySection[] = [
     title: 'Focus mode',
     rows: [
       { keys: ['Space'], does: 'Pause or resume' },
-      { keys: ['D', 'G'], does: 'Done, or give up, after asking' },
+      { keys: ['D', 'G'], does: 'Done, or give up, after asking. Done asks when: Enter for now, or 10m for ten minutes ago' },
       { keys: ['W'], does: 'Write in the notes' },
       { keys: ['S'], does: "Swap to the project's notes and back" },
       { keys: ['O'], does: 'Draw the notes as an outline, and back' },

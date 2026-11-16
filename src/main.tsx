@@ -1,11 +1,4 @@
-// Every face a font theme can ask for ships here, in the program. A face is only read from disk once something is set in it.
-import '@fontsource/bebas-neue/latin-400.css'
-import '@fontsource/bebas-neue/latin-ext-400.css'
-import '@fontsource-variable/inter/index.css'
-import '@fontsource-variable/jetbrains-mono/index.css'
-import '@fontsource-variable/literata/index.css'
-import '@fontsource-variable/montserrat/index.css'
-import '@fontsource-variable/space-grotesk/index.css'
+import './fonts.ts'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './app/App.tsx'

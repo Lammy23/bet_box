@@ -24,6 +24,26 @@
         "shadow": true,
         "visible": false,
         "backgroundColor": "#0e0e10"
+      },
+      {
+        "label": "pill",
+        "url": "pill.html",
+        "title": "I bet I could, the pill",
+        "width": 132,
+        "height": 44,
+        "decorations": false,
+        "transparent": true,
+        "shadow": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "focus": false,
+        "focusable": false,
+        "resizable": false,
+        "maximizable": false,
+        "minimizable": false,
+        "visible": false,
+        "dragDropEnabled": false,
+        "zoomHotkeysEnabled": false
       }
     ],
     "security": {

@@ -1,63 +1,17 @@
-# What is left: M5 to M7
+# What is left: M6 and M7
 
-Written on 15 November 2026, when the build stopped part way through M5.
-`plan.html` is still the whole brief. This is the short order of work.
-M0 to M4 are committed and tested by hand. Each milestone gets its own
-commit and its own entry in "Built so far" at the top of `plan.html`.
+Written on 15 November 2026, part way through M5, and brought up to date
+when M5 landed the same day. `plan.html` is still the whole brief. This is
+the short order of work. M0 to M5 are committed, each with its own entry
+in "Built so far" at the top of `plan.html`, which also says what of each
+was checked and what is yours to try.
 
-## Where M5 stands
+## M5 is done
 
-Done and tested (in the commit "M5, part one"):
-
-- Rust: `src-tauri/src/alarm.rs` keeps the time and plays a chime built in
-  memory. `src-tauri/src/away.rs` watches idle time and emits `away-back`
-  with `{since, until}`. Commands in `lib.rs`: `column_ready`, `alarm_set`,
-  `alarm_test`, `away_watch`, `quit`. The global shortcut plugin is added.
-- Core: `finishMoment` and `runsOutAt` in `bet-machine.ts`. The vault
-  settings `alarm`, `alarmRepeatMinutes`, `awayMinutes`.
-- Machine settings in `src/settings.ts`: `pill`, `pillOpacity`,
-  `pillPlace`, `globalKeys`.
-- Written, not yet used by any screen: `src/app/column.ts` (put away, bring
-  back, quit, pill state, alarm, away) and `src/app/global-keys.ts`
-  (register the four keys, say which failed).
-
-Nothing of M5 has been checked in the real window yet. The three untried
-things are still untried: a see-through window on top, a sound while the
-column is hidden, a key from another program.
-
-## M5, what is left
-
-1. **The pill window.** `pill.html`, `src/pill/main.tsx` and its stylesheet.
-   Add it to Vite's inputs, to `tauri.conf.json` (label `pill`, about 132 by
-   44, no frame, transparent, on top, not in the taskbar, not focusable,
-   hidden) and to the capability's windows. Do its sizing, showing and
-   hiding in Rust (`pill.rs`), so it grows with its right edge fixed in one
-   move and never takes the keyboard. tao already shows a non-focusable
-   window without activating it. The column sends `pill-state`; the pill
-   sends `pill-action`.
-2. **What the pill shows.** Time left and a line that empties. Overtime is
-   ember, solid, with a `+`. Paused says so and dims. Under the pointer it
-   grows to the text with Pause, Done and Give up. A click brings the column
-   back in focus mode with the caret in the scratchpad. It drags, and
-   remembers its place.
-3. **Closing the column.** In `Frame.tsx`: with a live bet, the close button
-   and `Ctrl+W` put it away (minimise when the pill is set to never).
-   `Ctrl+Q` quits, and asks first with a live bet. In Rust, exit the program
-   when `main` is destroyed, since the pill window would keep it alive.
-4. **Alarm.** An effect in `Frame.tsx` calls `setAlarm` with `runsOutAt` of
-   the person's own running bets. `F2` turns sound off and on, and the
-   status bar says "Sound off". Agents' bets never ring.
-5. **Away.** `watchAway` while an own bet runs. On `away-back`, the live
-   card, focus mode and the pill ask "Away 23m, since 14:02. Count it as a
-   pause?" with Count it (`countAway`) and Keep the time.
-6. **Finished earlier.** A "when" field in `EndBet.tsx`, read with
-   `finishMoment`, showing the outcome it gives. `finishNow(store, id, at)`.
-7. **Keys from any program.** Call `registerGlobalKeys` from `Frame.tsx`:
-   column, park (a one-line box where the pill sits), done, pause.
-8. **Settings.** Sections Alarm, Pill and Keys. Add `F2`, `Ctrl+W`,
-   `Ctrl+Q` and the four global keys to `key-list.ts`.
-9. **Check and commit.** Run the "done when" on line 843 of `plan.html` in
-   the real window, add the plan entry, commit.
+The pill (`pill.html`, `src/pill/`, `src-tauri/src/pill.rs`), closing and
+quitting, the alarm, away, finishing earlier, the four keys from any
+program and their settings. What was checked in the real window, and what
+differs from the plan, is under M5 in `plan.html`.
 
 ## M6: tickets, and projects that finish
 
@@ -105,3 +59,17 @@ The rules are already in `src/core` with tests (`pool-standing.ts`,
 - Files copied from Type Card may carry CRLF. Make them LF before editing.
 - `src/core` imports nothing but itself, no colour is written outside the
   tokens, and every key is in `key-list.ts`. Tests hold all three.
+- Type Card's dev server also wants port 1420. To run this program while it
+  holds the port, pass `--config` with `build.devUrl` and
+  `build.beforeDevCommand` on another port (`npx vite --port 1431
+  --strictPort`). What the program keeps in its webview's storage is kept
+  per address, so a run on 1431 does not see what a run on 1420 remembers.
+- The pill is shown and moved with Windows' own calls in `pill.rs`. Never
+  show, hide or restyle it through Tauri: tao would then show it with
+  `SW_SHOW` and take the keyboard, and its idea of the window would fight
+  this one.
+- Keys pressed as real input (`keybd_event`, `SendInput`) go to whatever
+  window is in front at that moment, which may be one of yours. Drive the
+  pages through the debugging port, and press real keys only for the keys
+  from any program, with a window of the check's own in front and checked
+  just before.

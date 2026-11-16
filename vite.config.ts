@@ -18,6 +18,13 @@ export default defineConfig({
     watch: { ignored: ['**/src-tauri/**'] },
   },
 
+  // Two pages: the column, and the pill, which is a window of its own.
+  build: {
+    rolldownOptions: {
+      input: { main: 'index.html', pill: 'pill.html' },
+    },
+  },
+
   test: {
     // The rules have no DOM, so their tests run in plain Node.
     environment: 'node',

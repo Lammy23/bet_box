@@ -1,5 +1,6 @@
 mod alarm;
 mod away;
+mod pill;
 mod vault;
 mod watch;
 
@@ -8,7 +9,7 @@ use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
-use tauri::{AppHandle, Emitter, Manager, PhysicalPosition, PhysicalRect, PhysicalSize, State, WebviewWindow};
+use tauri::{AppHandle, Emitter, Manager, PhysicalPosition, PhysicalRect, PhysicalSize, State, WebviewWindow, WindowEvent};
 
 /// How wide the column opens, in logical pixels. Its least size is in tauri.conf.json.
 const COLUMN_WIDTH: f64 = 460.0;
@@ -151,7 +152,7 @@ fn column_ready(app: AppHandle, shown: State<Shown>) -> Result<(), String> {
 /// (0 for never), and whether sound is on.
 #[tauri::command]
 fn alarm_set(alarm: State<alarm::Alarm>, run_outs: Vec<u64>, repeat_minutes: u64, sound: bool) {
-  alarm.set(alarm::Schedule { run_outs, repeat_ms: repeat_minutes * 60_000, sound });
+  alarm.set(alarm::Schedule { run_outs, repeat_ms: repeat_minutes * 60_000, sound, said_at: 0 });
 }
 
 /// Play the chime once, to hear what it is.
@@ -167,7 +168,7 @@ fn away_watch(watch: State<Arc<Mutex<away::AwayWatch>>>, seconds: u64) -> Result
   Ok(())
 }
 
-/// Leave the program: every window goes, and the clock of a live bet keeps counting in its file.
+/// Leave the program: every window goes, the pill's too, and the clock of a live bet keeps counting in its file.
 #[tauri::command]
 fn quit(app: AppHandle) {
   app.exit(0);
@@ -182,6 +183,7 @@ pub fn run() {
     .manage(Watching::default())
     .manage(Shown::default())
     .manage(alarm::Alarm::start())
+    .manage(pill::Pill::default())
     .setup(|app| {
       if cfg!(debug_assertions) {
         app.handle().plugin(
@@ -215,6 +217,12 @@ pub fn run() {
       }));
       Ok(())
     })
+    .on_window_event(|window, event| match (window.label(), event) {
+      // The pill's window would keep the program running with the column gone, so closing the column ends it.
+      ("main", WindowEvent::Destroyed) => window.app_handle().exit(0),
+      ("pill", WindowEvent::Moved(position)) => pill::moved(window, *position),
+      _ => {}
+    })
     .invoke_handler(tauri::generate_handler![
       default_vault_parent,
       vault_create,
@@ -228,7 +236,12 @@ pub fn run() {
       alarm_set,
       alarm_test,
       away_watch,
-      quit
+      quit,
+      pill::pill_corner,
+      pill::pill_show,
+      pill::pill_hide,
+      pill::pill_take_keys,
+      pill::pill_give_keys
     ])
     .run(tauri::generate_context!())
     .expect("error while building tauri application");

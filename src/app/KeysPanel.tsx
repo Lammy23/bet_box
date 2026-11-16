@@ -1,6 +1,20 @@
 import { useId } from 'react'
 import { Panel } from './Confirm.tsx'
-import { type Place, sectionsFor } from './key-list.ts'
+import { GLOBAL_KEYS, getSettings, globalKeys } from '../settings.ts'
+import { type KeySection, type Place, sectionsFor } from './key-list.ts'
+
+/** The keys that work from any program, as they are set now: each can be changed or switched off in Settings. */
+function asSetNow(section: KeySection): KeySection {
+  if (section.place !== 'global') return section
+  const chords = globalKeys(getSettings())
+  return {
+    ...section,
+    rows: section.rows.map((row, index) => {
+      const chord = chords[GLOBAL_KEYS[index].id]
+      return chord === null ? { keys: ['Off'], does: `${row.does}. Switched off in Settings, under Keys` } : { ...row, keys: [chord] }
+    }),
+  }
+}
 
 /**
  * Every key, listed in one place that opens from anywhere with F1. The keys
@@ -9,7 +23,7 @@ import { type Place, sectionsFor } from './key-list.ts'
  */
 export function KeysPanel({ places, onClose }: { places: readonly Place[]; onClose: () => void }) {
   const id = useId()
-  const sections = sectionsFor(places)
+  const sections = sectionsFor(places).map(asSetNow)
   return (
     <Panel className="sheet keys" labelledBy={id} onClose={onClose} light>
       <div className="sheet-body" tabIndex={0} data-autofocus>

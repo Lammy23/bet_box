@@ -11,8 +11,8 @@ import { describe, expect, it } from 'vitest'
  */
 const dir = join(import.meta.dirname, '.')
 const read = (file: string) => readFileSync(join(dir, file), 'utf8')
-const sheets = ['styles.css', 'frame.css', 'screens.css', 'pages.css'].map((file) => ({ file, css: read(file) }))
-const screens = readdirSync(dir).filter((file) => file.endsWith('.tsx'))
+const sheets = ['styles.css', 'frame.css', 'screens.css', 'pages.css', '../pill/pill.css'].map((file) => ({ file, css: read(file) }))
+const screens = [...readdirSync(dir).filter((file) => file.endsWith('.tsx')), '../pill/Pill.tsx', '../pill/main.tsx']
 
 describe('the pointer', () => {
   it('is the pointing hand on a link to the web and on nothing else', () => {

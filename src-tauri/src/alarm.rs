@@ -19,6 +19,9 @@ pub struct Schedule {
   pub run_outs: Vec<u64>,
   pub repeat_ms: u64,
   pub sound: bool,
+  /// When the page said it. Nothing before this is rung: a bet resumed in
+  /// overtime rings at its next repeat, not at once for the one it missed.
+  pub said_at: u64,
 }
 
 /// The alarm's clock, shared between the commands and the thread that waits.
@@ -57,13 +60,15 @@ impl Alarm {
       let mut after = now_ms();
       let mut current = schedule.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
       loop {
+        after = after.max(current.said_at);
         let now = now_ms();
         match next_ring(&current.run_outs, current.repeat_ms, after) {
           Some(due) if due <= now => {
             // However many were due, after a sleep for instance, it rings once.
             after = now;
             if current.sound {
-              chime();
+              let played = chime();
+              log::info!("the alarm rang (played: {played})");
             }
           }
           Some(due) => {
@@ -83,7 +88,7 @@ impl Alarm {
   /// Take a new schedule from the page.
   pub fn set(&self, schedule: Schedule) {
     let (current, changed) = &*self.0;
-    *current.lock().unwrap_or_else(|poisoned| poisoned.into_inner()) = schedule;
+    *current.lock().unwrap_or_else(|poisoned| poisoned.into_inner()) = Schedule { said_at: now_ms(), ..schedule };
     changed.notify_all();
   }
 }

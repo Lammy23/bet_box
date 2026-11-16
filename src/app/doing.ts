@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react'
 import { type Bet, isPaused } from '../core/bet.ts'
-import { finishBet, giveUpBet, pauseBet, resumeBet, retryBet, startBet } from '../core/bet-machine.ts'
+import { countAway, finishBet, giveUpBet, pauseBet, resumeBet, retryBet, startBet } from '../core/bet-machine.ts'
 import { makePoolItem, type PoolItem } from '../core/pool-item.ts'
 import { betOnPoolItem } from '../core/pool-standing.ts'
 import { withNotes } from '../core/project.ts'
@@ -28,8 +28,14 @@ export function togglePause(store: VaultStore, bet: Bet): Promise<Bet | undefine
   return store.changeBet(bet.id!, (current) => (isPaused(current) ? resumeBet(current, new Date()) : pauseBet(current, new Date())))
 }
 
-export function finishNow(store: VaultStore, id: string): Promise<Bet | undefined> {
-  return store.changeBet(id, (current) => finishBet(current, new Date()))
+/** Mark a bet done now, or, with `at`, at that earlier moment, with the outcome the clock gave then. */
+export function finishNow(store: VaultStore, id: string, at?: Date): Promise<Bet | undefined> {
+  return store.changeBet(id, (current) => finishBet(current, new Date(), at))
+}
+
+/** Count a stretch away from the keyboard as a pause: it comes out of the working time. */
+export function countAwayNow(store: VaultStore, id: string, from: Date, to: Date): Promise<Bet | undefined> {
+  return store.changeBet(id, (current) => countAway(current, from, to))
 }
 
 export function giveUpNow(store: VaultStore, id: string): Promise<Bet | undefined> {

@@ -4,6 +4,7 @@ import { type Bet, isPaused } from '../core/bet.ts'
 import { withNotes } from '../core/project.ts'
 import { OutlineView } from '../editor/OutlineView.tsx'
 import { Scratchpad, type ScratchpadHandle } from '../editor/Scratchpad.tsx'
+import { AwayAsk } from './AwayAsk.tsx'
 import { Clock, TimeLine } from './Clock.tsx'
 import { onSaveNow, saveNotes, togglePause, useUi } from './doing.ts'
 import { isTyping } from './keys.ts'
@@ -19,7 +20,7 @@ import { isTyping } from './keys.ts'
  * leaves the notes and then focus mode. The keys of the tabs are off here,
  * so a stray key cannot pull you out.
  */
-export function FocusPage({ bet, write }: { bet: Bet; write: boolean }) {
+export function FocusPage({ bet, write, nudge = 0 }: { bet: Bet; write: boolean; nudge?: number }) {
   const ui = useUi()
   const { store, vault, now } = ui
   const id = bet.id!
@@ -58,6 +59,13 @@ export function FocusPage({ bet, write }: { bet: Bet; write: boolean }) {
     setShowing((now) => (now === 'project' ? 'scratchpad' : 'project'))
   }
 
+  // Asked for the scratchpad again while focus mode is already open on this bet, by the pill or a key from
+  // another program: the caret goes back into it.
+  useEffect(() => {
+    if (nudge > 0 && write) writeNow()
+    // writeNow only reads refs.
+  }, [nudge])
+
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return
@@ -86,6 +94,7 @@ export function FocusPage({ bet, write }: { bet: Bet; write: boolean }) {
       <div className="focus-clock">
         <Clock bet={bet} now={now} className="clock-big" />
         <TimeLine bet={bet} now={now} />
+        <AwayAsk bet={bet} />
       </div>
 
       <div className="focus-actions">

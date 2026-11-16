@@ -408,3 +408,13 @@
   left: 18px;
   background: var(--on-accent);
 }
+
+/* A key that works from any program, as a button that listens for a new one when pressed. */
+.key-chord {
+  min-width: 120px;
+  font-variant-numeric: tabular-nums;
+}
+
+.key-chord[aria-invalid="true"] {
+  border-color: var(--problem);
+}

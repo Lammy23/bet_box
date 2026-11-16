@@ -1,6 +1,7 @@
 import type { KeyboardEvent } from 'react'
 import { type Bet, hasNotes, isPaused } from '../core/bet.ts'
 import { describeSummary, notesPeek, summariseNotes, summaryIsEmpty } from '../core/notes-outline.ts'
+import { AwayAsk } from './AwayAsk.tsx'
 import { Clock, TimeLine } from './Clock.tsx'
 import { togglePause, useUi } from './doing.ts'
 import { isTyping } from './keys.ts'
@@ -46,6 +47,7 @@ export function BetCard({ bet }: { bet: Bet }) {
           {[isPaused(bet) ? 'Paused' : '', project?.name, bet.attempt > 1 ? `Attempt ${bet.attempt}` : '', bet.by === 'agent' ? (bet.agent ?? 'An agent') : '', peek].filter((part) => part !== undefined && part !== '').join(', ')}
         </p>
       )}
+      <AwayAsk bet={bet} />
       <div className="card-actions">
         <button type="button" className="btn" onClick={() => void togglePause(store, bet)}>
           {isPaused(bet) ? 'Resume' : 'Pause'}

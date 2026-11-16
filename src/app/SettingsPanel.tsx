@@ -1,11 +1,13 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from 'react'
-import { type BetSettings, SETTINGS_RANGE } from '../core/bet-settings.ts'
+import { ALARM_REPEATS, type BetSettings, SETTINGS_RANGE } from '../core/bet-settings.ts'
 import { formatShort, parseDuration } from '../core/durations.ts'
-import { getSettings, isBrandLook, onSettingsChange, resetLook, updateSettings } from '../settings.ts'
+import { getSettings, GLOBAL_KEYS, type GlobalKeyId, globalKeys, isBrandLook, onSettingsChange, type PillWhen, resetLook, updateSettings } from '../settings.ts'
 import { FONT_THEMES, isHexColor, themeOf, THEMES } from '../theme.ts'
 import { isDesktop } from '../vault/index.ts'
+import { playChime } from './column.ts'
 import { Panel } from './Confirm.tsx'
 import { useUi } from './doing.ts'
+import { globalChordOf, releaseGlobalKeys, retakeGlobalKeys, useGlobalKeyFaults } from './global-keys.ts'
 import { firstStop } from './keys.ts'
 import { switchVault } from './session.ts'
 import { canZoom, resetZoom, zoomBy } from './zoom.ts'
@@ -116,6 +118,180 @@ function Bets() {
       <NumberSetting label="Live projects at once" about="The rest are parked and out of sight." value={settings.projectLimit} range={SETTINGS_RANGE.projectLimit} onChange={(projectLimit) => change({ projectLimit })} />
       <NumberSetting label="Pool lines fade after, in days" about="A faded line folds away and is still found." value={settings.poolFadeDays} range={SETTINGS_RANGE.poolFadeDays} onChange={(poolFadeDays) => change({ poolFadeDays })} />
       <NumberSetting label="The ledger's numbers cover the last, in bets" about="A window, never a lifetime total." value={settings.ledgerWindow} range={SETTINGS_RANGE.ledgerWindow} onChange={(ledgerWindow) => change({ ledgerWindow })} />
+    </>
+  )
+}
+
+/** A row of buttons, one pressed: the choice among a few. */
+function Choices<T extends string | number>({ label, options, value, onChange, describedBy, id }: { label: string; options: readonly { value: T; label: string }[]; value: T; onChange: (value: T) => void; describedBy?: string; id?: string }) {
+  return (
+    <div className="choices" id={id} role="group" aria-label={label} aria-describedby={describedBy}>
+      {options.map((option) => (
+        <button key={option.value} type="button" className="btn" aria-pressed={option.value === value} onClick={() => onChange(option.value)}>
+          {option.label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+/** The chime when a bet runs out, and the question after time away. They are kept in the vault, in settings.json. */
+function Alarm() {
+  const { store, vault } = useUi()
+  const settings = vault.settings
+  const change = (next: Partial<BetSettings>) => void store.changeSettings((current) => ({ ...current, ...next }))
+  return (
+    <>
+      <Setting label="Sound" about="One soft chime when a bet of yours runs out. F2 turns it off and on from anywhere in the column.">
+        {({ control, about }) => (
+          <button id={control} type="button" role="switch" className="switch" aria-checked={settings.alarm} aria-describedby={about} onClick={() => change({ alarm: !settings.alarm })}>
+            <span />
+          </button>
+        )}
+      </Setting>
+      <Setting label="Hear the chime" about="Plays it once, whether sound is on or not.">
+        {({ control, about }) => (
+          <button id={control} type="button" className="btn" aria-describedby={about} disabled={!isDesktop} onClick={playChime}>
+            Play it
+          </button>
+        )}
+      </Setting>
+      <Setting label="Ring again in overtime" about="While the bet stays over its estimate." stacked>
+        {({ control, about }) => (
+          <Choices
+            id={control}
+            label="Ring again in overtime"
+            describedBy={about}
+            value={settings.alarmRepeatMinutes}
+            options={ALARM_REPEATS.map((minutes) => ({ value: minutes, label: minutes === 0 ? 'Never' : `Every ${minutes}m` }))}
+            onChange={(alarmRepeatMinutes) => change({ alarmRepeatMinutes })}
+          />
+        )}
+      </Setting>
+      <NumberSetting
+        label="Ask about time away after, in minutes"
+        about="With no key or mouse for this long while a bet runs, coming back asks whether to count it as a pause. A locked screen counts. 0 switches it off."
+        value={settings.awayMinutes}
+        range={SETTINGS_RANGE.awayMinutes}
+        onChange={(awayMinutes) => change({ awayMinutes })}
+      />
+    </>
+  )
+}
+
+const PILL_OPTIONS = [
+  { value: 'away', label: 'While the column is away' },
+  { value: 'always', label: 'Always' },
+  { value: 'never', label: 'Never' },
+] as const satisfies readonly { value: PillWhen; label: string }[]
+
+const OPACITIES = [0.3, 0.45, 0.6, 0.8, 1] as const
+
+/** The small window that stands in for the column. Kept on this machine. */
+function PillSection() {
+  const settings = useSettings()
+  return (
+    <>
+      <Setting label="When the pill shows" about="While a bet is live. With Never, closing the column while a bet is live minimises it." stacked>
+        {({ control, about }) => <Choices id={control} label="When the pill shows" describedBy={about} value={settings.pill} options={PILL_OPTIONS} onChange={(pill) => updateSettings({ pill })} />}
+      </Setting>
+      <Setting label="How solid it is at rest" about="Under the pointer, in overtime and while it asks something, it is solid." stacked>
+        {({ control, about }) => (
+          <Choices
+            id={control}
+            label="How solid it is at rest"
+            describedBy={about}
+            value={OPACITIES.find((opacity) => Math.abs(opacity - settings.pillOpacity) < 0.01) ?? settings.pillOpacity}
+            options={OPACITIES.map((opacity) => ({ value: opacity, label: `${Math.round(opacity * 100)}%` }))}
+            onChange={(pillOpacity) => updateSettings({ pillOpacity })}
+          />
+        )}
+      </Setting>
+      <Setting label="Where it sits" about={settings.pillPlace ? 'Where you dragged it.' : 'The top right of the screen. Drag it anywhere.'}>
+        {({ control, about }) => (
+          <button id={control} type="button" className="btn" aria-describedby={about} disabled={settings.pillPlace === null} onClick={() => updateSettings({ pillPlace: null })}>
+            Put it back
+          </button>
+        )}
+      </Setting>
+    </>
+  )
+}
+
+/** The four keys that work from any program. Kept on this machine. */
+function Keys() {
+  const settings = useSettings()
+  const faults = useGlobalKeyFaults()
+  const chords = globalKeys(settings)
+  // The key being listened for, and what was wrong with the last one pressed.
+  const [listening, setListening] = useState<GlobalKeyId | null>(null)
+  const [problem, setProblem] = useState<string | null>(null)
+
+  const listen = (id: GlobalKeyId) => {
+    setProblem(null)
+    setListening(id)
+    // While a new key is listened for, the program lets go of its keys, so pressing one of them reaches this page.
+    void releaseGlobalKeys()
+  }
+  const stopListening = () => {
+    setListening(null)
+    setProblem(null)
+    void retakeGlobalKeys()
+  }
+  const choose = (id: GlobalKeyId, chord: string | null) => {
+    const next = { ...settings.globalKeys }
+    if (chord === null) next[id] = null
+    else if (chord === GLOBAL_KEYS.find((key) => key.id === id)?.fallback) delete next[id]
+    else next[id] = chord
+    updateSettings({ globalKeys: next })
+  }
+  const onListen = (event: KeyboardEvent<HTMLButtonElement>, id: GlobalKeyId) => {
+    if (listening !== id || event.key === 'Tab') return
+    event.preventDefault()
+    event.stopPropagation()
+    if (event.key === 'Escape' && !event.ctrlKey && !event.altKey) return stopListening()
+    const { chord, problem: wrong } = globalChordOf(event.nativeEvent)
+    if (wrong) return setProblem(wrong)
+    if (chord === null) return
+    const taken = GLOBAL_KEYS.find((key) => key.id !== id && chords[key.id]?.toLowerCase() === chord.toLowerCase())
+    if (taken) return setProblem(`${chord} already does “${taken.label.toLowerCase()}”.`)
+    choose(id, chord)
+    setListening(null)
+    setProblem(null)
+    // The settings change registers the keys again, with the new one.
+  }
+
+  return (
+    <>
+      {GLOBAL_KEYS.map((key) => {
+        const chord = chords[key.id]
+        const here = listening === key.id
+        const about = here ? (problem ?? 'Press the new keys, with Ctrl or Alt. Esc keeps the old ones.') : (faults[key.id] ?? key.about)
+        return (
+          <Setting key={key.id} label={key.label} about={about} stacked>
+            {({ control, about: described }) => (
+              <div className="choices">
+                <button
+                  id={control}
+                  type="button"
+                  className="btn key-chord"
+                  aria-describedby={described}
+                  aria-pressed={here}
+                  aria-invalid={faults[key.id] !== undefined}
+                  onClick={() => (here ? stopListening() : listen(key.id))}
+                  onKeyDown={(event) => onListen(event, key.id)}
+                  onBlur={() => here && stopListening()}
+                >
+                  {here ? 'Press the keys' : (chord ?? 'Off')}
+                </button>
+                <button type="button" className="btn" onClick={() => choose(key.id, chord === null ? key.fallback : null)}>
+                  {chord === null ? `Use ${key.fallback}` : 'Switch off'}
+                </button>
+              </div>
+            )}
+          </Setting>
+        )
+      })}
     </>
   )
 }
@@ -245,6 +421,9 @@ function Vault({ onClose }: { onClose: () => void }) {
 
 const SECTIONS = [
   { id: 'bets', title: 'Bets', about: 'The longest bet, focus mode, live projects, the pool, the ledger' },
+  { id: 'alarm', title: 'Alarm', about: 'The chime, how often it rings again, time away' },
+  { id: 'pill', title: 'Pill', about: 'When it shows, how solid it is, where it sits' },
+  { id: 'keys', title: 'Keys', about: 'The four that work from any program' },
   { id: 'appearance', title: 'Appearance', about: 'Colours, accent, fonts, zoom' },
   { id: 'vault', title: 'Vault', about: "The folder, another vault, the web app's bets" },
 ] as const
@@ -311,6 +490,9 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
         ) : (
           <div className="settings-section" key={open.id} ref={controls}>
             {open.id === 'bets' && <Bets />}
+            {open.id === 'alarm' && <Alarm />}
+            {open.id === 'pill' && <PillSection />}
+            {open.id === 'keys' && <Keys />}
             {open.id === 'appearance' && <Appearance />}
             {open.id === 'vault' && <Vault onClose={onClose} />}
           </div>

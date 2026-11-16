@@ -13,6 +13,16 @@ import { isDesktop } from '../vault/index.ts'
 const held = new Map<GlobalKeyId, string>()
 let failed: Partial<Record<GlobalKeyId, string>> = {}
 const listeners = new Set<() => void>()
+/** What a press does, as last given, so the keys can be taken again after a pause. */
+let pressed: ((id: GlobalKeyId) => void) | null = null
+
+/** Registering and letting go happen one at a time, in the order asked, so two never cross. */
+let queue: Promise<unknown> = Promise.resolve()
+function inTurn(work: () => Promise<void>): Promise<void> {
+  const next = queue.then(work, work)
+  queue = next.catch(() => {})
+  return next
+}
 
 /** Why each key that could not be registered could not, by key. */
 export function useGlobalKeyFaults(): Partial<Record<GlobalKeyId, string>> {
@@ -30,8 +40,12 @@ export function useGlobalKeyFaults(): Partial<Record<GlobalKeyId, string>> {
  * that changed or were switched off. `press` is called with which key was
  * pressed, from whatever program the person is in.
  */
-export async function registerGlobalKeys(press: (id: GlobalKeyId) => void): Promise<void> {
-  if (!isDesktop) return
+export function registerGlobalKeys(press: (id: GlobalKeyId) => void): Promise<void> {
+  pressed = press
+  return isDesktop ? inTurn(() => take(press)) : Promise.resolve()
+}
+
+async function take(press: (id: GlobalKeyId) => void): Promise<void> {
   const wanted = globalKeys()
   const faults: Partial<Record<GlobalKeyId, string>> = {}
   for (const { id } of GLOBAL_KEYS) {
@@ -56,11 +70,18 @@ export async function registerGlobalKeys(press: (id: GlobalKeyId) => void): Prom
   for (const listener of [...listeners]) listener()
 }
 
-/** Let go of every key, when the vault closes. */
-export async function releaseGlobalKeys(): Promise<void> {
-  if (!isDesktop) return
-  for (const chord of held.values()) await unregister(chord).catch(() => {})
-  held.clear()
+/** Let go of every key, when the vault closes, or while Settings listens for a new one. */
+export function releaseGlobalKeys(): Promise<void> {
+  if (!isDesktop) return Promise.resolve()
+  return inTurn(async () => {
+    for (const chord of held.values()) await unregister(chord).catch(() => {})
+    held.clear()
+  })
+}
+
+/** Take the keys again after `releaseGlobalKeys`, as they were last registered. */
+export function retakeGlobalKeys(): Promise<void> {
+  return pressed ? registerGlobalKeys(pressed) : Promise.resolve()
 }
 
 const MODIFIERS = new Set(['Control', 'Alt', 'Shift', 'Meta', 'AltGraph', 'CapsLock', 'OS'])

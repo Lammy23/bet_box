@@ -85,6 +85,11 @@ export function columnHasFocus(): Promise<boolean> {
     .catch(() => false)
 }
 
+/** Close the column, as its close button does. What that comes to is decided where the close is heard (`onCloseAsked`). */
+export function closeColumn(): void {
+  if (isDesktop) void getCurrentWindow().close()
+}
+
 /** Leave the program. A live bet's clock keeps counting in its file. */
 export function quit(): void {
   if (isDesktop) void invoke('quit')

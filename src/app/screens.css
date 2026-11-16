@@ -635,3 +635,29 @@ code {
 .status-said {
   color: var(--ink);
 }
+
+/* ---- time away, asked about on a running bet ---------------------------------- */
+
+.away {
+  display: grid;
+  gap: var(--s2);
+  padding: var(--s2) var(--s3);
+  border-left: 2px solid var(--accent-ink);
+  background: var(--hover);
+  border-radius: var(--radius);
+}
+
+.focus-clock .away {
+  width: 100%;
+}
+
+/* When a bet was done, on the question that marks it done. */
+.when {
+  display: grid;
+  gap: var(--s2);
+  justify-items: start;
+}
+
+.when .field {
+  width: 100%;
+}

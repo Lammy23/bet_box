@@ -25,11 +25,11 @@ describe('nothing is asked of another machine', () => {
     expect(sources.map(name)).toEqual(expect.arrayContaining(['src/main.tsx', 'src/app/styles.css']))
   })
 
-  it('loads no script, stylesheet, font or picture from an address in index.html', () => {
-    const page = readFileSync(join(root, 'index.html'), 'utf8')
+  it.each(['index.html', 'pill.html'])('loads no script, stylesheet, font or picture from an address in %s', (file) => {
+    const page = readFileSync(join(root, file), 'utf8')
     const loaded = [...page.matchAll(/\b(?:src|href)\s*=\s*["']([^"']*)["']/g)].map((match) => match[1])
     expect(loaded.length).toBeGreaterThan(0)
-    for (const address of loaded) expect(address, `index.html loads ${address}`).toMatch(/^\/(?!\/)/)
+    for (const address of loaded) expect(address, `${file} loads ${address}`).toMatch(/^\/(?!\/)/)
   })
 
   it('names no address in a stylesheet', () => {

@@ -1,9 +1,12 @@
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useSyncExternalStore } from 'react'
 import { MemoryFiles } from '../vault/files.ts'
 import { isDesktop, rememberedVault, rememberVault } from '../vault/index.ts'
 import { sampleFiles } from '../vault/sample.ts'
 import { VaultStore, type VaultState } from '../vault/store.ts'
 import { FolderFiles, stopWatching } from '../vault/tauri.ts'
+
+// The clock every screen reads. It lives on its own, so the pill can have it without the vault.
+export { useNow } from './now.ts'
 
 /**
  * Which vault is open, if any, for the whole program. There is one at a
@@ -80,28 +83,4 @@ export async function openAtStart(): Promise<void> {
 /** Everything in the open vault, kept up to date as it changes. */
 export function useVault(store: VaultStore): VaultState {
   return useSyncExternalStore(store.subscribe, store.getState)
-}
-
-/**
- * The present moment, told again every second while anything shows a clock.
- * Time is worked out from timestamps, so a tick that comes late changes
- * nothing but how soon the screen catches up.
- */
-export function useNow(running = true): Date {
-  const [now, setNow] = useState(() => new Date())
-  useEffect(() => {
-    if (!running) return
-    setNow(new Date())
-    const timer = setInterval(() => setNow(new Date()), 1000)
-    // A window that was hidden or asleep catches up the moment it is seen again.
-    const onShow = () => {
-      if (!document.hidden) setNow(new Date())
-    }
-    document.addEventListener('visibilitychange', onShow)
-    return () => {
-      clearInterval(timer)
-      document.removeEventListener('visibilitychange', onShow)
-    }
-  }, [running])
-  return now
 }

@@ -80,6 +80,15 @@ describe('the list of every key', () => {
     expect(new Set(places).size).toBe(places.length)
   })
 
+  it('lists the four keys from any program in the order Settings keeps them, with the keys they start as', () => {
+    // settings.ts needs a page to load, so its list is read as text.
+    const settings = readFileSync(join(dir, '..', 'settings.ts'), 'utf8')
+    const fallbacks = [...settings.matchAll(/fallback: '([^']+)'/g)].map((match) => match[1])
+    expect(fallbacks).toHaveLength(4)
+    const global = KEY_SECTIONS.find((section) => section.place === 'global')
+    expect(global?.rows.map((row) => row.keys[0])).toEqual(fallbacks)
+  })
+
   it('puts the keys of the place you are in first, and still lists the rest', () => {
     const sections = sectionsFor(['focus', 'scratchpad'])
     expect(sections.slice(0, 2).map((section) => section.place)).toEqual(['focus', 'scratchpad'])
@@ -88,7 +97,7 @@ describe('the list of every key', () => {
 
   it('lists the keys this plan gives to every place in the column', () => {
     const all = KEY_SECTIONS.flatMap((section) => section.rows.flatMap((row) => row.keys))
-    for (const key of ['Ctrl+K', 'Ctrl+P', '1', '4', '/', 'N', 'F', 'P', 'F1', 'Ctrl+/', '?', 'Ctrl+,', ',', 'Ctrl+=', 'Ctrl+-', 'Ctrl+0', 'J', 'K', '↓', '↑', 'Enter', 'B', 'E', 'X', 'Space', 'D', 'G', 'Esc', 'Tab', 'Shift+Tab', 'W', 'S']) {
+    for (const key of ['Ctrl+K', 'Ctrl+P', '1', '4', '/', 'N', 'F', 'P', 'F1', 'Ctrl+/', '?', 'Ctrl+,', ',', 'Ctrl+=', 'Ctrl+-', 'Ctrl+0', 'J', 'K', '↓', '↑', 'Enter', 'B', 'E', 'X', 'Space', 'D', 'G', 'Esc', 'Tab', 'Shift+Tab', 'W', 'S', 'F2', 'Ctrl+W', 'Ctrl+Q', 'Ctrl+Alt+B', 'Ctrl+Alt+P', 'Ctrl+Alt+D', 'Ctrl+Alt+Space']) {
       expect(all, `${key} is in the list of keys`).toContain(key)
     }
   })
