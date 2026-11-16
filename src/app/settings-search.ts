@@ -7,6 +7,7 @@ export const SECTIONS = [
   { id: 'alarm', title: 'Alarm', about: 'The chime, how often it rings again, time away' },
   { id: 'pill', title: 'Pill', about: 'When it shows, how solid it is, where it sits' },
   { id: 'keys', title: 'Keys', about: 'The four that work from any program' },
+  { id: 'agents', title: 'Agents', about: 'Connecting one, what to tell it, the files it reads' },
   { id: 'appearance', title: 'Appearance', about: 'Colours, accent, fonts, zoom' },
   { id: 'vault', title: 'Vault', about: "The folder, another vault, the web app's bets" },
 ] as const
@@ -27,6 +28,9 @@ export const FINDABLE: readonly { section: SectionId; label: string; words?: str
   { section: 'pill', label: 'How solid it is at rest', words: 'opacity transparent see-through' },
   { section: 'pill', label: 'Where it sits', words: 'position place corner drag reset' },
   ...GLOBAL_KEYS.map((key) => ({ section: 'keys' as const, label: key.label, words: `shortcut hotkey global ${key.fallback}` })),
+  { section: 'agents', label: 'Connect an agent', words: 'mcp server claude code config json node' },
+  { section: 'agents', label: 'Tell it to take a ticket', words: 'hand over prompt words sentence' },
+  { section: 'agents', label: 'The files for agents', words: 'AGENTS.md skill write again' },
   { section: 'appearance', label: 'Colours', words: 'theme dark light color' },
   { section: 'appearance', label: 'Accent', words: 'colour color' },
   { section: 'appearance', label: 'Fonts', words: 'typeface type' },

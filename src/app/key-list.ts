@@ -100,6 +100,7 @@ export const KEY_SECTIONS: readonly KeySection[] = [
       { keys: ['E'], does: 'Edit the line: its words, project, kind and description' },
       { keys: ['X'], does: 'Delete the line, after asking' },
       { keys: ['Space'], does: 'Keep a faded line' },
+      { keys: ['A'], does: 'On a ticket: hand it to an agent with a time, or take it back' },
     ],
   },
   {
@@ -114,6 +115,7 @@ export const KEY_SECTIONS: readonly KeySection[] = [
       { keys: ['C'], does: 'Finish it, after asking what it produced' },
       { keys: ['X'], does: 'Delete the project, after asking' },
       { keys: ['Enter', 'B'], does: 'On one of its tickets: bet on it' },
+      { keys: ['A'], does: 'On one of its tickets: hand it to an agent with a time, or take it back' },
       { keys: ['E', 'X'], does: 'On one of its tickets: edit it, or delete it after asking' },
     ],
   },
@@ -134,6 +136,7 @@ export const KEY_SECTIONS: readonly KeySection[] = [
     rows: [
       { keys: ['Enter'], does: 'Open a finished bet, or open and fold a week or a month' },
       { keys: ['B'], does: 'Bet on the same words again' },
+      { keys: ['R'], does: 'In an opened bet: review it, with what goes to the pool and what to keep in the notes' },
     ],
   },
   {

@@ -1,12 +1,14 @@
 import { useId, useState } from 'react'
 import { TICKET_KINDS, type TicketKind } from '../core/bet.ts'
+import { formatShort } from '../core/durations.ts'
 import { isTicket, makePoolItem, type PoolItem } from '../core/pool-item.ts'
 import { attemptOf } from '../core/pool-standing.ts'
 import type { Project } from '../core/project.ts'
 import type { VaultState } from '../vault/store.ts'
 import { Panel } from './Confirm.tsx'
 import { useUi } from './doing.ts'
-import { ProjectField } from './fields.tsx'
+import { EstimateField, ProjectField, readEstimate } from './fields.tsx'
+import { Inline } from './text.tsx'
 
 export const KIND_WORDS: Record<TicketKind, string> = { task: 'Task', feature: 'Feature', bug: 'Bug' }
 
@@ -15,7 +17,7 @@ export function lineAbout(item: PoolItem, vault: VaultState): string {
   const project = item.projectId === undefined ? undefined : vault.projects.get(item.projectId)
   const parts = [item.kind ? KIND_WORDS[item.kind] : '', project?.name ?? '']
   if ((item.attempts ?? 0) > 0) parts.push(`attempt ${attemptOf(item)}`)
-  if (item.assigned !== undefined) parts.push('waiting for an agent')
+  if (item.assigned !== undefined) parts.push(`waiting for an agent, ${formatShort(item.assigned)}`)
   if (item.addedBy === 'agent') parts.push('added by an agent')
   return parts.filter((part) => part !== '').join(', ')
 }
@@ -106,6 +108,57 @@ export function LineForm({ item, projectId, onClose }: { item: PoolItem | null; 
           </button>
           <button type="submit" className="btn btn-primary" disabled={!canSave}>
             Save
+          </button>
+        </div>
+      </form>
+    </Panel>
+  )
+}
+
+/**
+ * Hand a ticket to an agent: how long you bet it takes. The ticket then
+ * waits for an agent with that time, and the agent's bet runs on it. One
+ * already handed over can be taken back.
+ */
+export function HandOver({ item, onClose }: { item: PoolItem; onClose: () => void }) {
+  const { store, vault } = useUi()
+  const id = useId()
+  const max = vault.settings.maxBet
+  const [estimate, setEstimate] = useState(item.assigned !== undefined ? formatShort(item.assigned) : '')
+  const read = readEstimate(estimate, max)
+  const hand = async (allotted: number | null) => {
+    await store.changePoolItem(item.id!, (current) => {
+      const { assigned: _, ...rest } = current
+      return { ...(allotted === null ? rest : { ...rest, assigned: allotted }), touchedAt: new Date() }
+    })
+    onClose()
+  }
+  return (
+    <Panel className="confirm" labelledBy={id} onClose={onClose}>
+      <form
+        className="stack"
+        onSubmit={(event) => {
+          event.preventDefault()
+          if (read.length !== null) void hand(read.length)
+        }}
+      >
+        <h2 id={id}>Hand it to an agent</h2>
+        <p className="selectable">
+          <Inline text={item.text} />
+        </p>
+        <EstimateField value={estimate} onChange={setEstimate} max={max} quickPicks autoFocus />
+        <p className="soft">How long you bet it takes. The agent's clock starts with this time when it takes the ticket. Settings, under Agents, has the words to tell it to.</p>
+        <div className="actions">
+          <button type="button" className="btn" onClick={onClose}>
+            Cancel
+          </button>
+          {item.assigned !== undefined && (
+            <button type="button" className="btn" onClick={() => void hand(null)}>
+              Take it back
+            </button>
+          )}
+          <button type="submit" className="btn btn-primary" disabled={read.length === null}>
+            Hand it over
           </button>
         </div>
       </form>

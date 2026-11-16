@@ -484,3 +484,15 @@
 .estimate-run {
   font-size: 12px;
 }
+
+/* Lines to copy as they are: the settings for an agent's program, the words to tell it. */
+.code-block {
+  margin: 0;
+  padding: var(--s2);
+  font: 12px / 1.5 var(--font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--ground);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}

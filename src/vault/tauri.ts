@@ -45,6 +45,11 @@ async function ask<T>(command: string, args: Record<string, unknown> = {}): Prom
   }
 }
 
+/** Whether two spellings of a folder on disk are the same folder: `C:\a\b` and `C:/a/b` are. */
+export function samePath(a: string, b: string): boolean {
+  return a.replaceAll('\\', '/') === b.replaceAll('\\', '/')
+}
+
 export class FolderFiles implements VaultFiles {
   readonly name: string
   readonly path: string
@@ -88,7 +93,8 @@ export class FolderFiles implements VaultFiles {
     let stopped = false
     let stop = () => {}
     void listen<{ vault: string; paths: string[] }>('vault-changed', (event) => {
-      if (event.payload.vault === this.path) onChange(event.payload.paths)
+      // The shell may name the folder with the other slash than it was opened with: the same folder either way.
+      if (samePath(event.payload.vault, this.path)) onChange(event.payload.paths)
     }).then((unlisten) => {
       if (stopped) unlisten()
       else stop = unlisten

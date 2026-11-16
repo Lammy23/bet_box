@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from 'react'
-import { MemoryFiles } from '../vault/files.ts'
+import { writeAgentFiles } from '../vault/agent-files.ts'
+import type { KitResult } from '../vault/agent-kit.ts'
+import { MemoryFiles, type VaultFiles } from '../vault/files.ts'
 import { isDesktop, rememberedVault, rememberVault } from '../vault/index.ts'
 import { sampleFiles } from '../vault/sample.ts'
 import { VaultStore, type VaultState } from '../vault/store.ts'
@@ -18,6 +20,8 @@ export type Session = { status: 'closed'; error: string | null } | { status: 'op
 let session: Session = { status: 'closed', error: null }
 const listeners = new Set<() => void>()
 let unwatch: (() => void) | null = null
+/** The folder of the vault that is open, for writing the files for agents into it. Null for the sample. */
+let folder: VaultFiles | null = null
 
 function set(next: Session): void {
   session = next
@@ -43,13 +47,22 @@ export async function openVault(path: string): Promise<void> {
   await closeVault()
   set({ status: 'opening', path })
   try {
-    const store = await VaultStore.open(await FolderFiles.open(path))
+    const files = await FolderFiles.open(path)
+    const store = await VaultStore.open(files)
+    folder = files
     unwatch = store.watch()
     rememberVault(path)
     set({ status: 'open', store })
+    // The files for agents, kept up to date. A vault that cannot take them still opens.
+    void writeAgentFiles(files).catch((failure) => console.warn('The files for agents could not be written:', failure))
   } catch (failure) {
     set({ status: 'closed', error: failure instanceof Error ? failure.message : String(failure) })
   }
+}
+
+/** Write the files for agents into the open vault's folder again, leaving alone any the person changed. Null for the sample. */
+export function writeAgentFilesNow(): Promise<KitResult> | null {
+  return folder ? writeAgentFiles(folder) : null
 }
 
 /** Open the sample vault that the preview in a browser tab shows. */
@@ -61,6 +74,7 @@ export async function openSample(): Promise<void> {
 
 /** Close the vault and go back to choosing one. The folder is not touched. */
 export async function closeVault(): Promise<void> {
+  folder = null
   unwatch?.()
   unwatch = null
   if (session.status === 'open' && isDesktop) await stopWatching().catch(() => {})

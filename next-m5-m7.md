@@ -1,4 +1,4 @@
-# What is left: M7
+# M5 to M7 are done
 
 Written on 15 November 2026, part way through M5, and brought up to date
 when M5 landed the same day. `plan.html` is still the whole brief. This is
@@ -19,25 +19,13 @@ Tickets, a project's open tickets, finishing and bringing back projects,
 the kind in the ledger, a ticket as the next bet, and the line about how a
 project's estimates run. What was checked is under M6 in `plan.html`.
 
-## M7: agents
+## M7 is done
 
-1. A command line, `cli/ibeticould.ts`, with `mcp <vault>` and
-   `check <vault>`, bundled into one `.mjs`. Copy and adapt Type Card's
-   `src/mcp/protocol.ts`, `cli/`, `tools/bundle-cli.ts` and its tests.
-   Type Card is read-only.
-2. Twelve tools: `get_guide`, `overview`, `list_tickets`, `read_project`,
-   `read_bet`, `ledger`, `add_ticket`, `start_bet`, `note`, `time_left`,
-   `finish_bet`, `give_up`. An agent adds pool lines and writes only to its
-   own bets. Its bets do not pause. Every call reads the files afresh and
-   stays inside the vault.
-3. In the program: `A` on a ticket hands it to an agent with a time. The
-   agent's live card carries its name and has no Pause. Review opens the
-   result sheet from the finished bet. The ledger keeps agents' numbers
-   apart.
-4. The kit written into the vault (`AGENTS.md`, the skill, the bundled
-   command, `kit.json`), never over a file the person changed. Settings,
-   Agents: the lines to paste.
-5. A test that speaks the protocol to the real command. Plan entry, commit.
+The command line with the MCP server and the checker, bundled into one
+file; the twelve tools; handing over a ticket with A; an agent's card,
+Review and its numbers; the files a vault holds for agents; and Settings,
+Agents. What was checked is under M7 in `plan.html`. M8, the installer, is
+next, and starts when you say so.
 
 ## Things that bite
 

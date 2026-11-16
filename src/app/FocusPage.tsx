@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { type Bet, isPaused } from '../core/bet.ts'
+import { type Bet, isAgentBet, isPaused } from '../core/bet.ts'
 import { withNotes } from '../core/project.ts'
 import { OutlineView } from '../editor/OutlineView.tsx'
 import { Scratchpad, type ScratchpadHandle } from '../editor/Scratchpad.tsx'
@@ -99,7 +99,7 @@ export function FocusPage({ bet, write, nudge = 0 }: { bet: Bet; write: boolean;
       </div>
 
       <div className="focus-actions">
-        <IconButton icon={isPaused(bet) ? 'resume' : 'pause'} label={isPaused(bet) ? 'Resume' : 'Pause'} keys="Space" onClick={() => void togglePause(store, bet)} />
+        {!isAgentBet(bet) && <IconButton icon={isPaused(bet) ? 'resume' : 'pause'} label={isPaused(bet) ? 'Resume' : 'Pause'} keys="Space" onClick={() => void togglePause(store, bet)} />}
         <IconButton icon="done" label="Done" keys="D" onClick={() => ui.askEnd(id, true)} />
         <IconButton icon="giveUp" label="Give up" keys="G" onClick={() => ui.askEnd(id, false)} />
         <span className="card-gap" />

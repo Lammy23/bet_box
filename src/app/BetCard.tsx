@@ -1,5 +1,5 @@
 import type { KeyboardEvent } from 'react'
-import { type Bet, hasNotes, isPaused } from '../core/bet.ts'
+import { type Bet, hasNotes, isAgentBet, isPaused } from '../core/bet.ts'
 import { describeSummary, notesPeek, summariseNotes, summaryIsEmpty } from '../core/notes-outline.ts'
 import { IconButton } from '../kit/icons.tsx'
 import { AwayAsk } from './AwayAsk.tsx'
@@ -50,7 +50,8 @@ export function BetCard({ bet }: { bet: Bet }) {
       )}
       <AwayAsk bet={bet} />
       <div className="card-actions">
-        <IconButton icon={isPaused(bet) ? 'resume' : 'pause'} label={isPaused(bet) ? 'Resume' : 'Pause'} keys="Space" onClick={() => void togglePause(store, bet)} />
+        {/* An agent's bet does not pause. */}
+        {!isAgentBet(bet) && <IconButton icon={isPaused(bet) ? 'resume' : 'pause'} label={isPaused(bet) ? 'Resume' : 'Pause'} keys="Space" onClick={() => void togglePause(store, bet)} />}
         <IconButton icon="done" label="Done" keys="D" onClick={() => ui.askEnd(id, true)} />
         <IconButton icon="giveUp" label="Give up" keys="G" onClick={() => ui.askEnd(id, false)} />
         <span className="card-gap" />

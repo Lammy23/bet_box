@@ -1,5 +1,5 @@
 import { useState, type KeyboardEvent } from 'react'
-import { isFaded, type PoolItem } from '../core/pool-item.ts'
+import { isFaded, isTicket, type PoolItem } from '../core/pool-item.ts'
 import { poolFade } from '../core/bet-settings.ts'
 import { IconButton } from '../kit/icons.tsx'
 import { poolLines } from '../vault/store.ts'
@@ -7,7 +7,7 @@ import { Confirm } from './Confirm.tsx'
 import { parkThought, useUi } from './doing.ts'
 import { isTyping } from './keys.ts'
 import { Inline } from './text.tsx'
-import { LineForm, lineAbout } from './TicketForm.tsx'
+import { HandOver, LineForm, lineAbout } from './TicketForm.tsx'
 
 /**
  * The pool: a menu, not a queue. One line for each thing you might bet on,
@@ -18,7 +18,7 @@ import { LineForm, lineAbout } from './TicketForm.tsx'
  * A line with a project and a kind is a ticket, and says so under its
  * words. On a line, Enter or B bets on it, E edits it (its words, project,
  * kind and description), X deletes it after asking, and on a faded line
- * Space keeps it.
+ * Space keeps it. On a ticket, A hands it to an agent with a time.
  */
 export function PoolPage() {
   const ui = useUi()
@@ -26,6 +26,7 @@ export function PoolPage() {
   const [adding, setAdding] = useState('')
   const [editing, setEditing] = useState<PoolItem | null>(null)
   const [deleting, setDeleting] = useState<PoolItem | null>(null)
+  const [handing, setHanding] = useState<PoolItem | null>(null)
   const [showFaded, setShowFaded] = useState(false)
   const lines = poolLines(vault)
   const fade = poolFade(vault.settings)
@@ -46,6 +47,7 @@ export function PoolPage() {
       if (event.key === 'Enter' || key === 'b') ui.startFrom({ kind: 'pool', item })
       else if (key === 'e') setEditing(item)
       else if (key === 'x') setDeleting(item)
+      else if (key === 'a' && isTicket(item)) setHanding(item)
       else if (event.key === ' ' && isFadedLine) void keep(item)
       else if (event.key === 'Escape') event.currentTarget.blur()
       else return
@@ -61,6 +63,7 @@ export function PoolPage() {
           <IconButton icon="keep" label="Keep it in the pool" keys="Space" className="btn btn-quiet btn-icon" tabIndex={-1} onClick={() => void keep(item)} />
         )}
         <IconButton icon="start" label="Bet on it" keys="B" className="btn btn-quiet btn-icon" tabIndex={-1} onClick={() => ui.startFrom({ kind: 'pool', item })} />
+        {isTicket(item) && <IconButton icon="handOver" label="Hand it to an agent" keys="A" className="btn btn-quiet btn-icon" tabIndex={-1} onClick={() => setHanding(item)} />}
         <IconButton icon="edit" label="Edit" keys="E" className="btn btn-quiet btn-icon" tabIndex={-1} onClick={() => setEditing(item)} />
         <IconButton icon="delete" label="Delete" keys="X" className="btn btn-quiet btn-icon" tabIndex={-1} onClick={() => setDeleting(item)} />
       </li>
@@ -98,6 +101,7 @@ export function PoolPage() {
       )}
 
       {editing && <LineForm item={editing} onClose={() => setEditing(null)} />}
+      {handing && <HandOver item={handing} onClose={() => setHanding(null)} />}
       {deleting && (
         <Confirm
           title="Delete this line?"

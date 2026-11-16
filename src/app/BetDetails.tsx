@@ -27,11 +27,12 @@ export function betFacts(bet: Bet): string {
 
 /**
  * A finished bet, opened: when it was, how it went, what it produced, and
- * its notes drawn as an outline. B bets on the same words again, and the
- * artifact can be written or changed.
+ * its notes drawn as an outline. B bets on the same words again, R reviews
+ * it in the result sheet, and the artifact can be written or changed.
  */
 export function BetDetails({ bet, onClose, onBetAgain }: { bet: Bet; onClose: () => void; onBetAgain: (bet: Bet) => void }) {
-  const { store, vault, now } = useUi()
+  const ui = useUi()
+  const { store, vault, now } = ui
   const id = useId()
   const artifactId = useId()
   const project = bet.projectId === undefined ? undefined : vault.projects.get(bet.projectId)
@@ -54,10 +55,12 @@ export function BetDetails({ bet, onClose, onBetAgain }: { bet: Bet; onClose: ()
       onClose={onClose}
       light
       onKey={(event) => {
-        if (event.key.toLowerCase() === 'b' && !event.ctrlKey && !event.altKey && !(event.target instanceof HTMLInputElement)) {
-          event.preventDefault()
-          onBetAgain(bet)
-        }
+        if (event.ctrlKey || event.altKey || event.target instanceof HTMLInputElement) return
+        const key = event.key.toLowerCase()
+        if (key === 'b') onBetAgain(bet)
+        else if (key === 'r') ui.showResult(bet.id!)
+        else return
+        event.preventDefault()
       }}
     >
       <div className="sheet-body" data-arrow-nav>
@@ -108,6 +111,9 @@ export function BetDetails({ bet, onClose, onBetAgain }: { bet: Bet; onClose: ()
       <div className="actions sheet-actions">
         <button type="button" className="btn" data-autofocus onClick={onClose}>
           Close
+        </button>
+        <button type="button" className="btn" title="What it came to, what goes to the pool, and what to keep in the project's notes (R)" onClick={() => ui.showResult(bet.id!)}>
+          Review
         </button>
         <button type="button" className="btn" onClick={() => onBetAgain(bet)}>
           {bet.outcome === 'gaveUp' ? 'Try again' : 'Bet again'}

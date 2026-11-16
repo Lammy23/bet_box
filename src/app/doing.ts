@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import { type Bet, isPaused } from '../core/bet.ts'
+import { type Bet, isAgentBet, isPaused } from '../core/bet.ts'
 import { countAway, finishBet, giveUpBet, pauseBet, resumeBet, retryBet, startBet } from '../core/bet-machine.ts'
 import { makePoolItem, type PoolItem } from '../core/pool-item.ts'
 import { betOnPoolItem, poolStanding } from '../core/pool-standing.ts'
@@ -24,7 +24,9 @@ export function startBetNow(store: VaultStore, start: { text: string; allocated:
   return store.addBet(made)
 }
 
+/** Pause a bet, or resume it. An agent's bet never pauses: time it spends waiting counts. */
 export function togglePause(store: VaultStore, bet: Bet): Promise<Bet | undefined> {
+  if (isAgentBet(bet)) return Promise.resolve(bet)
   return store.changeBet(bet.id!, (current) => (isPaused(current) ? resumeBet(current, new Date()) : pauseBet(current, new Date())))
 }
 

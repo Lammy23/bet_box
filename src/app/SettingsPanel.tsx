@@ -4,6 +4,7 @@ import { formatShort, parseDuration } from '../core/durations.ts'
 import { Icon } from '../kit/icons.tsx'
 import { getSettings, GLOBAL_KEYS, type GlobalKeyId, globalKeys, isBrandLook, onSettingsChange, type PillWhen, resetLook, updateSettings } from '../settings.ts'
 import { FONT_THEMES, isHexColor, themeOf, THEMES } from '../theme.ts'
+import { mcpConfig } from '../vault/agent-files.ts'
 import { isDesktop } from '../vault/index.ts'
 import { playChime } from './column.ts'
 import { Panel } from './Confirm.tsx'
@@ -11,7 +12,7 @@ import { useUi } from './doing.ts'
 import { globalChordOf, releaseGlobalKeys, retakeGlobalKeys, useGlobalKeyFaults } from './global-keys.ts'
 import { firstStop } from './keys.ts'
 import { findSettings, SECTIONS, type SectionId } from './settings-search.ts'
-import { switchVault } from './session.ts'
+import { switchVault, writeAgentFilesNow } from './session.ts'
 import { canZoom, resetZoom, zoomBy } from './zoom.ts'
 
 /** The choices kept on this machine, up to date wherever they are shown. */
@@ -375,6 +376,63 @@ function Appearance() {
   )
 }
 
+/** What to tell an agent once a ticket is handed to it. */
+export const HAND_OVER_WORDS = 'Take the ticket waiting for an agent in my I bet I could vault, and work it.'
+
+/** Connecting an agent to this vault, and what to tell it. */
+function Agents() {
+  const { vault } = useUi()
+  const [copied, setCopied] = useState<string | null>(null)
+  const [wrote, setWrote] = useState<string | null>(null)
+  const config = vault.path ? mcpConfig(vault.path) : null
+  const copy = (which: string, text: string) =>
+    navigator.clipboard.writeText(text).then(
+      () => setCopied(which),
+      () => setCopied(null),
+    )
+  const writeAgain = async () => {
+    const done = await writeAgentFilesNow()
+    if (!done) return
+    const kept = done.kept.length > 0 ? ` ${done.kept.length === 1 ? 'One you changed is' : `${done.kept.length} you changed are`} left as you made ${done.kept.length === 1 ? 'it' : 'them'}.` : ''
+    setWrote(done.written.length === 0 ? `They were up to date.${kept}` : `Wrote ${done.written.join(', ')}.${kept}`)
+  }
+  return (
+    <>
+      <Setting label="Connect an agent" about={config ? "Paste these lines into the MCP settings of the agent's program, such as Claude Code. It needs Node." : 'This needs a vault in a folder. The sample vault is held in memory.'} stacked>
+        {({ control, about }) => (
+          <div className="stack">
+            {config && <pre className="code-block selectable">{config}</pre>}
+            <div className="choices">
+              <button id={control} type="button" className="btn" aria-describedby={about} disabled={!config} onClick={() => config && void copy('config', config)}>
+                {copied === 'config' ? 'Copied' : 'Copy the lines'}
+              </button>
+            </div>
+          </div>
+        )}
+      </Setting>
+      <Setting label="Tell it to take a ticket" about="Hand a ticket to an agent with A first, with the time you bet. Then say this to the agent." stacked>
+        {({ control, about }) => (
+          <div className="stack">
+            <pre className="code-block selectable">{HAND_OVER_WORDS}</pre>
+            <div className="choices">
+              <button id={control} type="button" className="btn" aria-describedby={about} onClick={() => void copy('words', HAND_OVER_WORDS)}>
+                {copied === 'words' ? 'Copied' : 'Copy the words'}
+              </button>
+            </div>
+          </div>
+        )}
+      </Setting>
+      <Setting label="The files for agents" about={wrote ?? 'AGENTS.md, a skill and the server, in the vault\'s folder, kept up to date. A file you changed is left as it is.'}>
+        {({ control, about }) => (
+          <button id={control} type="button" className="btn" aria-describedby={about} disabled={!config} onClick={() => void writeAgain()}>
+            Write them again
+          </button>
+        )}
+      </Setting>
+    </>
+  )
+}
+
 /** The folder everything is kept in. */
 function Vault({ onClose }: { onClose: () => void }) {
   const ui = useUi()
@@ -584,6 +642,7 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
             {open.id === 'alarm' && <Alarm />}
             {open.id === 'pill' && <PillSection />}
             {open.id === 'keys' && <Keys />}
+            {open.id === 'agents' && <Agents />}
             {open.id === 'appearance' && <Appearance />}
             {open.id === 'vault' && <Vault onClose={onClose} />}
           </div>
