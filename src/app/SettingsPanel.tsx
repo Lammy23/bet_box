@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from 'react'
 import { ALARM_REPEATS, type BetSettings, SETTINGS_RANGE } from '../core/bet-settings.ts'
 import { formatShort, parseDuration } from '../core/durations.ts'
-import { Icon } from '../kit/icons.tsx'
+import { Icon } from './icons.tsx'
 import { getSettings, GLOBAL_KEYS, type GlobalKeyId, globalKeys, isBrandLook, onSettingsChange, type PillWhen, resetLook, updateSettings } from '../settings.ts'
 import { FONT_THEMES, isHexColor, themeOf, THEMES } from '../theme.ts'
 import { mcpConfig } from '../vault/agent-files.ts'

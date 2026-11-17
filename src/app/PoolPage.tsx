@@ -1,7 +1,7 @@
 import { useState, type KeyboardEvent } from 'react'
 import { isFaded, isTicket, type PoolItem } from '../core/pool-item.ts'
 import { poolFade } from '../core/bet-settings.ts'
-import { IconButton } from '../kit/icons.tsx'
+import { IconButton } from './icons.tsx'
 import { poolLines } from '../vault/store.ts'
 import { Confirm } from './Confirm.tsx'
 import { parkThought, useUi } from './doing.ts'

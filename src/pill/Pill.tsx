@@ -9,7 +9,7 @@ import { useNow } from '../app/now.ts'
 import { betFromJson, betToJson, isAgentBet, isOvertime, isPaused, makeBet } from '../core/bet.ts'
 import { plainInline } from '../core/notes-outline.ts'
 import { MINUTE } from '../core/time.ts'
-import { IconButton } from '../kit/icons.tsx'
+import { IconButton } from '../app/icons.tsx'
 import { getSettings, onSettingsChange, updateSettings } from '../settings.ts'
 import { isDesktop } from '../vault/index.ts'
 
