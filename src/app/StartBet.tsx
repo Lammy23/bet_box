@@ -3,7 +3,7 @@ import type { Bet } from '../core/bet.ts'
 import { formatShort } from '../core/durations.ts'
 import { withNextBet } from '../core/project.ts'
 import { finishedBets, projectsIn } from '../vault/store.ts'
-import { Panel } from './Confirm.tsx'
+import { Panel } from './Panel.tsx'
 import { retryNow, startBetNow, type StartFrom, useUi } from './doing.ts'
 import { EstimateField, EstimateRun, ProjectField, readEstimate } from './fields.tsx'
 

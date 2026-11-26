@@ -54,8 +54,8 @@ describe('keyboard navigation in the panels', () => {
 
   it('takes the keyboard through one way of opening: every panel is drawn by Panel', () => {
     for (const { file, source } of sources) {
-      if (file === 'Confirm.tsx') continue
       expect(source, `${file} opens a dialog of its own`).not.toMatch(/<dialog\b/)
+      if (file !== 'Panel.tsx') expect(source, `${file} takes the kit's Dialog for itself`).not.toContain('lammy-kit/ui/dialog')
     }
   })
 })

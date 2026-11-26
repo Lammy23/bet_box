@@ -1,7 +1,7 @@
 import { useState, type KeyboardEvent } from 'react'
 import { isFaded, isTicket, type PoolItem } from '../core/pool-item.ts'
 import { poolFade } from '../core/bet-settings.ts'
-import { IconButton } from './icons.tsx'
+import { IconButton } from '../lammy-kit/icons.tsx'
 import { poolLines } from '../vault/store.ts'
 import { Confirm } from './Confirm.tsx'
 import { parkThought, useUi } from './doing.ts'
@@ -60,14 +60,14 @@ export function PoolPage() {
           <Inline text={item.text} />
           {lineAbout(item, vault) !== '' && <span className="line-about soft">{lineAbout(item, vault)}</span>}
         </span>
-        {item.addedBy === 'agent' && <IconButton icon="done" label="Approve it" keys="Y" className="btn btn-quiet btn-icon" tabIndex={-1} onClick={() => void approveLine(store, item)} />}
+        {item.addedBy === 'agent' && <IconButton icon="done" label="Approve it" keys="Y" className="btn-quiet" tabIndex={-1} onClick={() => void approveLine(store, item)} />}
         {isFadedLine && (
-          <IconButton icon="keep" label="Keep it in the pool" keys="Space" className="btn btn-quiet btn-icon" tabIndex={-1} onClick={() => void keep(item)} />
+          <IconButton icon="keep" label="Keep it in the pool" keys="Space" className="btn-quiet" tabIndex={-1} onClick={() => void keep(item)} />
         )}
-        <IconButton icon="start" label="Bet on it" keys="B" className="btn btn-quiet btn-icon" tabIndex={-1} onClick={() => ui.startFrom({ kind: 'pool', item })} />
-        {isTicket(item) && <IconButton icon="handOver" label="Hand it to an agent" keys="A" className="btn btn-quiet btn-icon" tabIndex={-1} onClick={() => setHanding(item)} />}
-        <IconButton icon="edit" label="Edit" keys="E" className="btn btn-quiet btn-icon" tabIndex={-1} onClick={() => setEditing(item)} />
-        <IconButton icon="delete" label="Delete" keys="X" className="btn btn-quiet btn-icon" tabIndex={-1} onClick={() => setDeleting(item)} />
+        <IconButton icon="start" label="Bet on it" keys="B" className="btn-quiet" tabIndex={-1} onClick={() => ui.startFrom({ kind: 'pool', item })} />
+        {isTicket(item) && <IconButton icon="handOver" label="Hand it to an agent" keys="A" className="btn-quiet" tabIndex={-1} onClick={() => setHanding(item)} />}
+        <IconButton icon="edit" label="Edit" keys="E" className="btn-quiet" tabIndex={-1} onClick={() => setEditing(item)} />
+        <IconButton icon="delete" label="Delete" keys="X" className="btn-quiet" tabIndex={-1} onClick={() => setDeleting(item)} />
       </li>
     )
   }
@@ -83,7 +83,7 @@ export function PoolPage() {
         }}
       >
         <input className="composer-input" name="pool-line" aria-label="Something you might bet on" autoComplete="off" placeholder="Something you might bet on" value={adding} onChange={(event) => setAdding(event.target.value)} />
-        <IconButton type="submit" icon="bet" label="Add to the pool" keys="Enter" className="btn btn-quiet btn-icon" tabIndex={-1} disabled={adding.trim() === ''} />
+        <IconButton type="submit" icon="bet" label="Add to the pool" keys="Enter" className="btn-quiet" tabIndex={-1} disabled={adding.trim() === ''} />
       </form>
 
       {lines.length === 0 && <p className="soft">Nothing is in the pool. Drop in anything you might bet on later. It never nags.</p>}

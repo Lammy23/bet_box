@@ -1,7 +1,7 @@
 /*
  * The window and what stays put in it: the bar it is dragged by, and the one
  * part under the bar that scrolls. Sizes are the house rules', from
- * .claude/skills/lammy-10k, and every colour is a token from styles.css.
+ * .skills/lammy-10k, and every colour is a token from styles.css.
  */
 
 /* ---- the window: its bar, and the screen that has the rest of it ---------- */
@@ -144,6 +144,11 @@
   }
 }
 
+/* The tabs' root draws no box: the row and the page are the frame's grid rows. */
+.views {
+  display: contents;
+}
+
 /* The four views, in a row under the bar. The window is too narrow for a sidebar. */
 .tabs {
   position: relative;
@@ -186,7 +191,8 @@
   pointer-events: none;
 }
 
-.tab:focus-visible {
+.tab:focus-visible,
+.page:focus-visible {
   outline-offset: -2px;
 }
 
@@ -243,6 +249,13 @@
   flex: 1;
 }
 
+/* The kit ends the bar with a gap and the maker's mark. This program has a gap of its own earlier,
+   before what stands at the right, so the kit's takes no room and no second space. */
+.status > .status-gap ~ .status-gap {
+  flex: 0;
+  margin-left: calc(-1 * var(--s3));
+}
+
 .status-clock {
   color: var(--accent-ink);
 }
@@ -265,28 +278,39 @@
 
 /* ---- panels over the window: a hairline box on a dimmed window ------------ */
 
-.panel-over {
+/* Every panel is on the kit's Dialog: bet_box's own, and the
+   kit's questions, Find and list of keys. Each is drawn over its own dimmed
+   sheet, in the order they were opened. */
+.dialog-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--scrim);
+}
+
+[data-modal-content] {
+  position: fixed;
+  inset: 0;
+  width: fit-content;
+  height: fit-content;
   max-width: calc(100vw - 2 * var(--s3));
   max-height: calc(100vh - 2 * var(--s3));
-  padding: 0;
+  margin: auto;
+  overflow: auto;
   color: var(--ink);
   background: var(--raised);
   border: 1px solid var(--rule-strong);
   border-radius: 6px;
 }
 
-.panel-over::backdrop {
-  background: var(--scrim);
+[data-modal-content]:focus {
+  outline: none;
 }
 
 .confirm {
-  width: min(400px, calc(100vw - 2 * var(--s3)));
-  padding: var(--s4);
-}
-
-.confirm[open] {
   display: grid;
   gap: var(--s3);
+  width: min(400px, calc(100vw - 2 * var(--s3)));
+  padding: var(--s4);
 }
 
 .confirm h2 {
@@ -356,14 +380,14 @@
    A panel the mouse opened may ease in, briefly, from nearly its full size.
    desktop.ts keeps data-input up to date. */
 @media (prefers-reduced-motion: no-preference) {
-  :root[data-input='pointer'] .panel-over[open] {
+  :root[data-input='pointer'] [data-modal-content] {
     transition:
       opacity 160ms var(--ease-out),
       transform 160ms var(--ease-out);
   }
 
   @starting-style {
-    :root[data-input='pointer'] .panel-over[open] {
+    :root[data-input='pointer'] [data-modal-content] {
       opacity: 0;
       transform: scale(0.97);
     }
@@ -372,12 +396,12 @@
 
 /* With less motion asked for, the same things fade and nothing moves. */
 @media (prefers-reduced-motion: reduce) {
-  :root[data-input='pointer'] .panel-over[open] {
+  :root[data-input='pointer'] [data-modal-content] {
     transition: opacity 160ms var(--ease-out);
   }
 
   @starting-style {
-    :root[data-input='pointer'] .panel-over[open] {
+    :root[data-input='pointer'] [data-modal-content] {
       opacity: 0;
     }
   }
@@ -422,11 +446,4 @@
   .line:hover > .btn {
     opacity: 0;
   }
-}
-
-/* While the theme changes, nothing fades: every colour changes on the same frame. theme.ts sets it. */
-:root[data-theme-changing] *,
-:root[data-theme-changing] *::before,
-:root[data-theme-changing] *::after {
-  transition: none !important;
 }

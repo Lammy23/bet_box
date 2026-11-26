@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { forgetVault, isDesktop, knownVaults, vaultName } from '../vault/index.ts'
 import { createVault, defaultVaultParent, pickFolder } from '../vault/tauri.ts'
-import { BusyButton } from './BusyButton.tsx'
+import { BusyButton } from '../lammy-kit/BusyButton.tsx'
 import { chooseExport, ChosenSummary, type ChosenExport } from './importing.tsx'
 
 interface Props {
@@ -135,7 +135,7 @@ export function VaultScreen({ error, waiting, onWaiting, onOpen }: Props) {
           </div>
         </div>
         <div className="actions actions-start">
-          <BusyButton type="submit" className={known.length === 0 ? 'btn btn-primary' : 'btn'} busy={busy} busyLabel="Making…" disabled={!parent || name.trim() === ''} onClick={() => {}}>
+          <BusyButton type="submit" variant={known.length === 0 ? 'primary' : 'default'} busy={busy} busyLabel="Making…" disabled={!parent || name.trim() === ''} onClick={() => {}}>
             Make the vault
           </BusyButton>
         </div>

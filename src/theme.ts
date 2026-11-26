@@ -1,33 +1,18 @@
 /**
- * Themes. A theme is a plain object: a name, whether it is dark or light, and
- * one colour for each of the names in `THEME_COLORS`. Adding a theme means
- * adding an object to `THEMES`. No component and no stylesheet has to change:
- * every colour in the program is one of these tokens or is worked out from
- * them in `app/styles.css`.
- *
- * The first theme is the brand's, and the default: Lammy 10K's near-black,
- * white and gold.
+ * Themes. The shape of one, the brand's colours, the font themes and what
+ * puts a theme on the page are the kit's (lammy-kit/theme.ts). This program
+ * adds colours of its own to each theme it offers: a clock past its estimate
+ * and the kinds of line in a scratchpad. Adding a theme means adding the
+ * program's colours for one of the kit's. No component and no stylesheet has
+ * to change: every colour in the program is one of these tokens or is worked
+ * out from them.
  */
+import { THEME_COLORS as HOUSE_COLORS, THEMES as HOUSE_THEMES, themeOf as houseThemeOf, type Theme as HouseTheme } from './lammy-kit/theme.ts'
 
-/** The colours a theme gives. Each becomes a CSS variable of the same name: `--ground`, `--ink-soft` and so on. */
-export const THEME_COLORS = [
-  /** The window's own colour: most of what is on screen. */
-  'ground',
-  /** The parts that stay put around the content: titlebar, tabs, status bar. */
-  'chrome',
-  /** What sits above the ground: a live bet's card, a panel, a text field. */
-  'raised',
-  'ink',
-  /** Text that should not draw the eye. */
-  'ink-soft',
-  /** A hairline, and a stronger one for the edge of a control. */
-  'rule',
-  'rule-strong',
-  /** The accent as a fill, and what is written on it. */
-  'accent',
-  'on-accent',
-  /** The accent as text, a thin line or the focus ring. On a light ground it has to be darker than the fill. */
-  'accent-ink',
+export { colorsOf, contrast, DEFAULT_FONTS, FONT_THEMES, type FontTheme, fontsOf, fontsReady, isHexColor, readableOn, showFonts, showTheme } from './lammy-kit/theme.ts'
+
+/** This program's own colours. */
+const OWN_COLORS = [
   /** A clock that has run past its estimate, and a bet done in overtime. */
   'overtime',
   /**
@@ -44,287 +29,45 @@ export const THEME_COLORS = [
   'record',
 ] as const
 
+type OwnColor = (typeof OWN_COLORS)[number]
+
+/** The colours a theme gives. Each becomes a CSS variable of the same name: `--ground`, `--overtime` and so on. */
+export const THEME_COLORS = [...HOUSE_COLORS, ...OWN_COLORS] as const
+
 export type ThemeColor = (typeof THEME_COLORS)[number]
 
-export interface Theme {
-  id: string
-  name: string
-  scheme: 'dark' | 'light'
-  colors: Record<ThemeColor, string>
+export type Theme = HouseTheme<OwnColor>
+
+/** The themes this program offers, by the kit's ids, each with the program's own colours. */
+const OWN: Record<string, Record<OwnColor, string>> = {
+  lammy: {
+    // Redder than the web app's ember, and TODO moved from amber to violet: both sat too close to the gold.
+    overtime: '#ff8a4c',
+    step: '#8ec5f7',
+    problem: '#fda4af',
+    attempt: '#e0a7b2',
+    solution: '#86efac',
+    todo: '#c4a7ff',
+    question: '#67d7ec',
+    record: '#b8c2d1',
+  },
+  paper: {
+    overtime: '#c2410c',
+    step: '#1d6fb8',
+    problem: '#be123c',
+    attempt: '#a3485d',
+    solution: '#15803d',
+    todo: '#6d3fc4',
+    question: '#0e7490',
+    record: '#475569',
+  },
 }
 
-export const THEMES: readonly Theme[] = [
-  {
-    id: 'lammy',
-    name: 'Lammy 10K',
-    scheme: 'dark',
-    colors: {
-      ground: '#0e0e10',
-      chrome: '#141416',
-      raised: '#1a1a1d',
-      ink: '#ffffff',
-      'ink-soft': '#a3a3ab',
-      rule: '#25252a',
-      'rule-strong': '#3a3a41',
-      accent: '#f5b800',
-      'on-accent': '#0e0e10',
-      'accent-ink': '#f5b800',
-      // Redder than the web app's ember, and TODO moved from amber to violet: both sat too close to the gold.
-      overtime: '#ff8a4c',
-      step: '#8ec5f7',
-      problem: '#fda4af',
-      attempt: '#e0a7b2',
-      solution: '#86efac',
-      todo: '#c4a7ff',
-      question: '#67d7ec',
-      record: '#b8c2d1',
-    },
-  },
-  {
-    id: 'paper',
-    name: 'Paper',
-    scheme: 'light',
-    colors: {
-      ground: '#ffffff',
-      chrome: '#f3f3f4',
-      raised: '#ffffff',
-      ink: '#0e0e10',
-      'ink-soft': '#5c5c66',
-      rule: '#e2e2e6',
-      'rule-strong': '#c4c4cb',
-      accent: '#f5b800',
-      'on-accent': '#0e0e10',
-      'accent-ink': '#855f00',
-      overtime: '#c2410c',
-      step: '#1d6fb8',
-      problem: '#be123c',
-      attempt: '#a3485d',
-      solution: '#15803d',
-      todo: '#6d3fc4',
-      question: '#0e7490',
-      record: '#475569',
-    },
-  },
-]
+export const THEMES: readonly Theme[] = HOUSE_THEMES.filter((theme) => theme.id in OWN).map((theme) => ({ ...theme, colors: { ...theme.colors, ...OWN[theme.id] } }))
 
 export const DEFAULT_THEME = THEMES[0].id
 
 /** The theme by that id, or the default if there is none. */
 export function themeOf(id: string): Theme {
-  return THEMES.find((theme) => theme.id === id) ?? THEMES[0]
-}
-
-/** Whether a string is a colour as a person would pick one: `#rrggbb`. */
-export function isHexColor(value: unknown): value is string {
-  return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value)
-}
-
-type Rgb = [number, number, number]
-
-function rgbOf(hex: string): Rgb {
-  const value = Number.parseInt(hex.slice(1), 16)
-  return [(value >> 16) & 255, (value >> 8) & 255, value & 255]
-}
-
-function hexOf(rgb: Rgb): string {
-  return `#${rgb.map((part) => Math.round(part).toString(16).padStart(2, '0')).join('')}`
-}
-
-function luminance(hex: string): number {
-  const [r, g, b] = rgbOf(hex).map((part) => {
-    const share = part / 255
-    return share <= 0.03928 ? share / 12.92 : ((share + 0.055) / 1.055) ** 2.4
-  })
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b
-}
-
-/** How far apart two colours are for the eye, from 1 (the same) to 21 (black on white). */
-export function contrast(a: string, b: string): number {
-  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x)
-  return (light + 0.05) / (dark + 0.05)
-}
-
-/** `share` of the way from one colour to another. */
-function mix(from: string, to: string, share: number): string {
-  const a = rgbOf(from)
-  const b = rgbOf(to)
-  return hexOf([0, 1, 2].map((at) => a[at] + (b[at] - a[at]) * share) as Rgb)
-}
-
-/** Text of this colour is to be read on `ground`. If it would be too faint, it is moved toward `ink` until it can be. */
-export function readableOn(color: string, ground: string, ink: string, least = 4.5): string {
-  for (let step = 0; step <= 20; step++) {
-    const tried = mix(color, ink, step / 20)
-    if (contrast(tried, ground) >= least) return tried
-  }
-  return ink
-}
-
-/**
- * What to write in on a fill of this colour: the brand's black or white,
- * whichever reads better. On a few middling colours neither quite reads, and
- * there it is pure black or white, one of which always does.
- */
-function inkOn(fill: string): string {
-  const brand = contrast(fill, '#0e0e10') >= contrast(fill, '#ffffff') ? '#0e0e10' : '#ffffff'
-  if (contrast(fill, brand) >= 4.5) return brand
-  return contrast(fill, '#000000') >= contrast(fill, '#ffffff') ? '#000000' : '#ffffff'
-}
-
-/**
- * A theme's colours as they go on the page. With an accent of the person's
- * own, the three accent tokens are worked out from it: the fill is the colour
- * they picked, what is written on it is whichever of black and white reads
- * better, and the accent as text is made dark or light enough to read.
- */
-export function colorsOf(theme: Theme, accent: string | null = null): Record<ThemeColor, string> {
-  if (!isHexColor(accent)) return theme.colors
-  const { ground, ink } = theme.colors
-  return {
-    ...theme.colors,
-    accent,
-    'on-accent': inkOn(accent),
-    'accent-ink': readableOn(accent, ground, ink),
-  }
-}
-
-/**
- * Fonts are themes as well, chosen apart from the colours. A font theme is a
- * display face for names and moments, a text face for everything read, and a
- * mono face for code, with how the display face is to be set: it is drawn at
- * sizes that suit the brand's tall, narrow capitals, and a face of ordinary
- * width has to be smaller and heavier to sit in the same places.
- *
- * Every face named here ships inside the program (see main.tsx). None is fetched.
- */
-export interface FontTheme {
-  id: string
-  name: string
-  /** CSS font-family lists. */
-  display: string
-  body: string
-  mono: string
-  /** The display face's weight, its size against the brand's (1), its letter-spacing and its line height. */
-  weight: number
-  scale: number
-  tracking: string
-  leading: number
-  /** How far down the program's name is moved in the window's bar, in pixels, for a face that sits high in its line. */
-  nudge: number
-}
-
-const MONO = "'JetBrains Mono Variable', 'Cascadia Code', Consolas, monospace"
-const SANS = "'Segoe UI', system-ui, sans-serif"
-
-export const FONT_THEMES: readonly FontTheme[] = [
-  {
-    // The brand's own pair, as on everything of Lammy 10K's.
-    id: 'lammy',
-    name: 'Lammy 10K',
-    display: "'Bebas Neue', 'Arial Narrow', Impact, sans-serif",
-    body: `'Montserrat Variable', ${SANS}`,
-    mono: MONO,
-    weight: 400,
-    scale: 1,
-    tracking: '0.02em',
-    leading: 0.95,
-    nudge: 2,
-  },
-  {
-    // A plain sans pair, with lower case in its titles.
-    id: 'classic',
-    name: 'Classic',
-    display: `'Space Grotesk Variable', ${SANS}`,
-    body: `'Inter Variable', ${SANS}`,
-    mono: MONO,
-    weight: 600,
-    scale: 0.76,
-    tracking: '-0.015em',
-    leading: 1.1,
-    nudge: 0,
-  },
-  {
-    // One serif throughout, made for reading at length.
-    id: 'book',
-    name: 'Book',
-    display: "'Literata Variable', Georgia, serif",
-    body: "'Literata Variable', Georgia, serif",
-    mono: MONO,
-    weight: 600,
-    scale: 0.76,
-    tracking: '-0.01em',
-    leading: 1.12,
-    nudge: 0,
-  },
-  {
-    // The code face for all of it, like a terminal.
-    id: 'mono',
-    name: 'Mono',
-    display: MONO,
-    body: MONO,
-    mono: MONO,
-    weight: 700,
-    scale: 0.66,
-    tracking: '-0.02em',
-    leading: 1.12,
-    nudge: 0,
-  },
-]
-
-export const DEFAULT_FONTS = FONT_THEMES[0].id
-
-/** The font theme by that id, or the brand's if there is none. */
-export function fontsOf(id: string): FontTheme {
-  return FONT_THEMES.find((fonts) => fonts.id === id) ?? FONT_THEMES[0]
-}
-
-/** Put a font theme on the page, as CSS variables. */
-export function showFonts(fonts: FontTheme, root: HTMLElement): void {
-  root.style.setProperty('--font-display', fonts.display)
-  root.style.setProperty('--font-body', fonts.body)
-  root.style.setProperty('--font-mono', fonts.mono)
-  root.style.setProperty('--display-weight', String(fonts.weight))
-  root.style.setProperty('--display-scale', String(fonts.scale))
-  root.style.setProperty('--display-tracking', fonts.tracking)
-  root.style.setProperty('--display-leading', String(fonts.leading))
-  root.style.setProperty('--display-nudge', `${fonts.nudge}px`)
-  root.dataset.fonts = fonts.id
-}
-
-/**
- * Read a font theme's display and text faces from disk, so that the first
- * thing drawn is already set in them and no name shows for a moment in a
- * fallback face. It never waits long: a face that will not load leaves the
- * fallback in its place.
- */
-export function fontsReady(fonts: FontTheme, page: Document = document): Promise<void> {
-  const faces = [...new Set([`${fonts.weight} 1em ${fonts.display}`, `1em ${fonts.body}`])]
-  const read = Promise.all(faces.map((face) => page.fonts.load(face))).then(
-    () => {},
-    () => {},
-  )
-  const patience = new Promise<void>((resolve) => setTimeout(resolve, 500))
-  return Promise.race([read, patience])
-}
-
-/**
- * Stop every transition until the frame after next, so that a new theme's
- * colours all land at once and no button fades from the old one on its own.
- */
-function holdTransitions(root: HTMLElement): void {
-  const view = root.ownerDocument.defaultView
-  if (!view?.requestAnimationFrame) return
-  root.dataset.themeChanging = ''
-  view.requestAnimationFrame(() => view.requestAnimationFrame(() => delete root.dataset.themeChanging))
-}
-
-/** Put a theme on the page: its colours as CSS variables, and its scheme where the stylesheet and the browser look for it. */
-export function showTheme(theme: Theme, accent: string | null, root: HTMLElement): void {
-  holdTransitions(root)
-  for (const [name, value] of Object.entries(colorsOf(theme, accent))) root.style.setProperty(`--${name}`, value)
-  root.dataset.theme = theme.id
-  root.dataset.scheme = theme.scheme
-  // Scrollbars, form controls and the page behind everything follow this.
-  root.style.colorScheme = theme.scheme
-  root.ownerDocument.querySelector('meta[name="color-scheme"]')?.setAttribute('content', theme.scheme)
+  return houseThemeOf(id, THEMES)
 }

@@ -6,7 +6,7 @@ import { isTicket, makePoolItem, type PoolItem } from '../core/pool-item.ts'
 import { attemptOf, waitingForAgent } from '../core/pool-standing.ts'
 import type { Project } from '../core/project.ts'
 import type { VaultState, VaultStore } from '../vault/store.ts'
-import { Panel } from './Confirm.tsx'
+import { Panel } from './Panel.tsx'
 import { useUi } from './doing.ts'
 import { EstimateField, ProjectField, readEstimate } from './fields.tsx'
 import { Inline } from './text.tsx'
@@ -96,7 +96,7 @@ export function LineForm({ item, projectId, onClose }: { item: PoolItem | null; 
   }
 
   // Alt+A flips the switch from anywhere in the panel, typing included, and turned on it puts the keyboard in the time.
-  const onKey = (event: KeyboardEvent<HTMLDialogElement>) => {
+  const onKey = (event: KeyboardEvent<HTMLDivElement>) => {
     if (!canHand || !event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.code !== 'KeyA') return
     event.preventDefault()
     const on = !toAgent

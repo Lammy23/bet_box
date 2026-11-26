@@ -6,9 +6,10 @@ import { notesPeek } from '../core/notes-outline.ts'
 import type { PoolItem } from '../core/pool-item.ts'
 import { attemptOf, openTickets } from '../core/pool-standing.ts'
 import { canGoLive, finishProject, hasNextBet, makeProject, parkProject, type Project, reopenProject, unparkProject, withNextBet } from '../core/project.ts'
-import { IconButton } from './icons.tsx'
+import { IconButton } from '../lammy-kit/icons.tsx'
 import { finishedBets, projectsIn } from '../vault/store.ts'
-import { Confirm, Panel } from './Confirm.tsx'
+import { Confirm } from './Confirm.tsx'
+import { Panel } from './Panel.tsx'
 import { useUi } from './doing.ts'
 import { EstimateField, readEstimate } from './fields.tsx'
 import { isTyping } from './keys.ts'
@@ -217,11 +218,11 @@ export function ProjectsPage() {
           <Inline text={item.text} />
           {about !== '' && <span className="line-about soft">{about}</span>}
         </span>
-        {item.addedBy === 'agent' && <IconButton icon="done" label="Approve it" keys="Y" className="btn btn-quiet btn-icon" tabIndex={-1} onClick={() => void approveLine(store, item)} />}
-        <IconButton icon="start" label="Bet on it" keys="B" className="btn btn-quiet btn-icon" tabIndex={-1} onClick={() => ui.startFrom({ kind: 'pool', item })} />
-        <IconButton icon="handOver" label="Hand it to an agent" keys="A" className="btn btn-quiet btn-icon" tabIndex={-1} onClick={() => setHanding(item)} />
-        <IconButton icon="edit" label="Edit" keys="E" className="btn btn-quiet btn-icon" tabIndex={-1} onClick={() => setTicket({ item })} />
-        <IconButton icon="delete" label="Delete" keys="X" className="btn btn-quiet btn-icon" tabIndex={-1} onClick={() => setDropping(item)} />
+        {item.addedBy === 'agent' && <IconButton icon="done" label="Approve it" keys="Y" className="btn-quiet" tabIndex={-1} onClick={() => void approveLine(store, item)} />}
+        <IconButton icon="start" label="Bet on it" keys="B" className="btn-quiet" tabIndex={-1} onClick={() => ui.startFrom({ kind: 'pool', item })} />
+        <IconButton icon="handOver" label="Hand it to an agent" keys="A" className="btn-quiet" tabIndex={-1} onClick={() => setHanding(item)} />
+        <IconButton icon="edit" label="Edit" keys="E" className="btn-quiet" tabIndex={-1} onClick={() => setTicket({ item })} />
+        <IconButton icon="delete" label="Delete" keys="X" className="btn-quiet" tabIndex={-1} onClick={() => setDropping(item)} />
       </li>
     )
   }
@@ -278,13 +279,13 @@ export function ProjectsPage() {
           {project.state === 'live' && (
             <IconButton icon={hasNextBet(project) ? 'start' : 'bet'} label={hasNextBet(project) ? 'Start the next bet' : 'Set the next bet'} keys="B" tabIndex={-1} onClick={() => bet(project)} />
           )}
-          {!isDone && <IconButton icon="ticket" label="New ticket" keys="T" className="btn btn-quiet btn-icon" tabIndex={-1} onClick={() => setTicket({ item: null, projectId: project.id })} />}
-          <IconButton icon="notes" label="Open its notes" keys="W" className="btn btn-quiet btn-icon" tabIndex={-1} onClick={() => ui.openNotes(project.id!)} />
-          <IconButton icon="edit" label="Edit" keys="E" className="btn btn-quiet btn-icon" tabIndex={-1} onClick={() => setForm({ project })} />
-          <IconButton icon={project.state === 'live' ? 'park' : 'bringBack'} label={project.state === 'live' ? 'Park it' : 'Bring it back'} keys="Space" className="btn btn-quiet btn-icon" tabIndex={-1} onClick={() => togglePark(project)} />
-          {!isDone && <IconButton icon="done" label="Finish the project" keys="C" className="btn btn-quiet btn-icon" tabIndex={-1} onClick={() => setFinishing(project)} />}
+          {!isDone && <IconButton icon="ticket" label="New ticket" keys="T" className="btn-quiet" tabIndex={-1} onClick={() => setTicket({ item: null, projectId: project.id })} />}
+          <IconButton icon="notes" label="Open its notes" keys="W" className="btn-quiet" tabIndex={-1} onClick={() => ui.openNotes(project.id!)} />
+          <IconButton icon="edit" label="Edit" keys="E" className="btn-quiet" tabIndex={-1} onClick={() => setForm({ project })} />
+          <IconButton icon={project.state === 'live' ? 'park' : 'bringBack'} label={project.state === 'live' ? 'Park it' : 'Bring it back'} keys="Space" className="btn-quiet" tabIndex={-1} onClick={() => togglePark(project)} />
+          {!isDone && <IconButton icon="done" label="Finish the project" keys="C" className="btn-quiet" tabIndex={-1} onClick={() => setFinishing(project)} />}
           <span className="card-gap" />
-          <IconButton icon="delete" label="Delete" keys="X" className="btn btn-quiet btn-icon" tabIndex={-1} onClick={() => setDeleting(project)} />
+          <IconButton icon="delete" label="Delete" keys="X" className="btn-quiet" tabIndex={-1} onClick={() => setDeleting(project)} />
         </div>
       </li>
     )

@@ -1,13 +1,13 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from 'react'
 import { ALARM_REPEATS, type BetSettings, SETTINGS_RANGE } from '../core/bet-settings.ts'
 import { formatShort, parseDuration } from '../core/durations.ts'
-import { Icon } from './icons.tsx'
+import { Icon } from '../lammy-kit/icons.tsx'
 import { getSettings, GLOBAL_KEYS, type GlobalKeyId, globalKeys, isBrandLook, onSettingsChange, type PillWhen, resetLook, updateSettings } from '../settings.ts'
 import { FONT_THEMES, isHexColor, themeOf, THEMES } from '../theme.ts'
 import { mcpConfig } from '../vault/agent-files.ts'
 import { isDesktop } from '../vault/index.ts'
 import { playChime } from './column.ts'
-import { Panel } from './Confirm.tsx'
+import { Panel } from './Panel.tsx'
 import { useUi } from './doing.ts'
 import { globalChordOf, releaseGlobalKeys, retakeGlobalKeys, useGlobalKeyFaults } from './global-keys.ts'
 import { firstStop } from './keys.ts'
@@ -72,6 +72,7 @@ function NumberSetting({ label, about, value, range, onChange }: { label: string
           autoComplete="off"
           aria-describedby={described}
           aria-invalid={wrong}
+          data-escape-draft={typed !== null || undefined}
           value={typed ?? String(value)}
           onChange={(event) => setTyped(event.target.value)}
           onBlur={commit}
@@ -114,6 +115,7 @@ function Bets() {
             spellCheck={false}
             aria-describedby={about}
             aria-invalid={wrong}
+            data-escape-draft={longest !== null || undefined}
             value={longest ?? formatShort(settings.maxBet)}
             onChange={(event) => setLongest(event.target.value)}
             onBlur={commitLongest}
@@ -297,6 +299,7 @@ function Keys() {
                   className="btn key-chord"
                   aria-describedby={described}
                   aria-pressed={here}
+                  data-escape-draft={here || undefined}
                   aria-invalid={faults[key.id] !== undefined}
                   onClick={() => (here ? stopListening() : listen(key.id))}
                   onKeyDown={(event) => onListen(event, key.id)}
@@ -640,7 +643,7 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
       setQuery('')
     }
   }
-  const onPanelKey = (event: KeyboardEvent<HTMLDialogElement>) => {
+  const onPanelKey = (event: KeyboardEvent<HTMLDivElement>) => {
     if (!(event.ctrlKey || event.metaKey) || event.altKey || event.key.toLowerCase() !== 'f') return
     event.preventDefault()
     const toSearch = () => {
@@ -677,6 +680,7 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
                 placeholder="Search settings"
                 title="Search settings (Ctrl+F)"
                 value={query}
+                data-escape-draft={query !== '' || undefined}
                 onChange={(event) => setQuery(event.target.value)}
                 onKeyDown={onSearchKey}
               />

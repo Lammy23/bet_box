@@ -1,3 +1,5 @@
+// From the Lammy 10K kit. Change it there, not here.
+import { Button, type ButtonProps } from './ui/button.tsx'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 interface Props {
@@ -7,6 +9,7 @@ interface Props {
   /** What the button says while it works, such as "Adding…". */
   busyLabel?: string
   className?: string
+  variant?: ButtonProps['variant']
   disabled?: boolean
   /** Busy because of something outside the button, such as a form being sent. */
   busy?: boolean
@@ -18,10 +21,10 @@ interface Props {
 /**
  * A button that shows it is working. From the click until the work is done
  * it is disabled, dimmed, and carries a spinner, so a slow job such as
- * bringing bets into a vault never looks like a click that did nothing, and
+ * copying files never looks like a click that did nothing, and
  * cannot be started twice.
  */
-export function BusyButton({ onClick, children, busyLabel, className = 'btn', disabled, busy, type = 'button', id, title }: Props) {
+export function BusyButton({ onClick, children, busyLabel, className, variant, disabled, busy, type = 'button', id, title }: Props) {
   const [working, setWorking] = useState(false)
   const alive = useRef(true)
   useEffect(() => {
@@ -44,8 +47,9 @@ export function BusyButton({ onClick, children, busyLabel, className = 'btn', di
   }
 
   return (
-    <button
+    <Button
       id={id}
+      variant={variant}
       type={type}
       title={title}
       className={className}
@@ -56,6 +60,6 @@ export function BusyButton({ onClick, children, busyLabel, className = 'btn', di
     >
       {isBusy && <span className="spinner" aria-hidden="true" />}
       {isBusy && busyLabel ? busyLabel : children}
-    </button>
+    </Button>
   )
 }

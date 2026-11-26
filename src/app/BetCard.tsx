@@ -1,7 +1,7 @@
 import type { KeyboardEvent } from 'react'
 import { type Bet, hasNotes, isAgentBet, isPaused } from '../core/bet.ts'
 import { describeSummary, notesPeek, summariseNotes, summaryIsEmpty } from '../core/notes-outline.ts'
-import { IconButton } from './icons.tsx'
+import { IconButton } from '../lammy-kit/icons.tsx'
 import { AwayAsk } from './AwayAsk.tsx'
 import { Clock, TimeLine } from './Clock.tsx'
 import { togglePause, useUi } from './doing.ts'
@@ -55,7 +55,7 @@ export function BetCard({ bet }: { bet: Bet }) {
         <IconButton icon="done" label="Done" keys="D" onClick={() => ui.askEnd(id, true)} />
         <IconButton icon="giveUp" label="Give up" keys="G" onClick={() => ui.askEnd(id, false)} />
         <span className="card-gap" />
-        <IconButton icon="focus" label="Focus" keys="Enter" className="btn btn-quiet btn-icon" onClick={() => ui.focusOn(id)} />
+        <IconButton icon="focus" label="Focus" keys="Enter" className="btn-quiet" onClick={() => ui.focusOn(id)} />
       </div>
     </li>
   )

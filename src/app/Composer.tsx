@@ -4,7 +4,7 @@ import { type BetSuggestion, poolItemMatching, suggestBets, suggestFromPool } fr
 import { formatShort } from '../core/durations.ts'
 import type { PoolItem } from '../core/pool-item.ts'
 import { finishedBets, poolLines, projectsIn } from '../vault/store.ts'
-import { BusyButton } from './BusyButton.tsx'
+import { BusyButton } from '../lammy-kit/BusyButton.tsx'
 import { startBetNow, useUi } from './doing.ts'
 import { EstimateField, EstimateRun, ProjectField, readEstimate } from './fields.tsx'
 import { Inline } from './text.tsx'
@@ -217,7 +217,7 @@ export function Composer({ ref }: { ref?: Ref<ComposerHandle> }) {
       {showRest && (
         <div className="composer-rest">
           <ProjectField projects={projects} value={projectId} onChange={setProjectId} onEnter={() => void start()} />
-          <BusyButton type="submit" className="btn btn-primary" disabled={!canStart} onClick={() => {}}>
+          <BusyButton type="submit" variant="primary" disabled={!canStart} onClick={() => {}}>
             Start
           </BusyButton>
         </div>

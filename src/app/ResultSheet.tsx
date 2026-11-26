@@ -5,8 +5,8 @@ import { describeSummary, kindWord, linesOf, nextBetIn, type NoteKind, openTodos
 import { makePoolItem, type PoolItem } from '../core/pool-item.ts'
 import { openTickets } from '../core/pool-standing.ts'
 import { withNextBet, withNotes } from '../core/project.ts'
-import { BusyButton } from './BusyButton.tsx'
-import { Panel } from './Confirm.tsx'
+import { BusyButton } from '../lammy-kit/BusyButton.tsx'
+import { Panel } from './Panel.tsx'
 import { retryNow, startBetNow, useUi } from './doing.ts'
 import { EstimateField, EstimateRun, readEstimate } from './fields.tsx'
 import { BetText, Inline } from './text.tsx'
@@ -282,16 +282,16 @@ export function ResultSheet({ bet, onClose }: { bet: Bet; onClose: () => void })
           Close
         </button>
         {bet.outcome === 'gaveUp' && (
-          <BusyButton className="btn" onClick={tryAgain}>
+          <BusyButton onClick={tryAgain}>
             Try again
           </BusyButton>
         )}
         {project && project.state !== 'done' && (
           <>
-            <BusyButton className="btn" onClick={saveNext} disabled={nextText.trim() === ''}>
+            <BusyButton onClick={saveNext} disabled={nextText.trim() === ''}>
               Save for later
             </BusyButton>
-            <BusyButton className="btn btn-primary" onClick={startNext} disabled={nextText.trim() === '' || next.length === null}>
+            <BusyButton variant="primary" onClick={startNext} disabled={nextText.trim() === '' || next.length === null}>
               Start now
             </BusyButton>
           </>

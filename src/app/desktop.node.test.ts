@@ -28,12 +28,12 @@ const none = (problems: ReturnType<typeof literalColours>) => expect(listProblem
 
 describe('the house rules', () => {
   it('finds the stylesheets and the scripts', () => {
-    expect(sheets.map(({ file }) => file)).toEqual(expect.arrayContaining(['src/app/styles.css', 'src/pill/pill.css', 'src/app/icons.css']))
+    expect(sheets.map(({ file }) => file)).toEqual(expect.arrayContaining(['src/app/styles.css', 'src/pill/pill.css', 'src/lammy-kit/icons.css', 'src/lammy-kit/theme.css']))
     expect(scripts.length).toBeGreaterThan(20)
   })
 
   // The themes are data: theme.ts is where their colours are written.
-  it('names colour only in the theme tokens', () => none([...literalColours(sheets), ...componentColours(scripts.filter(({ file }) => file !== 'src/theme.ts'))]))
+  it('names colour only in the theme tokens', () => none([...literalColours(sheets), ...componentColours(scripts.filter(({ file }) => file !== 'src/theme.ts' && file !== 'src/lammy-kit/theme.ts'))]))
   it('names fonts only in the font tokens', () => none(fontFamilies(sheets, scripts)))
   it('has the pointing hand on links to the web and nothing else', () => none(pointerCursor(sheets, /^\.link\b/)))
   it('names what a transition changes', () => none(transitionAll(sheets)))
@@ -58,12 +58,13 @@ describe('the house rules', () => {
 
 describe('the window', () => {
   it('is dragged by its bar', () => {
-    expect(read('WindowBar.tsx')).toMatch(/<header className=.*titlebar.* data-tauri-drag-region>/)
+    expect(read('../lammy-kit/WindowBar.tsx')).toMatch(/<header className=.*titlebar.* data-tauri-drag-region>/)
   })
 
   it('has a bar on every screen that takes the whole of it', () => {
     // The frame draws its own bar, and every page is drawn inside the frame.
-    expect(read('Frame.tsx')).toContain('<WindowBar')
+    expect(read('Frame.tsx')).toContain('<KitFrame')
+    expect(read('../lammy-kit/Frame.tsx')).toContain('<WindowBar')
     // Everything else the program can show, before a vault is open, is wrapped in a Window, which gives it the bar.
     const app = read('App.tsx')
     const screens = [...app.matchAll(/<(main|VaultScreen)\b/g)]
@@ -75,6 +76,6 @@ describe('the window', () => {
   })
 
   it('has a button for Settings in its bar', () => {
-    expect(read('Frame.tsx')).toMatch(/<IconButton icon="settings" label="Settings"/)
+    expect(read('Frame.tsx')).toMatch(/aria-label="Settings".*\n\s*<Icon name="settings" \/>/)
   })
 })

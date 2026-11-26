@@ -5,7 +5,9 @@ import { suggestBets } from '../core/bet-suggestions.ts'
 import { formatRemaining } from '../core/durations.ts'
 import { plainInline } from '../core/notes-outline.ts'
 import { hasNextBet } from '../core/project.ts'
-import { IconButton } from './icons.tsx'
+import { Frame as KitFrame } from '../lammy-kit/Frame.tsx'
+import { Icon } from '../lammy-kit/icons.tsx'
+import { Button } from '../lammy-kit/ui/button.tsx'
 import { type GlobalKeyId, globalKeys } from '../settings.ts'
 import { isDesktop } from '../vault/index.ts'
 import { finishedBets, liveBets, poolLines, projectsIn, type VaultStore } from '../vault/store.ts'
@@ -23,7 +25,7 @@ import { Tabs } from './Tabs.tsx'
 import { registerGlobalKeys, releaseGlobalKeys } from './global-keys.ts'
 import { ImportDialog } from './importing.tsx'
 import type { Place } from './key-list.ts'
-import { isTyping } from './keys.ts'
+import { isTyping, panelOpen } from './keys.ts'
 import { KeysPanel } from './KeysPanel.tsx'
 import { LedgerPage } from './LedgerPage.tsx'
 import { NotesPage } from './NotesPage.tsx'
@@ -35,7 +37,7 @@ import { ResultSheet } from './ResultSheet.tsx'
 import { useNow, useVault } from './session.ts'
 import { SettingsPanel, useSettings } from './SettingsPanel.tsx'
 import { StartBet } from './StartBet.tsx'
-import { WindowBar, Wordmark } from './WindowBar.tsx'
+import { Wordmark } from './WindowBar.tsx'
 import { canZoom, resetZoom, zoomBy, zoomKey } from './zoom.ts'
 
 /** A panel open over the window. There is one at a time, apart from the list of keys, which opens over anything. */
@@ -271,19 +273,28 @@ export function Frame({ store }: { store: VaultStore }) {
   // Where the keyboard is, for the list of keys to put first.
   const places: Place[] = inFocus ? ['focus', 'scratchpad'] : noted ? ['notes', 'scratchpad'] : over?.kind === 'settings' ? ['settings'] : tab === 'bets' ? ['composer', 'lists'] : tab === 'pool' ? ['pool', 'lists'] : tab === 'projects' ? ['projects', 'lists'] : ['ledger', 'lists']
 
+  // The list of every key opens from anywhere, over whatever else is open. It is heard on the key's way
+  // down, because the kit's questions and Find let no key travel on to the window.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const ctrl = (event.ctrlKey || event.metaKey) && !event.altKey
+      if (event.key !== 'F1' && !(ctrl && (event.key === '/' || event.key === '?'))) return
+      // While Settings listens for a new key, what is pressed is the answer to that.
+      if (event.target instanceof Element && event.target.matches('.key-chord[aria-pressed="true"]')) return
+      event.preventDefault()
+      setKeys(true)
+    }
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+  }, [])
+
   // The keys that work anywhere in the column.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.defaultPrevented) return
       const ctrl = (event.ctrlKey || event.metaKey) && !event.altKey
       const key = event.key.toLowerCase()
-      // The list of every key opens from anywhere, over whatever else is open.
-      if (event.key === 'F1' || (ctrl && (event.key === '/' || event.key === '?'))) {
-        event.preventDefault()
-        setKeys(true)
-        return
-      }
-      if (document.querySelector('dialog[open]')) return
+      if (panelOpen()) return
 
       // Keys that type nothing work while something is being typed too.
       const zoom = canZoom ? zoomKey(event) : null
@@ -419,9 +430,11 @@ export function Frame({ store }: { store: VaultStore }) {
 
   return (
     <UiContext value={ui}>
-      <div className="frame" data-focus={inFocus || noted !== undefined || undefined}>
-        <WindowBar>
-          {inFocus ? (
+      <KitFrame
+        desktop={isDesktop}
+        data-focus={inFocus || noted !== undefined || undefined}
+        bar={
+          inFocus ? (
             <>
               {back('Leave focus mode', ui.leaveFocus)}
               <span className="titlebar-title">{plainInline(focused.text)}</span>
@@ -438,27 +451,16 @@ export function Frame({ store }: { store: VaultStore }) {
                 Find
                 <kbd>Ctrl+K</kbd>
               </button>
-              <IconButton icon="settings" label="Settings" keys="Ctrl+," className="icon-btn titlebar-settings" tabIndex={-1} onClick={() => ui.open('settings')} />
+              <Button variant="chrome" className="icon-btn titlebar-settings" aria-label="Settings" title="Settings (Ctrl+,)" tabIndex={-1} onClick={() => ui.open('settings')}>
+                <Icon name="settings" />
+              </Button>
             </>
-          )}
-        </WindowBar>
-
-        {inFocus ? (
-          <FocusPage key={focused.id} bet={focused} write={focus?.write ?? false} nudge={focus?.nudge ?? 0} />
-        ) : noted ? (
-          <NotesPage key={noted.id} project={noted} write={notes?.write ?? false} onClose={leaveNotes} />
-        ) : (
-          <>
-            <Tabs open={tab} onOpen={(id) => ui.goTo(id)} />
-
-            <div className="page">
-              {tab === 'bets' && <BetsPage composer={composer} onOpenFinished={(bet) => ui.openDetails(bet.id!)} />}
-              {tab === 'projects' && <ProjectsPage />}
-              {tab === 'pool' && <PoolPage />}
-              {tab === 'ledger' && <LedgerPage />}
-            </div>
-
-            <footer className="status">
+          )
+        }
+        // Focus mode and a project's notes have no status bar. The kit puts the maker's mark at its end.
+        status={
+          inFocus || noted ? undefined : (
+            <>
               <span className="status-name" title={vault.path ?? undefined}>
                 {vault.name}
               </span>
@@ -474,13 +476,23 @@ export function Frame({ store }: { store: VaultStore }) {
               <span className="status-gap" />
               {!vault.settings.alarm && <span title="F2 turns it back on">Sound off</span>}
               {settings.zoom !== 100 && <span className="num">{settings.zoom}%</span>}
-              <span className="mark" translate="no">
-                10K
-              </span>
-            </footer>
-          </>
+            </>
+          )
+        }
+      >
+        {inFocus ? (
+          <FocusPage key={focused.id} bet={focused} write={focus?.write ?? false} nudge={focus?.nudge ?? 0} />
+        ) : noted ? (
+          <NotesPage key={noted.id} project={noted} write={notes?.write ?? false} onClose={leaveNotes} />
+        ) : (
+          <Tabs open={tab} onOpen={(id) => ui.goTo(id)}>
+            {tab === 'bets' && <BetsPage composer={composer} onOpenFinished={(bet) => ui.openDetails(bet.id!)} />}
+            {tab === 'projects' && <ProjectsPage />}
+            {tab === 'pool' && <PoolPage />}
+            {tab === 'ledger' && <LedgerPage />}
+          </Tabs>
         )}
-      </div>
+      </KitFrame>
 
       {ending && over?.kind === 'end' && isActive(ending) && <ConfirmEnd bet={ending} done={over.done} now={now} onConfirm={(at) => end(ending, over.done, at)} onCancel={close} />}
       {result && <ResultSheet bet={result} onClose={close} />}

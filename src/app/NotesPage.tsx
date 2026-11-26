@@ -4,7 +4,7 @@ import { type Project, withNotes } from '../core/project.ts'
 import { OutlineView } from '../editor/OutlineView.tsx'
 import { Scratchpad, type ScratchpadHandle } from '../editor/Scratchpad.tsx'
 import { onSaveNow, useUi } from './doing.ts'
-import { isTyping } from './keys.ts'
+import { isTyping, panelOpen } from './keys.ts'
 import { Inline } from './text.tsx'
 
 /**
@@ -42,7 +42,7 @@ export function NotesPage({ project, write, onClose }: { project: Project; write
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return
-      if (document.querySelector('dialog[open]') || isTyping(event.target)) return
+      if (panelOpen() || isTyping(event.target)) return
       const key = event.key.toLowerCase()
       if (key === 'w') writeNow()
       else if (key === 'o') setWriting(false)

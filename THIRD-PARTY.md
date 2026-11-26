@@ -6,7 +6,7 @@ Written by `npm run licences`. Run it again after changing a dependency: a test 
 
 ## In the window
 
-The packages the page loads, from `package.json` and the packages they need. 25 in all.
+The packages the page loads, from `package.json` and the packages they need. 58 in all.
 
 | Name | Version | Licence |
 | --- | --- | --- |
@@ -25,15 +25,48 @@ The packages the page loads, from `package.json` and the packages they need. 25 
 | @lezer/highlight | 1.2.5 | MIT |
 | @lezer/lr | 1.4.12 | MIT |
 | @marijn/find-cluster-break | 1.0.4 | MIT |
+| @radix-ui/primitive | 1.2.0 | MIT |
+| @radix-ui/react-collection | 1.2.0 | MIT |
+| @radix-ui/react-compose-refs | 1.1.5 | MIT |
+| @radix-ui/react-context | 1.3.0 | MIT |
+| @radix-ui/react-dialog | 1.3.1 | MIT |
+| @radix-ui/react-direction | 1.2.0 | MIT |
+| @radix-ui/react-dismissable-layer | 1.2.1 | MIT |
+| @radix-ui/react-focus-guards | 1.2.0 | MIT |
+| @radix-ui/react-focus-scope | 1.3.1 | MIT |
+| @radix-ui/react-id | 1.1.4 | MIT |
+| @radix-ui/react-portal | 1.2.0 | MIT |
+| @radix-ui/react-presence | 1.1.11 | MIT |
+| @radix-ui/react-primitive | 2.2.0 | MIT |
+| @radix-ui/react-roving-focus | 1.2.1 | MIT |
+| @radix-ui/react-slot | 1.5.0 | MIT |
+| @radix-ui/react-tabs | 1.2.1 | MIT |
+| @radix-ui/react-use-callback-ref | 1.1.5 | MIT |
+| @radix-ui/react-use-controllable-state | 1.3.0 | MIT |
+| @radix-ui/react-use-effect-event | 0.0.5 | MIT |
+| @radix-ui/react-use-is-hydrated | 0.1.3 | MIT |
+| @radix-ui/react-use-layout-effect | 1.1.4 | MIT |
 | @tauri-apps/api | 2.12.4 | Apache-2.0 OR MIT |
 | @tauri-apps/plugin-dialog | 2.8.4 | MIT OR Apache-2.0 |
 | @tauri-apps/plugin-global-shortcut | 2.4.1 | MIT OR Apache-2.0 |
 | @tauri-apps/plugin-opener | 2.7.3 | MIT OR Apache-2.0 |
+| aria-hidden | 1.2.6 | MIT |
+| class-variance-authority | 0.7.1 | Apache-2.0 |
+| clsx | 2.1.1 | MIT |
 | crelt | 1.0.7 | MIT |
+| detect-node-es | 1.1.0 | MIT |
+| get-nonce | 1.0.1 | MIT |
+| lucide-react | 1.81.0 | ISC |
 | react | 19.3.1 | MIT |
 | react-dom | 19.3.1 | MIT |
+| react-remove-scroll | 2.7.2 | MIT |
+| react-remove-scroll-bar | 2.3.8 | MIT |
+| react-style-singleton | 2.2.3 | MIT |
 | scheduler | 0.28.0 | MIT |
 | style-mod | 4.1.4 | MIT |
+| tslib | 2.9.1 | 0BSD |
+| use-callback-ref | 1.3.3 | MIT |
+| use-sidecar | 1.1.3 | MIT |
 | w3c-keyname | 2.2.8 | MIT |
 
 ## In the program around it

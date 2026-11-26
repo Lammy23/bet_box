@@ -4,7 +4,7 @@ import { earliestFinish, finishBet, finishMoment } from '../core/bet-machine.ts'
 import { formatShort, parseDuration } from '../core/durations.ts'
 import { inMinutes, MINUTE } from '../core/time.ts'
 import { clockTime, useAway } from './away.ts'
-import { Panel } from './Confirm.tsx'
+import { Panel } from './Panel.tsx'
 import { BetText } from './text.tsx'
 
 /** Whole minutes once there is at least one, and seconds only before that. */

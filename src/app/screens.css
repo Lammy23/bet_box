@@ -555,11 +555,8 @@ code {
 /* ---- what a bet came to: a sheet over the window ---------------------------- */
 
 .sheet {
-  width: min(440px, calc(100vw - 2 * var(--s3)));
-}
-
-.sheet[open] {
   display: grid;
+  width: min(440px, calc(100vw - 2 * var(--s3)));
   grid-template-rows: minmax(0, 1fr) auto;
 }
 

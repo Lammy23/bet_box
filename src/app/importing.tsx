@@ -3,8 +3,8 @@ import { describeImport, type ExportUser, type ImportPlan, usersInExport } from 
 import { isDesktop } from '../vault/index.ts'
 import type { VaultStore } from '../vault/store.ts'
 import { pickExport, readExport } from '../vault/tauri.ts'
-import { BusyButton } from './BusyButton.tsx'
-import { Panel } from './Confirm.tsx'
+import { BusyButton } from '../lammy-kit/BusyButton.tsx'
+import { Panel } from './Panel.tsx'
 
 /**
  * Bringing in the bets from the web app. The person exports the web app's
@@ -134,16 +134,16 @@ export function ImportDialog({ store, onClose }: { store: VaultStore; onClose: (
         )}
       </div>
       <div className="actions">
-        <button type="button" className="btn" onClick={onClose}>
+        <button type="button" className="btn" data-autofocus onClick={onClose}>
           Cancel
         </button>
         {chosen ? (
-          <BusyButton className="btn btn-primary" busyLabel="Bringing in…" onClick={() => attempt(async () => setPlan(await store.importExport(chosen.exported, chosen.userId)))}>
+          <BusyButton variant="primary" busyLabel="Bringing in…" onClick={() => attempt(async () => setPlan(await store.importExport(chosen.exported, chosen.userId)))}>
             Bring them in
           </BusyButton>
         ) : (
           <BusyButton
-            className="btn btn-primary"
+            variant="primary"
             disabled={!isDesktop}
             busyLabel="Reading…"
             onClick={() =>

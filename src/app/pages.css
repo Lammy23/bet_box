@@ -229,6 +229,10 @@
   border-radius: var(--radius);
 }
 
+.palette-list li.palette-none {
+  color: var(--ink-soft);
+}
+
 .palette-list li[aria-selected="true"] {
   background: var(--selected);
 }
@@ -243,6 +247,7 @@
 
 .palette-kind {
   flex: none;
+  color: var(--ink-soft);
   max-width: 45%;
   font-size: 12px;
   overflow: hidden;
@@ -250,19 +255,85 @@
   white-space: nowrap;
 }
 
+/* A key that does the same as a line of Find, drawn as a key cap. */
+.keyhint {
+  padding: 0 var(--s1);
+  font: 500 11px var(--font-body);
+  color: var(--ink-soft);
+  border: 1px solid var(--rule-strong);
+  border-radius: 3px;
+  white-space: nowrap;
+}
+
 /* ---- every key ------------------------------------------------------------------ */
 
-.keys .sheet-body:focus {
+/* The kit's list of keys: its head stays put, and the list under it scrolls. */
+.keys {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: min(440px, calc(100vw - 2 * var(--s3)));
+  overflow: hidden;
+}
+
+.keys-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  padding: var(--s3) var(--s4);
+  border-bottom: 1px solid var(--rule);
+}
+
+.keys-head h2 {
+  font: 600 14px var(--font-body);
+}
+
+.keys-body {
+  min-height: 0;
+  padding: var(--s4);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.keys-body:focus {
   outline: none;
 }
 
-.keys-list {
+.keys-columns {
+  display: grid;
+  gap: var(--s4);
+}
+
+.keys-group {
+  display: grid;
+  gap: var(--s2);
+}
+
+.keys-group h3 {
+  font: 600 13px var(--font-body);
+}
+
+.keys-here {
+  margin-left: var(--s1);
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+.keys-here::before {
+  content: '(';
+}
+
+.keys-here::after {
+  content: ')';
+}
+
+.keys-group dl {
   display: grid;
   margin: 0;
   border-top: 1px solid var(--rule);
 }
 
-.keys-list > div {
+.keys-group dl > div {
   display: grid;
   grid-template-columns: 124px minmax(0, 1fr);
   gap: var(--s3);
@@ -271,14 +342,21 @@
   border-bottom: 1px solid var(--rule);
 }
 
-.keys-list dt {
+.keys-group dt,
+.keys-way {
   display: flex;
   flex-wrap: wrap;
   gap: var(--s1);
 }
 
-.keys-list dd {
+.keys-group dd {
   margin: 0;
+}
+
+.keys-foot {
+  padding: var(--s3) var(--s4);
+  color: var(--ink-soft);
+  border-top: 1px solid var(--rule);
 }
 
 /* ---- settings ------------------------------------------------------------------- */

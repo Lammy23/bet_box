@@ -1,14 +1,12 @@
+import { isMac } from '../lammy-kit/platform.ts'
 import { isDesktop } from '../vault/index.ts'
 
 /**
  * What makes a page in a native window behave like a program and not like a
  * page: which platform's window it is in, whether the keyboard or the mouse
  * was used last, and the browser habits that have to be kept from showing.
- * The rules are in .claude/skills/lammy-10k.
+ * The rules are in .skills/lammy-10k.
  */
-
-/** macOS draws its own three window buttons, at the left. Everywhere else the program draws them, at the right. */
-export const isMac = typeof navigator !== 'undefined' && /Macintosh|Mac OS X/.test(navigator.userAgent)
 
 const MODIFIERS = new Set(['Control', 'Alt', 'Shift', 'Meta', 'AltGraph', 'CapsLock', 'OS'])
 
@@ -64,7 +62,14 @@ export function actLikeADesktopApp(root: HTMLElement = document.documentElement)
   }
   window.addEventListener(
     'keydown',
-    () => {
+    (down) => {
+      // The kit's questions, Find and the list of keys keep their keys from the window, where the
+      // listener below waits. A browser key held back there is stopped as it is held.
+      const hold = down.stopPropagation.bind(down)
+      down.stopPropagation = () => {
+        stop(down)
+        hold()
+      }
       window.removeEventListener('keydown', stop)
       window.addEventListener('keydown', stop)
     },

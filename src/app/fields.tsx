@@ -173,6 +173,7 @@ export function ProjectField({
           spellCheck={false}
           placeholder="None, or type to pick one"
           value={typed ?? chosen?.name ?? ''}
+          data-escape-draft={typed !== null || undefined}
           onChange={(event) => {
             setTyped(event.target.value)
             setPicked(0)

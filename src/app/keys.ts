@@ -32,6 +32,14 @@ export function firstStop(root: HTMLElement | null): HTMLElement | null {
   return root ? (stopsIn(root)[0] ?? null) : null
 }
 
+/** What marks a panel open over the window: every one is on the kit's Dialog, which puts this on it. */
+const PANEL = '[data-modal-content]'
+
+/** Whether a panel is open over the window, so that the keys of what is behind it stand down. */
+export function panelOpen(): boolean {
+  return document.querySelector(PANEL) !== null
+}
+
 /** Whether what is typed here goes into text: a field, or the scratchpad. */
 export function isTyping(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false
@@ -63,13 +71,14 @@ export function stepOf(event: KeyboardEvent): -1 | 0 | 1 {
  */
 function navRoot(): HTMLElement | null {
   const roots = [...document.querySelectorAll<HTMLElement>('[data-arrow-nav]')]
-  const dialogs = [...document.querySelectorAll('dialog[open]')]
+  // The panels are in the order they were opened, so the last is the one on top.
+  const dialogs = [...document.querySelectorAll(PANEL)]
   const dialog = dialogs.at(-1)
   return (dialog ? roots.findLast((candidate) => dialog.contains(candidate)) : roots.at(-1)) ?? null
 }
 
 /** The parts of the window the focus is kept within when what had it goes. */
-const SCOPE = '[data-arrow-nav], dialog, nav, footer, .titlebar'
+const SCOPE = '[data-arrow-nav], [data-modal-content], [role="tablist"], footer, .titlebar'
 
 /** What the focus was last on, the part of the window it was in, and that part's stops as they stood just before the last key or click. */
 interface Kept {

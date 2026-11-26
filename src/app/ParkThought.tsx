@@ -1,5 +1,5 @@
 import { useId, useState } from 'react'
-import { Panel } from './Confirm.tsx'
+import { Panel } from './Panel.tsx'
 import { parkThought, useUi } from './doing.ts'
 
 /**
