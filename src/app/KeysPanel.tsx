@@ -29,9 +29,10 @@ export function KeysPanel({ places, onClose }: { places: readonly Place[]; onClo
         title: section.title,
         here: index < places.length,
         // A row's keys are shown side by side, as one run of caps: any one of them does it.
-        rows: section.rows.map((row) => ({ keys: [row.keys], does: row.does })),
+        rows: section.rows.map((row) => ({ keys: row.keys.map((key) => [key]), does: row.does })),
       }))}
       footer="A single key acts only while you are not typing in a field."
+      closesOn={(event) => event.key === 'F1'}
       onClose={onClose}
     />
   )

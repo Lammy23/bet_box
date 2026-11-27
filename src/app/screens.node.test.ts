@@ -48,8 +48,13 @@ describe('keyboard navigation on every screen', () => {
  * not see it. The ones with controls to walk have to opt in too.
  */
 describe('keyboard navigation in the panels', () => {
-  it.each(['SettingsPanel.tsx', 'ResultSheet.tsx', 'BetDetails.tsx'])('%s can be walked with J and K', (file) => {
+  it.each(['ResultSheet.tsx', 'BetDetails.tsx'])('%s can be walked with J and K', (file) => {
     expect(readFileSync(join(dir, file), 'utf8')).toMatch(/className="sheet-body"[^>]*data-arrow-nav\b/s)
+  })
+
+  it('uses the kit settings panel for navigation', () => {
+    expect(readFileSync(join(dir, 'SettingsPanel.tsx'), 'utf8')).toContain('KitSettingsPanel')
+    expect(readFileSync(join(dir, '..', 'lammy-kit', 'SettingsPanel.tsx'), 'utf8')).toContain('data-arrow-nav')
   })
 
   it('takes the keyboard through one way of opening: every panel is drawn by Panel', () => {

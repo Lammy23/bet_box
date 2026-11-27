@@ -25,7 +25,8 @@ import { Tabs } from './Tabs.tsx'
 import { registerGlobalKeys, releaseGlobalKeys } from './global-keys.ts'
 import { ImportDialog } from './importing.tsx'
 import type { Place } from './key-list.ts'
-import { isTyping, panelOpen } from './keys.ts'
+import { isTyping } from './keys.ts'
+import { panelOpen } from './keys.ts'
 import { KeysPanel } from './KeysPanel.tsx'
 import { LedgerPage } from './LedgerPage.tsx'
 import { NotesPage } from './NotesPage.tsx'
@@ -470,7 +471,7 @@ export function Frame({ store }: { store: VaultStore }) {
                   {isPaused(running) ? ' paused' : ''}
                 </span>
               )}
-              <span className="status-said" role="status" aria-live="polite">
+              <span className="status-said" role="status" aria-live="polite" title={said ?? undefined}>
                 {said}
               </span>
               <span className="status-gap" />

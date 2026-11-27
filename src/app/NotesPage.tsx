@@ -4,7 +4,8 @@ import { type Project, withNotes } from '../core/project.ts'
 import { OutlineView } from '../editor/OutlineView.tsx'
 import { Scratchpad, type ScratchpadHandle } from '../editor/Scratchpad.tsx'
 import { onSaveNow, useUi } from './doing.ts'
-import { isTyping, panelOpen } from './keys.ts'
+import { isTyping } from './keys.ts'
+import { panelOpen } from './keys.ts'
 import { Inline } from './text.tsx'
 
 /**

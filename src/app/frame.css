@@ -238,11 +238,16 @@
   flex: none;
 }
 
-.status-name {
+.status-name,
+.status-said {
   flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+@media (max-width: 480px) {
+  .status > .status-gap ~ span:not(.mark) { display: none; }
 }
 
 .status-gap {
@@ -290,16 +295,19 @@
 [data-modal-content] {
   position: fixed;
   inset: 0;
-  width: fit-content;
-  height: fit-content;
   max-width: calc(100vw - 2 * var(--s3));
   max-height: calc(100vh - 2 * var(--s3));
   margin: auto;
-  overflow: auto;
   color: var(--ink);
   background: var(--raised);
   border: 1px solid var(--rule-strong);
   border-radius: 6px;
+}
+
+[data-modal-content]:not(.settings):not(.keys) {
+  width: fit-content;
+  height: fit-content;
+  overflow: auto;
 }
 
 [data-modal-content]:focus {

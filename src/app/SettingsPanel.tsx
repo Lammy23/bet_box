@@ -1,19 +1,17 @@
-import { useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from 'react'
+import { createContext, useContext, useId, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from 'react'
 import { ALARM_REPEATS, type BetSettings, SETTINGS_RANGE } from '../core/bet-settings.ts'
 import { formatShort, parseDuration } from '../core/durations.ts'
-import { Icon } from '../lammy-kit/icons.tsx'
+import { SettingsPanel as KitSettingsPanel, type SettingEntry } from '../lammy-kit/SettingsPanel.tsx'
 import { getSettings, GLOBAL_KEYS, type GlobalKeyId, globalKeys, isBrandLook, onSettingsChange, type PillWhen, resetLook, updateSettings } from '../settings.ts'
 import { FONT_THEMES, isHexColor, themeOf, THEMES } from '../theme.ts'
 import { mcpConfig } from '../vault/agent-files.ts'
 import { isDesktop } from '../vault/index.ts'
 import { playChime } from './column.ts'
-import { Panel } from './Panel.tsx'
 import { useUi } from './doing.ts'
 import { globalChordOf, releaseGlobalKeys, retakeGlobalKeys, useGlobalKeyFaults } from './global-keys.ts'
-import { firstStop } from './keys.ts'
 import { version } from '../../package.json'
 import { MADE_WITH } from './credits.ts'
-import { findSettings, SECTIONS, type SectionId } from './settings-search.ts'
+import { FINDABLE, SECTIONS, type SectionId } from './settings-search.ts'
 import { switchVault, writeAgentFilesNow } from './session.ts'
 import { canZoom, resetZoom, zoomBy } from './zoom.ts'
 
@@ -21,6 +19,8 @@ import { canZoom, resetZoom, zoomBy } from './zoom.ts'
 export function useSettings() {
   return useSyncExternalStore(onSettingsChange, getSettings)
 }
+
+const VisibleSettings = createContext<ReadonlySet<string> | null>(null)
 
 /**
  * A setting: what it is on one line, a word about it under that, and its control beside or under them.
@@ -41,6 +41,8 @@ function Setting({
 }) {
   const control = useId()
   const aboutId = useId()
+  const visible = useContext(VisibleSettings)
+  if (visible && !visible.has(label)) return null
   return (
     <div className={stacked ? 'setting setting-stacked' : 'setting'}>
       <div className="setting-text">
@@ -551,181 +553,23 @@ function About() {
   )
 }
 
-/** A row that opens a section, or a setting in one. */
-function OpenRow({ title, about, data, onOpen }: { title: string; about: string; data: Record<string, string>; onOpen: () => void }) {
-  return (
-    <li
-      data-row
-      tabIndex={0}
-      {...data}
-      onClick={onOpen}
-      onKeyDown={(event) => {
-        if (event.key === 'Enter' || event.key === 'ArrowRight' || event.key === ' ') {
-          event.preventDefault()
-          onOpen()
-        }
-      }}
-    >
-      <span className="row-text">
-        <b>{title}</b>
-        <span className="soft">{about}</span>
-      </span>
-      <svg width="8" height="8" viewBox="0 0 8 8" aria-hidden="true" className="soft">
-        <path d="M2 1l4 3-4 3z" fill="currentColor" />
-      </svg>
-    </li>
-  )
-}
-
-/**
- * Settings: a search, and under it one column of sections. It opens on the
- * sections. Up from the first, or Ctrl+F, reaches the search. Typing finds
- * a setting, Down steps to what was found, and Enter opens the first. J and K
- * walk the sections, Right or Enter steps into one, and Esc steps back out,
- * then clears the search, then closes the panel. Ctrl+F goes back to the
- * search from anywhere in it.
- */
+/** The kit supplies the dialog, search and navigation; these sections supply the program's settings. */
 export function SettingsPanel({ onClose }: { onClose: () => void }) {
-  const id = useId()
-  const [section, setSection] = useState<SectionId | null>(null)
-  const [query, setQuery] = useState('')
-  // The setting the search led to, to put the keyboard on once its section is open.
-  const [target, setTarget] = useState<string | null>(null)
-  const list = useRef<HTMLUListElement>(null)
-  const search = useRef<HTMLInputElement>(null)
-  const controls = useRef<HTMLDivElement>(null)
-  // The row that was opened, to come back onto.
-  const last = useRef<string>('[data-section="bets"]')
-  const open = SECTIONS.find((entry) => entry.id === section)
-  const found = findSettings(query)
-
-  // Stepping into a section puts the keyboard on its first control, or on the setting that was searched for.
-  useEffect(() => {
-    if (section === null) return
-    const root = controls.current
-    const label = target === null ? undefined : [...(root?.querySelectorAll('.setting-text label') ?? [])].find((each) => each.textContent === target)
-    const setting = label?.closest<HTMLElement>('.setting')
-    if (setting) {
-      setting.scrollIntoView({ block: 'nearest' })
-      ;(firstStop(setting.querySelector<HTMLElement>('.setting-control')) ?? firstStop(setting))?.focus()
-    } else firstStop(root)?.focus()
-  }, [section, target])
-
-  const go = (which: SectionId, setting: string | null = null) => {
-    last.current = setting === null ? `[data-section="${which}"]` : `[data-found="${CSS.escape(setting)}"]`
-    setTarget(setting)
-    setSection(which)
+  const content: Record<SectionId, ReactNode> = {
+    bets: <Bets />, alarm: <Alarm />, pill: <PillSection />, keys: <Keys />,
+    agents: <Agents />, appearance: <Appearance />, vault: <Vault onClose={onClose} />, about: <About />,
   }
-  const backToList = (then: () => void) => {
-    setSection(null)
-    setTarget(null)
-    // Once the list is drawn again.
-    requestAnimationFrame(then)
-  }
-  const stepOut = () => {
-    if (section === null) {
-      if (query === '') return onClose()
-      // From what was found, Esc clears the search first, and leaves the keyboard in it.
-      setQuery('')
-      search.current?.focus()
-      return
-    }
-    backToList(() => list.current?.querySelector<HTMLElement>(last.current)?.focus())
-  }
-  const onSearchKey = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === 'Enter' && found.length > 0) {
-      event.preventDefault()
-      go(found[0].section, found[0].label)
-    } else if (event.key === 'Escape' && query !== '') {
-      // The first Esc clears the search. The next one closes the panel.
-      event.preventDefault()
-      event.stopPropagation()
-      setQuery('')
-    }
-  }
-  const onPanelKey = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (!(event.ctrlKey || event.metaKey) || event.altKey || event.key.toLowerCase() !== 'f') return
-    event.preventDefault()
-    const toSearch = () => {
-      search.current?.focus()
-      search.current?.select()
-    }
-    if (section === null) toSearch()
-    else backToList(toSearch)
-  }
-
-  return (
-    <Panel className="sheet settings" labelledBy={id} onClose={stepOut} onKey={onPanelKey}>
-      <div className="sheet-body" data-arrow-nav>
-        <header className="settings-head">
-          {open && (
-            <button type="button" className="icon-btn" aria-label="Back to the sections" title="Back to the sections (Esc)" onClick={stepOut}>
-              <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
-                <path d="M6.5 1L2.5 5l4 4" stroke="currentColor" fill="none" />
-              </svg>
-            </button>
-          )}
-          <h2 id={id}>{open ? open.title : 'Settings'}</h2>
-        </header>
-        {open === undefined ? (
-          <>
-            <label className="settings-search">
-              <Icon name="search" />
-              <input
-                ref={search}
-                type="search"
-                autoComplete="off"
-                spellCheck={false}
-                aria-label="Search settings"
-                placeholder="Search settings"
-                title="Search settings (Ctrl+F)"
-                value={query}
-                data-escape-draft={query !== '' || undefined}
-                onChange={(event) => setQuery(event.target.value)}
-                onKeyDown={onSearchKey}
-              />
-            </label>
-            {query.trim() === '' ? (
-              <ul className="rows" ref={list}>
-                {SECTIONS.map((entry, index) => (
-                  // Settings opens on its sections, so J and K walk them at once. Up from the first reaches the search.
-                  <OpenRow key={entry.id} title={entry.title} about={entry.about} data={index === 0 ? { 'data-section': entry.id, 'data-autofocus': '' } : { 'data-section': entry.id }} onOpen={() => go(entry.id)} />
-                ))}
-              </ul>
-            ) : found.length === 0 ? (
-              <p className="soft settings-none">No setting matches “{query.trim()}”.</p>
-            ) : (
-              <ul className="rows" ref={list} aria-label="Settings found">
-                {found.map((entry) => (
-                  <OpenRow
-                    key={entry.label}
-                    title={entry.label}
-                    about={SECTIONS.find((each) => each.id === entry.section)!.title}
-                    data={{ 'data-found': entry.label }}
-                    onOpen={() => go(entry.section, entry.label)}
-                  />
-                ))}
-              </ul>
-            )}
-          </>
-        ) : (
-          <div className="settings-section" key={open.id} ref={controls}>
-            {open.id === 'bets' && <Bets />}
-            {open.id === 'alarm' && <Alarm />}
-            {open.id === 'pill' && <PillSection />}
-            {open.id === 'keys' && <Keys />}
-            {open.id === 'agents' && <Agents />}
-            {open.id === 'appearance' && <Appearance />}
-            {open.id === 'vault' && <Vault onClose={onClose} />}
-            {open.id === 'about' && <About />}
-          </div>
-        )}
-      </div>
-      <div className="actions sheet-actions">
-        <button type="button" className="btn" onClick={onClose}>
-          Close
-        </button>
-      </div>
-    </Panel>
-  )
+  const sections = SECTIONS.map((section) => ({
+    id: section.id,
+    title: section.title,
+    entries: FINDABLE.filter((entry) => entry.section === section.id).map((entry): SettingEntry => ({
+      id: entry.label, label: entry.label, about: section.about, words: entry.words, node: null,
+    })),
+    draw: (entries: SettingEntry[]) => (
+      <VisibleSettings.Provider value={new Set(entries.map((entry) => entry.label))}>
+        <div className="settings-section">{content[section.id]}</div>
+      </VisibleSettings.Provider>
+    ),
+  }))
+  return <KitSettingsPanel sections={sections} onExit={onClose} />
 }

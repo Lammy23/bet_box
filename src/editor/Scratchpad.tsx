@@ -254,7 +254,14 @@ export function Scratchpad({ value, onSave, onEscape, placeholder, label, autoFo
             if (timer.current) clearTimeout(timer.current)
             timer.current = setTimeout(() => flushRef.current(), SAVE_AFTER)
           }),
-          EditorView.domEventHandlers({ blur: () => flushRef.current() }),
+          EditorView.domEventHandlers({
+            blur: () => flushRef.current(),
+            keydown: (event) => {
+              // CodeMirror owns cursor movement and letters while editing.
+              if (!event.ctrlKey && !event.metaKey && !event.altKey && ['j', 'k', 'ArrowUp', 'ArrowDown'].includes(event.key)) event.stopPropagation()
+              return false
+            },
+          }),
         ],
       }),
     })

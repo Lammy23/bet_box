@@ -61,6 +61,8 @@
     "palette",
     "window-bar",
     "frame",
-    "keys-panel"
+    "keys-panel",
+    "arrow-nav",
+    "settings-panel"
   ]
 }

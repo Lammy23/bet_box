@@ -8,7 +8,8 @@ import { IconButton } from '../lammy-kit/icons.tsx'
 import { AwayAsk } from './AwayAsk.tsx'
 import { Clock, TimeLine } from './Clock.tsx'
 import { onSaveNow, saveNotes, togglePause, useUi } from './doing.ts'
-import { isTyping, panelOpen } from './keys.ts'
+import { isTyping } from './keys.ts'
+import { panelOpen } from './keys.ts'
 
 /**
  * Focus mode: one bet, its clock and its scratchpad, with the window to
