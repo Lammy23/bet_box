@@ -293,7 +293,7 @@
   }
 }
 
-/* A narrow window: the search, then the sections as one strip, then the content. */
+/* A narrow window: stack the search, section buttons and content. */
 @media (max-width: 640px) {
   .settings {
     width: calc(100vw - 2 * var(--s2));
@@ -312,12 +312,21 @@
   }
 
   .settings-nav {
-    grid-auto-flow: column;
-    grid-auto-columns: max-content;
-    grid-template-columns: none;
-    overflow-x: auto;
-    scrollbar-width: thin;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+    max-height: 30dvh;
     padding-bottom: var(--s1);
+  }
+
+  .settings-nav .navrow {
+    min-width: 0;
+    min-height: var(--row);
+    height: auto;
+  }
+
+  .settings-nav .navrow-name,
+  .settings .setting-code {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
 
   .settings-body {
