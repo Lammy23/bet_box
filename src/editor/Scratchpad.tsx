@@ -3,6 +3,8 @@ import { EditorState, Prec, StateEffect, StateField, type Extension } from '@cod
 import { Decoration, type DecorationSet, EditorView, keymap, placeholder as placeholderOf, ViewPlugin, type ViewUpdate, WidgetType } from '@codemirror/view'
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef, type Ref } from 'react'
 import { parseNotes } from '../core/notes-outline.ts'
+import { indentGuides } from './indent-guides.ts'
+import { keywordTooltip } from './keyword-tooltip.ts'
 import { completeKeyword, type Edit, indentLines, type KeywordCompletion, keywordCompletion, outdentLines, pressEnter } from './outline-editing.ts'
 import { notesStyleRuns } from './style-runs.ts'
 
@@ -86,11 +88,14 @@ const drawn = StateField.define<Drawn>({
 })
 
 /**
- * A line too long for the window carries on under its own words, and not
- * back at the margin, so a nested outline keeps its shape when it wraps.
- * How far in that is, is the width of the line's indent and bullet, measured
- * in the editor's own face.
+ * Each level of the outline is drawn the same width, with a line down it,
+ * whatever was typed to indent it. And a line too long for the window carries
+ * on under its own words, not back at the margin, so a nested outline keeps
+ * its shape when it wraps. Both are measured in the editor's own face.
  */
+/** The same as --level in styles.css. */
+const LEVEL = 28
+
 const widths = new Map<string, number>()
 let ruler: CanvasRenderingContext2D | null = null
 
@@ -107,19 +112,32 @@ function widthOf(text: string, font: string): number {
   return width
 }
 
+/** Draw one level's stretch of the indent `LEVEL` wide. Spaces are spread, so the caret steps evenly through them. */
+function widened(text: string, font: string) {
+  const style = text.includes('\t') ? `display: inline-block; width: ${LEVEL}px; text-indent: 0` : `letter-spacing: ${(LEVEL - widthOf(text, font)) / text.length}px`
+  return Decoration.mark({ class: 'n-indent', attributes: { style } })
+}
+
 function hang(view: EditorView): DecorationSet {
   const style = getComputedStyle(view.contentDOM)
   const font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
-  const lines = parseNotes(view.state.doc.toString())
+  const text = view.state.doc.toString()
+  const lines = parseNotes(text)
   const hung = []
-  for (const line of lines) {
-    if (line.code || line.isBlank) continue
+  for (const { index, offset, depth, levels } of indentGuides(text)) {
+    const line = lines[index]
+    for (const [from, to] of levels) if (to > from) hung.push(widened(line.raw.slice(from, to), font).range(offset + from, offset + to))
+    const rules: string[] = []
+    if (depth > 0) rules.push(`--depth: ${depth}`)
     const prefix = line.raw.slice(0, line.hasKeyword && line.kind !== 'heading' ? line.keywordStart : line.bodyStart)
-    if (prefix === '' || line.kind === 'heading') continue
-    const width = widthOf(prefix, font)
-    if (width > 0) hung.push(Decoration.line({ attributes: { style: `padding-left: calc(var(--gutter) + ${width}px); text-indent: -${width}px` } }).range(line.offset))
+    if (prefix !== '' && !line.code && !line.isBlank && line.kind !== 'heading') {
+      const [first, last] = [levels[0]?.[0] ?? 0, levels[levels.length - 1]?.[1] ?? 0]
+      const width = levels.length * LEVEL + widthOf(prefix.slice(0, first) + prefix.slice(last), font)
+      if (width > 0) rules.push(`padding-left: calc(var(--gutter) + ${width}px)`, `text-indent: -${width}px`)
+    }
+    if (rules.length > 0) hung.push(Decoration.line({ attributes: { class: depth > 0 ? 'n-guides' : '', style: rules.join('; ') } }).range(offset))
   }
-  return Decoration.set(hung)
+  return Decoration.set(hung, true)
 }
 
 const hanging = ViewPlugin.fromClass(
@@ -237,6 +255,11 @@ export function Scratchpad({ value, onSave, onEscape, placeholder, label, autoFo
       state: EditorState.create({
         doc: saved.current,
         extensions: [
+          // Before the outline keys: while the list is open, its keys come first.
+          keywordTooltip(
+            (view) => editOf(view.state),
+            (view, next) => apply(view, next, 'input.complete'),
+          ),
           outlineKeys(() => latest.current.onEscape()),
           history(),
           keymap.of([...defaultKeymap, ...historyKeymap]),

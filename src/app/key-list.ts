@@ -89,7 +89,9 @@ export const KEY_SECTIONS: readonly KeySection[] = [
     rows: [
       { keys: ['Tab', 'Shift+Tab'], does: 'Move the line in or out. After the first letters of a keyword, Tab finishes it' },
       { keys: ['Enter'], does: 'Continue the list. On an empty item, step out of it' },
-      { keys: ['Esc'], does: 'Wave off a keyword in grey, then leave the notes' },
+      { keys: ['Ctrl+Space'], does: "Say what the line's keyword is for, or list them all" },
+      { keys: ['Space'], does: 'On an empty line or item, list the keywords. ↓ and ↑ choose, Enter takes one' },
+      { keys: ['Esc'], does: 'Put the list away, wave off a keyword in grey, then leave the notes' },
     ],
   },
   {

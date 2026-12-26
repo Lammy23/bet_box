@@ -1,4 +1,4 @@
-import { useMemo, useState, type KeyboardEvent } from 'react'
+import { useMemo, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { kindWord, type NoteLine, parseNotes } from '../core/notes-outline.ts'
 import { Inline } from '../app/text.tsx'
 import { edit, flipCheckbox } from './outline-editing.ts'
@@ -113,8 +113,8 @@ export function OutlineView({ text, onChange, empty }: { text: string; onChange?
             aria-level={depth + 1}
             data-row
             tabIndex={0}
-            className={`outline-line${line.kind === 'heading' ? ` outline-heading outline-h${Math.min(line.headingLevel, 3)}` : ''}${line.checked === true ? ' outline-done' : ''}`}
-            style={{ paddingLeft: `calc(var(--gutter) + ${depth} * var(--s4))` }}
+            className={`outline-line${depth > 0 ? ' n-guides' : ''}${line.kind === 'heading' ? ` outline-heading outline-h${Math.min(line.headingLevel, 3)}` : ''}${line.checked === true ? ' outline-done' : ''}`}
+            style={{ '--depth': depth, paddingLeft: `calc(var(--gutter) + ${depth} * var(--level))` } as CSSProperties}
             onKeyDown={onKey}
           >
             {block.parent ? (
