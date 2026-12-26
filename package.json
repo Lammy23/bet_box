@@ -14,7 +14,7 @@
     "typecheck": "tsc -b",
     "test": "vitest run",
     "test:watch": "vitest",
-    "tauri": "tauri",
+    "tauri": "node tools/tauri.ts",
     "kit": "node ../lammy_10k/sync.mjs .",
     "licences": "node tools/licences.mjs"
   },

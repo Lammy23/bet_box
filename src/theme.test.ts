@@ -20,7 +20,7 @@ describe('themes', () => {
 
   it.each(THEMES.map((theme) => [theme.name, theme] as const))('%s can be read', (_, { colors }) => {
     // Overtime and each kind of scratchpad line are text, so they have to read wherever text sits.
-    const meanings = [colors.overtime, colors.step, colors.problem, colors.attempt, colors.solution, colors.todo, colors.question, colors.record]
+    const meanings = [colors.overtime, colors.step, colors.problem, colors.attempt, colors.solution, colors.todo, colors.btw, colors.question, colors.record]
     for (const surface of [colors.ground, colors.chrome, colors.raised]) {
       expect(contrast(colors.ink, surface)).toBeGreaterThanOrEqual(7)
       expect(contrast(colors['ink-soft'], surface)).toBeGreaterThanOrEqual(4.5)

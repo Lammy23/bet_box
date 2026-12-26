@@ -397,6 +397,10 @@ code {
   font-weight: 700;
 }
 
+.n-kind-btw {
+  color: var(--btw);
+}
+
 .n-kind-question {
   color: var(--question);
 }

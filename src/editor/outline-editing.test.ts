@@ -217,6 +217,7 @@ it('colours each part of a line by what it is', () => {
   const styled = (text: string) => notesStyleRuns(text).map((run) => `${text.slice(run.start, run.end)}=${run.style}`)
   expect(styled('- step: clone')).toEqual(['-=n-muted', 'step: =n-keyword n-kind-step'])
   expect(styled('- try: again')).toEqual(['-=n-muted', 'try: =n-keyword n-kind-attempt'])
+  expect(styled('- btw: renew')).toEqual(['-=n-muted', 'btw: =n-keyword n-kind-btw'])
   expect(styled('- next: tests in 30m')).toEqual(['-=n-muted', 'next: =n-keyword n-kind-next'])
   expect(styled('- [x] TODO: call')).toEqual(['-=n-muted', '[x]=n-box n-box-done', 'TODO: =n-keyword n-muted', 'call=n-done'])
   expect(styled('## Links')).toEqual(['## =n-muted', 'Links=n-heading'])

@@ -17,7 +17,7 @@ const OWN_COLORS = [
   'overtime',
   /**
    * The kinds of line in a scratchpad. `attempt` is for `try:` and `result:`,
-   * `solution` also for `win:`, `todo` also for `btw:`, `question` also for `idea:`, and `record` for
+   * `solution` also for `win:`, `question` also for `idea:`, and `record` for
    * `decision:` and `learned:`. A `next:` line takes the accent.
    */
   'step',
@@ -25,6 +25,7 @@ const OWN_COLORS = [
   'attempt',
   'solution',
   'todo',
+  'btw',
   'question',
   'record',
 ] as const
@@ -48,6 +49,8 @@ const OWN: Record<string, Record<OwnColor, string>> = {
     attempt: '#e0a7b2',
     solution: '#86efac',
     todo: '#c4a7ff',
+    // As deep a grey as still reads on a raised surface.
+    btw: '#86868e',
     question: '#67d7ec',
     record: '#b8c2d1',
   },
@@ -58,6 +61,7 @@ const OWN: Record<string, Record<OwnColor, string>> = {
     attempt: '#a3485d',
     solution: '#15803d',
     todo: '#6d3fc4',
+    btw: '#45454d',
     question: '#0e7490',
     record: '#475569',
   },

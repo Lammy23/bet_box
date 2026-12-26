@@ -35,14 +35,13 @@ next, and starts when you say so.
   then drive it over that port. End only the copy you
   started, by its process id (`taskkill /PID <id> /T /F`). Never end it by
   name: that closes the installed copy too.
-- `npm run dev` and `tauri dev` both want port 1420. Stop one first.
+- `npm run dev` and `npm run tauri dev` start at port 1420 and take the next
+  free one if something holds it. Read the address they print.
 - Files copied from Type Card may carry CRLF. Make them LF before editing.
 - `src/core` imports nothing but itself, no colour is written outside the
   tokens, and every key is in `key-list.ts`. Tests hold all three.
-- Type Card's dev server also wants port 1420. To run this program while it
-  holds the port, pass `--config` with `build.devUrl` and
-  `build.beforeDevCommand` on another port (`npx vite --port 1431
-  --strictPort`). What the program keeps in its webview's storage is kept
+- Start the window with `npm run tauri dev`, not `npx tauri dev`: only the
+  first looks for a free port (`tools/tauri.ts`). What the program keeps in its webview's storage is kept
   per address, so a run on 1431 does not see what a run on 1420 remembers.
 - The pill is shown and moved with Windows' own calls in `pill.rs`. Never
   show, hide or restyle it through Tauri: tao would then show it with
