@@ -365,6 +365,55 @@ code {
   cursor: text;
 }
 
+/* A line down each level of an outline, from where it starts to where it ends. */
+.n-guides {
+  --guide-at: 3px;
+  background-image: repeating-linear-gradient(to right, var(--rule-strong) 0 1px, transparent 1px var(--level));
+  background-repeat: no-repeat;
+  background-position: calc(var(--gutter) + var(--guide-at)) 0;
+  background-size: calc(var(--depth) * var(--level)) 100%;
+}
+
+/* In the drawn outline the line runs down from the middle of the fold mark above. */
+.outline-line.n-guides {
+  --guide-at: 8px;
+}
+
+/* What the keywords are for. */
+.scratchpad .cm-tooltip.keyword-help {
+  color: var(--ink);
+  background: var(--raised);
+  border: 1px solid var(--rule-strong);
+  border-radius: 6px;
+}
+
+.keyword-help {
+  width: min(360px, calc(100vw - 2 * var(--gutter)));
+  max-height: min(280px, 45vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  padding: var(--s1);
+  list-style: none;
+  cursor: default;
+}
+
+.keyword-help li {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: var(--s2);
+  padding: var(--s1) var(--s2);
+  border-radius: var(--radius);
+}
+
+.keyword-help li[role='option']:hover {
+  background: var(--hover);
+}
+
+.keyword-help li[aria-selected='true'] {
+  background: var(--selected);
+}
+
 /* ---- the scratchpad's colours: each kind of line has its own ---------------- */
 
 .n-muted {

@@ -25,6 +25,8 @@
   --status: 24px;
   /* The space between the window's edge and what is in it. */
   --gutter: 12px;
+  /* How far in each level of an outline sits. */
+  --level: 28px;
 }
 
 *,

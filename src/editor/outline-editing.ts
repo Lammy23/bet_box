@@ -43,6 +43,23 @@ export const KIND_KEYWORDS: ReadonlyMap<NoteKind, string> = new Map([
   ['btw', 'btw: '],
 ])
 
+/** What each keyword is for, as the tooltip says it. Kept beside what writes them. */
+export const KEYWORD_HELP: ReadonlyMap<NoteKind, string> = new Map([
+  ['step', 'Something you are doing to move the bet on.'],
+  ['problem', 'What is in the way.'],
+  ['solution', 'What fixed a problem.'],
+  ['todo', 'Still to do. Open ones are offered to the pool when the bet ends. DONE ticks one off.'],
+  ['attempt', 'An attempt, when you are not sure it will work.'],
+  ['result', 'What came of a try.'],
+  ['next', "The next bet. “in 30m” at the end is its estimate. It is proposed when this one ends."],
+  ['question', 'Something to find out. Offered to the pool when the bet ends.'],
+  ['idea', 'For later. You can send it to the pool when the bet ends.'],
+  ['decision', 'What you chose, so you do not argue it again.'],
+  ['learned', "A lesson. On a project's bet, you can keep it in the project's notes."],
+  ['win', 'Something that went well. Shown again when the bet ends.'],
+  ['btw', 'A side task, not part of this bet. Offered to the pool when the bet ends.'],
+])
+
 const start = (value: Edit) => Math.min(value.anchor, value.head)
 const end = (value: Edit) => Math.max(value.anchor, value.head)
 

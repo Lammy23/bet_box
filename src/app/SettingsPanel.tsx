@@ -2,10 +2,11 @@ import { createContext, useContext, useId, useState, useSyncExternalStore, type 
 import { ALARM_REPEATS, type BetSettings, SETTINGS_RANGE } from '../core/bet-settings.ts'
 import { formatShort, parseDuration } from '../core/durations.ts'
 import { SettingsPanel as KitSettingsPanel, type SettingEntry } from '../lammy-kit/SettingsPanel.tsx'
-import { getSettings, GLOBAL_KEYS, type GlobalKeyId, globalKeys, isBrandLook, onSettingsChange, type PillWhen, resetLook, updateSettings } from '../settings.ts'
+import { getSettings, GLOBAL_KEYS, HELP_KEY, type GlobalKeyId, globalKeys, isBrandLook, onSettingsChange, type PillWhen, resetLook, updateSettings } from '../settings.ts'
 import { FONT_THEMES, isHexColor, themeOf, THEMES } from '../theme.ts'
 import { mcpConfig } from '../vault/agent-files.ts'
 import { isDesktop } from '../vault/index.ts'
+import { appChordOf } from './chords.ts'
 import { playChime } from './column.ts'
 import { useUi } from './doing.ts'
 import { globalChordOf, releaseGlobalKeys, retakeGlobalKeys, useGlobalKeyFaults } from './global-keys.ts'
@@ -323,6 +324,58 @@ function Keys() {
   )
 }
 
+/** The key that explains keywords while writing notes. Kept on this machine. */
+function HelpKey() {
+  const { helpKey } = useSettings()
+  const [listening, setListening] = useState(false)
+  const [problem, setProblem] = useState<string | null>(null)
+  const stop = () => {
+    setListening(false)
+    setProblem(null)
+    void retakeGlobalKeys()
+  }
+  const onListen = (event: KeyboardEvent<HTMLButtonElement>) => {
+    if (!listening || event.key === 'Tab') return
+    event.preventDefault()
+    event.stopPropagation()
+    if (event.key === 'Escape' && !event.ctrlKey && !event.altKey) return stop()
+    const { chord, problem: wrong } = appChordOf(event.nativeEvent)
+    if (wrong) return setProblem(wrong)
+    if (chord === null) return
+    updateSettings({ helpKey: chord })
+    stop()
+  }
+  const about = listening ? (problem ?? 'Press the new keys. Esc keeps the old ones.') : "In the notes: says what the line's keyword is for, or lists them all. Windows keeps Win+Space for itself."
+  return (
+    <Setting label="Explain a keyword" about={about} stacked>
+      {({ control, about: described }) => (
+        <div className="choices">
+          <button
+            id={control}
+            type="button"
+            className="btn key-chord"
+            aria-describedby={described}
+            aria-pressed={listening}
+            data-escape-draft={listening || undefined}
+            onClick={() => {
+              if (listening) return stop()
+              setListening(true)
+              void releaseGlobalKeys()
+            }}
+            onKeyDown={onListen}
+            onBlur={() => listening && stop()}
+          >
+            {listening ? 'Press the keys' : (helpKey ?? 'Off')}
+          </button>
+          <button type="button" className="btn" onClick={() => updateSettings({ helpKey: helpKey === null ? HELP_KEY : null })}>
+            {helpKey === null ? `Use ${HELP_KEY}` : 'Switch off'}
+          </button>
+        </div>
+      )}
+    </Setting>
+  )
+}
+
 /** How the program looks on this screen. These are kept on this machine and not in the vault. */
 function Appearance() {
   const settings = useSettings()
@@ -581,7 +634,7 @@ function About() {
 /** The kit supplies the dialog, search and navigation; these sections supply the program's settings. */
 export function SettingsPanel({ onClose }: { onClose: () => void }) {
   const content: Record<SectionId, ReactNode> = {
-    bets: <Bets />, alarm: <Alarm />, pill: <PillSection />, keys: <Keys />,
+    bets: <Bets />, alarm: <Alarm />, pill: <PillSection />, keys: <><Keys /><HelpKey /></>,
     agents: <Agents />, appearance: <Appearance />, vault: <Vault onClose={onClose} />, about: <About />,
   }
   const sections = SECTIONS.map((section) => ({

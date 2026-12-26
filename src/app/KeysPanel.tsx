@@ -1,9 +1,13 @@
 import { KeysPanel as KitKeysPanel } from '../lammy-kit/KeysPanel.tsx'
-import { GLOBAL_KEYS, getSettings, globalKeys } from '../settings.ts'
+import { GLOBAL_KEYS, getSettings, globalKeys, HELP_KEY } from '../settings.ts'
 import { type KeySection, type Place, sectionsFor } from './key-list.ts'
 
 /** The keys that work from any program, as they are set now: each can be changed or switched off in Settings. */
 function asSetNow(section: KeySection): KeySection {
+  if (section.place === 'scratchpad') {
+    const { helpKey } = getSettings()
+    return { ...section, rows: section.rows.map((row) => (row.keys[0] === HELP_KEY ? { ...row, keys: [helpKey ?? 'Off'] } : row)) }
+  }
   if (section.place !== 'global') return section
   const chords = globalKeys(getSettings())
   return {
