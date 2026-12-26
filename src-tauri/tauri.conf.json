@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "I bet I could",
-  "version": "0.1.0",
+  "version": "../package.json",
   "identifier": "com.lammy10k.ibeticould",
   "build": {
     "frontendDist": "../dist",
