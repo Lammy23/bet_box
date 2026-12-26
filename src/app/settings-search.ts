@@ -10,7 +10,7 @@ export const SECTIONS = [
   { id: 'agents', title: 'Agents', about: 'Connecting one, what to tell it, the files it reads' },
   { id: 'appearance', title: 'Appearance', about: 'Colours, accent, fonts, zoom' },
   { id: 'vault', title: 'Vault', about: "The folder, another vault, the web app's bets" },
-  { id: 'about', title: 'About', about: 'The version, no data collected, the licences' },
+  { id: 'about', title: 'About', about: 'The version, updates, no data collected, the licences' },
 ] as const
 export type SectionId = (typeof SECTIONS)[number]['id']
 
@@ -42,6 +42,8 @@ export const FINDABLE: readonly { section: SectionId; label: string; words?: str
   { section: 'vault', label: 'Another vault', words: 'switch open' },
   { section: 'vault', label: "The web app's bets", words: 'import firebase json' },
   { section: 'about', label: 'Version', words: 'release build number' },
+  { section: 'about', label: 'Check for updates', words: 'upgrade new version newer latest download install' },
+  { section: 'about', label: 'Check by itself', words: 'automatic updates notify notification daily upgrade' },
   { section: 'about', label: 'No data is collected', words: 'privacy telemetry analytics tracking network offline internet' },
   { section: 'about', label: 'Licence', words: 'license mit open source code' },
   { section: 'about', label: 'Made with', words: 'credits fonts libraries third party licences licenses' },

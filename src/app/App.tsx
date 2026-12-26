@@ -7,6 +7,8 @@ import { Frame } from './Frame.tsx'
 import { ImportReport, type ChosenExport } from './importing.tsx'
 import { useArrowNav } from '../lammy-kit/arrow-nav.ts'
 import { getSession, openAtStart, openVault, useSession } from './session.ts'
+import { useSettings } from './SettingsPanel.tsx'
+import { useDailyUpdateCheck } from './update.ts'
 import { VaultScreen } from './VaultScreen.tsx'
 import { Window } from './WindowBar.tsx'
 
@@ -21,6 +23,7 @@ export function App() {
   const [report, setReport] = useState<ImportPlan | null>(null)
   const [started, setStarted] = useState(false)
   useArrowNav()
+  useDailyUpdateCheck(useSettings().checkForUpdates)
 
   useEffect(() => {
     void openAtStart().finally(() => setStarted(true))

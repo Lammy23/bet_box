@@ -261,6 +261,16 @@
   margin-left: calc(-1 * var(--s3));
 }
 
+/* A newer version is out: the one thing on the bar that can be pressed. */
+.status-update {
+  padding: 0 var(--s1);
+  font: inherit;
+  color: var(--accent-ink);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+}
+
 .status-clock {
   color: var(--accent-ink);
 }

@@ -38,6 +38,8 @@ import { ResultSheet } from './ResultSheet.tsx'
 import { useNow, useVault } from './session.ts'
 import { SettingsPanel, useSettings } from './SettingsPanel.tsx'
 import { StartBet } from './StartBet.tsx'
+import { openLink } from './text.tsx'
+import { downloadPage, useUpdate } from './update.ts'
 import { Wordmark } from './WindowBar.tsx'
 import { canZoom, resetZoom, zoomBy, zoomKey } from './zoom.ts'
 
@@ -80,6 +82,7 @@ export function Frame({ store }: { store: VaultStore }) {
   const live = liveBets(vault)
   const now = useNow(live.length > 0)
   const columnAway = useColumnAway()
+  const { newer } = useUpdate()
   // The bet whose clock the status bar carries: the first one that is running, or else the first that is paused.
   const running = live.find((bet) => !isPaused(bet)) ?? live[0]
   const focused = focus ? vault.bets.get(focus.id) : undefined
@@ -380,6 +383,7 @@ export function Frame({ store }: { store: VaultStore }) {
     found.push(
       { id: 'a-keys', label: 'Every key', kind: 'Action', keys: 'F1', run: () => setKeys(true) },
       { id: 'a-settings', label: 'Settings', kind: 'Action', keys: 'Ctrl+,', run: () => ui.open('settings') },
+      ...(newer ? [{ id: 'a-update', label: `Get version ${newer}`, kind: 'Action', run: () => openLink(downloadPage(newer)) }] : []),
       { id: 'a-import', label: "Bring in the web app's bets", kind: 'Action', run: () => ui.open('import') },
     )
     if (canZoom) {
@@ -402,7 +406,7 @@ export function Frame({ store }: { store: VaultStore }) {
       if (bet) found.push({ id: `b-${bet.id}`, label: past.text, kind: 'Past bet', run: () => ui.startFrom({ kind: 'again', bet }) })
     }
     return found
-  }, [ui, vault, live, running, store])
+  }, [ui, vault, live, running, store, newer])
 
   const ending = over?.kind === 'end' ? vault.bets.get(over.id) : undefined
   const result = over?.kind === 'result' ? vault.bets.get(over.id) : undefined
@@ -475,6 +479,11 @@ export function Frame({ store }: { store: VaultStore }) {
                 {said}
               </span>
               <span className="status-gap" />
+              {newer && (
+                <button type="button" className="status-update" title="Opens the download page in your browser" onClick={() => openLink(downloadPage(newer))}>
+                  Get version {newer}
+                </button>
+              )}
               {!vault.settings.alarm && <span title="F2 turns it back on">Sound off</span>}
               {settings.zoom !== 100 && <span className="num">{settings.zoom}%</span>}
             </>

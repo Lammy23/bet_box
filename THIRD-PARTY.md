@@ -71,7 +71,7 @@ The packages the page loads, from `package.json` and the packages they need. 58 
 
 ## In the program around it
 
-The Rust crates built into the program for Windows, from `src-tauri/Cargo.lock`. 240 in all.
+The Rust crates built into the program for Windows, from `src-tauri/Cargo.lock`. 251 in all.
 
 | Name | Version | Licence |
 | --- | --- | --- |
@@ -81,6 +81,7 @@ The Rust crates built into the program for Windows, from `src-tauri/Cargo.lock`.
 | alloc-stdlib | 0.3.0 | BSD-3-Clause |
 | anyhow | 1.0.104 | MIT OR Apache-2.0 |
 | base64 | 0.23.1 | MIT OR Apache-2.0 |
+| base64ct | 1.8.3 | Apache-2.0 OR MIT |
 | bit-set | 0.8.0 | Apache-2.0 OR MIT |
 | bit-vec | 0.8.0 | Apache-2.0 OR MIT |
 | bitflags | 2.13.2 | MIT OR Apache-2.0 |
@@ -108,6 +109,7 @@ The Rust crates built into the program for Windows, from `src-tauri/Cargo.lock`.
 | darling | 0.24.1 | MIT |
 | darling_core | 0.24.1 | MIT |
 | darling_macro | 0.24.1 | MIT |
+| der | 0.8.3 | Apache-2.0 OR MIT |
 | deranged | 0.5.9 | MIT OR Apache-2.0 |
 | derive_more | 2.1.1 | MIT |
 | derive_more-impl | 2.1.1 | MIT |
@@ -141,6 +143,7 @@ The Rust crates built into the program for Windows, from `src-tauri/Cargo.lock`.
 | hex | 0.4.3 | MIT OR Apache-2.0 |
 | html5ever | 0.39.0 | MIT OR Apache-2.0 |
 | http | 1.5.0 | MIT OR Apache-2.0 |
+| httparse | 1.10.1 | MIT OR Apache-2.0 |
 | ico | 0.6.0 | MIT |
 | icu_collections | 2.4.0 | Unicode-3.0 |
 | icu_locale_core | 2.4.0 | Unicode-3.0 |
@@ -175,6 +178,7 @@ The Rust crates built into the program for Windows, from `src-tauri/Cargo.lock`.
 | miniz_oxide | 0.9.1 | MIT OR Zlib OR Apache-2.0 |
 | mio | 1.2.5 | MIT |
 | muda | 0.20.0 | Apache-2.0 OR MIT |
+| native-tls | 0.2.18 | MIT OR Apache-2.0 |
 | new_debug_unreachable | 1.0.6 | MIT |
 | notify | 8.2.2 | CC0-1.0 |
 | notify-types | 2.2.0 | MIT OR Apache-2.0 |
@@ -185,6 +189,7 @@ The Rust crates built into the program for Windows, from `src-tauri/Cargo.lock`.
 | option-ext | 0.2.0 | MPL-2.0 |
 | parking_lot | 0.12.5 | MIT OR Apache-2.0 |
 | parking_lot_core | 0.9.12 | MIT OR Apache-2.0 |
+| pem-rfc7468 | 1.0.0 | Apache-2.0 OR MIT |
 | percent-encoding | 2.3.2 | MIT OR Apache-2.0 |
 | phf | 0.13.1 | MIT |
 | phf_generator | 0.13.1 | MIT |
@@ -207,7 +212,9 @@ The Rust crates built into the program for Windows, from `src-tauri/Cargo.lock`.
 | regex-syntax | 0.8.11 | MIT OR Apache-2.0 |
 | rfd | 0.17.2 | MIT |
 | rustc-hash | 2.1.3 | Apache-2.0 OR MIT |
+| rustls-pki-types | 1.16.0 | MIT OR Apache-2.0 |
 | same-file | 1.0.6 | Unlicense/MIT |
+| schannel | 0.1.31 | MIT |
 | schemars | 0.8.22 | MIT |
 | schemars | 0.9.0 | MIT |
 | schemars | 1.2.3 | MIT |
@@ -274,10 +281,13 @@ The Rust crates built into the program for Windows, from `src-tauri/Cargo.lock`.
 | typenum | 1.20.1 | MIT OR Apache-2.0 |
 | unicode-ident | 1.0.27 | (MIT OR Apache-2.0) AND Unicode-3.0 |
 | unicode-segmentation | 1.13.3 | MIT OR Apache-2.0 |
+| ureq | 3.6.0 | MIT OR Apache-2.0 |
+| ureq-proto | 0.7.3 | MIT OR Apache-2.0 |
 | url | 2.5.8 | MIT OR Apache-2.0 |
 | urlpattern | 0.6.0 | MIT |
 | utf_types | 1.0.0 | Apache-2.0 OR MIT |
 | utf8_iter | 1.1.0 | Apache-2.0 OR MIT |
+| utf8-zero | 0.8.1 | MIT OR Apache-2.0 |
 | uuid | 1.29.2 | Apache-2.0 OR MIT |
 | walkdir | 2.5.0 | Unlicense/MIT |
 | web_atoms | 0.2.6 | MIT OR Apache-2.0 |
@@ -310,6 +320,7 @@ The Rust crates built into the program for Windows, from `src-tauri/Cargo.lock`.
 | yoke-derive | 0.8.4 | Unicode-3.0 |
 | zerofrom | 0.1.8 | Unicode-3.0 |
 | zerofrom-derive | 0.1.8 | Unicode-3.0 |
+| zeroize | 1.9.2 | Apache-2.0 OR MIT |
 | zerotrie | 0.2.5 | Unicode-3.0 |
 | zerovec | 0.11.9 | Unicode-3.0 |
 | zerovec-derive | 0.11.7 | Unicode-3.0 |
