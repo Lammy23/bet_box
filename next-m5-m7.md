@@ -32,7 +32,9 @@ next, and starts when you say so.
 - The two source folders are read-only: `Timeboxing_Todo_List_App` and
   `Type_Card`. Nothing is ever deployed or changed in the Firebase project.
 - To check the real window by machine: `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS="--remote-debugging-port=9223" npm run tauri dev`,
-  then drive it over that port. End it with `taskkill /IM i-bet-i-could.exe /F`.
+  then drive it over that port. End only the copy you
+  started, by its process id (`taskkill /PID <id> /T /F`). Never end it by
+  name: that closes the installed copy too.
 - `npm run dev` and `tauri dev` both want port 1420. Stop one first.
 - Files copied from Type Card may carry CRLF. Make them LF before editing.
 - `src/core` imports nothing but itself, no colour is written outside the
