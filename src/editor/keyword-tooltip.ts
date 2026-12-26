@@ -28,6 +28,9 @@ export function keywordTooltip(editOf: (view: EditorView) => Edit, write: (view:
     view.focus()
   }
 
+  // How far the list was scrolled, kept while an arrow walks it: each step draws it again.
+  let scrolled = 0
+
   const draw = (shown: Shown): Tooltip => ({
     pos: shown.at,
     create: (view) => {
@@ -51,7 +54,13 @@ export function keywordTooltip(editOf: (view: EditorView) => Edit, write: (view:
         row.appendChild(document.createElement('span')).textContent = KEYWORD_HELP.get(kind)!
         dom.appendChild(row)
       })
-      return { dom, mount: () => dom.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' }) }
+      return {
+        dom,
+        mount: () => {
+          if (shown.chosen >= 0) dom.scrollTop = scrolled
+          dom.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' })
+        },
+      }
     },
   })
 
@@ -84,6 +93,7 @@ export function keywordTooltip(editOf: (view: EditorView) => Edit, write: (view:
     if (!shown?.pickable) return false
     const count = shown.kinds.length
     const chosen = shown.chosen < 0 ? (step > 0 ? 0 : count - 1) : (shown.chosen + step + count) % count
+    scrolled = view.dom.querySelector('.keyword-help')?.scrollTop ?? 0
     view.dispatch({ effects: show.of({ ...shown, chosen }) })
     return true
   }

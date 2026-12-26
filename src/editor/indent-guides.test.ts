@@ -10,8 +10,18 @@ describe('indent guides', () => {
     expect(widened('- a\n  - b\n    - c')).toEqual([[], ['  '], ['  ', '  ']])
   })
 
-  it('follow four-space and tab indents too', () => {
-    expect(widened('- a\n    - b\n\t\t- c')).toEqual([[], ['    '], ['\t', '\t']])
+  it('count each tab, and each two spaces, as a level', () => {
+    expect(widened('- a\n    - b\n\t\t- c')).toEqual([[], ['  ', '  '], ['\t', '\t']])
+  })
+
+  it('widen the first line when Tab moves it, with nothing above', () => {
+    expect(depths('  - x')).toEqual([1])
+    expect(widened('  - x')).toEqual([['  ']])
+  })
+
+  it('add a level for every Tab, even past the line above', () => {
+    expect(depths('- a\n  - x\n- a\n    - x')).toEqual([0, 1, 0, 2])
+    expect(widened('- a\n      - x')[1]).toEqual(['  ', '  ', '  '])
   })
 
   it('widen an indented empty line, as Tab leaves it', () => {

@@ -7,7 +7,7 @@
 const MODIFIERS = new Set(['Control', 'Alt', 'Shift', 'Meta', 'AltGraph', 'CapsLock', 'OS'])
 
 /** Chords that already do something in the notes or the window. */
-const TAKEN = new Set(['A', 'C', 'F', 'K', 'P', 'Q', 'V', 'W', 'X', 'Y', 'Z'].map((key) => `Ctrl+${key}`).concat('Ctrl+Shift+Z', 'Ctrl+Shift+K'))
+const TAKEN = new Set(['0', 'A', 'C', 'F', 'K', 'P', 'Q', 'V', 'W', 'X', 'Y', 'Z'].map((key) => `Ctrl+${key}`).concat('Ctrl+Shift+0', 'Ctrl+Shift+Z', 'Ctrl+Shift+K'))
 
 export function appChordOf(event: Pick<KeyboardEvent, 'key' | 'code' | 'ctrlKey' | 'altKey' | 'shiftKey' | 'metaKey'>): { chord: string | null; problem: string | null } {
   if (MODIFIERS.has(event.key)) return { chord: null, problem: null }
@@ -19,4 +19,9 @@ export function appChordOf(event: Pick<KeyboardEvent, 'key' | 'code' | 'ctrlKey'
   const chord = [event.ctrlKey && 'Ctrl', event.altKey && 'Alt', event.metaKey && 'Win', event.shiftKey && 'Shift', key].filter(Boolean).join('+')
   if (TAKEN.has(chord) || chord === 'F1' || chord === 'F2') return { chord: null, problem: `${chord} already does something else.` }
   return { chord, problem: null }
+}
+
+/** Whether `chord` is one of those already given out. */
+export function sameChord(chord: string, others: readonly (string | null)[]): boolean {
+  return others.some((other) => other?.toLowerCase() === chord.toLowerCase())
 }

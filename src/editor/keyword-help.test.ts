@@ -32,6 +32,7 @@ describe('keyword help', () => {
     expect(picked('').text).toBe('- win: ')
     expect(picked(' ').text).toBe('- win: ')
     expect(picked('   ').text).toBe('  - win: ')
+    expect(picked('\t ').text).toBe('\t- win: ')
     expect(picked('- w').text).toBe('- win: ')
     expect(picked('- shipped').text).toBe('- win: shipped')
     expect(picked('- ').head).toBe(7)

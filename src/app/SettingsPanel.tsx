@@ -6,7 +6,7 @@ import { getSettings, GLOBAL_KEYS, HELP_KEY, type GlobalKeyId, globalKeys, isBra
 import { FONT_THEMES, isHexColor, themeOf, THEMES } from '../theme.ts'
 import { mcpConfig } from '../vault/agent-files.ts'
 import { isDesktop } from '../vault/index.ts'
-import { appChordOf } from './chords.ts'
+import { appChordOf, sameChord } from './chords.ts'
 import { playChime } from './column.ts'
 import { useUi } from './doing.ts'
 import { globalChordOf, releaseGlobalKeys, retakeGlobalKeys, useGlobalKeyFaults } from './global-keys.ts'
@@ -282,6 +282,7 @@ function Keys() {
     if (chord === null) return
     const taken = GLOBAL_KEYS.find((key) => key.id !== id && chords[key.id]?.toLowerCase() === chord.toLowerCase())
     if (taken) return setProblem(`${chord} already does “${taken.label.toLowerCase()}”.`)
+    if (sameChord(chord, [settings.helpKey])) return setProblem(`${chord} already does “explain a keyword”.`)
     choose(id, chord)
     setListening(null)
     setProblem(null)
@@ -312,7 +313,7 @@ function Keys() {
                 >
                   {here ? 'Press the keys' : (chord ?? 'Off')}
                 </button>
-                <button type="button" className="btn" onClick={() => choose(key.id, chord === null ? key.fallback : null)}>
+                <button type="button" className="btn" disabled={chord === null && sameChord(key.fallback, [settings.helpKey])} onClick={() => choose(key.id, chord === null ? key.fallback : null)}>
                   {chord === null ? `Use ${key.fallback}` : 'Switch off'}
                 </button>
               </div>
@@ -326,7 +327,10 @@ function Keys() {
 
 /** The key that explains keywords while writing notes. Kept on this machine. */
 function HelpKey() {
-  const { helpKey } = useSettings()
+  const settings = useSettings()
+  const { helpKey } = settings
+  // A key that works from any program never reaches the notes.
+  const global = Object.values(globalKeys(settings))
   const [listening, setListening] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
   const stop = () => {
@@ -342,6 +346,7 @@ function HelpKey() {
     const { chord, problem: wrong } = appChordOf(event.nativeEvent)
     if (wrong) return setProblem(wrong)
     if (chord === null) return
+    if (sameChord(chord, global)) return setProblem(`${chord} already works from any program.`)
     updateSettings({ helpKey: chord })
     stop()
   }
@@ -367,7 +372,7 @@ function HelpKey() {
           >
             {listening ? 'Press the keys' : (helpKey ?? 'Off')}
           </button>
-          <button type="button" className="btn" onClick={() => updateSettings({ helpKey: helpKey === null ? HELP_KEY : null })}>
+          <button type="button" className="btn" disabled={helpKey === null && sameChord(HELP_KEY, global)} onClick={() => updateSettings({ helpKey: helpKey === null ? HELP_KEY : null })}>
             {helpKey === null ? `Use ${HELP_KEY}` : 'Switch off'}
           </button>
         </div>

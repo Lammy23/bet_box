@@ -39,6 +39,6 @@ export function pickKeyword(value: Edit, kind: NoteKind): Edit {
   const bare = line.isBlank || (line.hasBullet && line.body === '')
   if (!bare) return toggleKind(value, kind)
   // The space that asked for the list is not half a level of indent.
-  const written = line.hasBullet ? `${line.raw.trimEnd()} ${keyword}` : `${line.indent.slice(0, line.indent.length - (line.indent.length % 2))}- ${keyword}`
+  const written = line.hasBullet ? `${line.raw.trimEnd()} ${keyword}` : `${line.indent.replace(/(^|\t)((?:  )*) $/, '$1$2')}- ${keyword}`
   return edit(value.text.slice(0, start) + written + value.text.slice(end), start + written.length)
 }
