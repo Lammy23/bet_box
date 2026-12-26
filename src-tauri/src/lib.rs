@@ -1,6 +1,7 @@
 mod alarm;
 mod away;
 mod pill;
+mod update;
 mod vault;
 mod watch;
 
@@ -291,7 +292,8 @@ pub fn run() {
       pill::pill_show,
       pill::pill_hide,
       pill::pill_take_keys,
-      pill::pill_give_keys
+      pill::pill_give_keys,
+      update::update_latest
     ])
     .run(tauri::generate_context!())
     .expect("error while building tauri application");

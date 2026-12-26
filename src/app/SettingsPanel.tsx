@@ -13,6 +13,8 @@ import { version } from '../../package.json'
 import { MADE_WITH } from './credits.ts'
 import { FINDABLE, SECTIONS, type SectionId } from './settings-search.ts'
 import { switchVault, writeAgentFilesNow } from './session.ts'
+import { openLink } from './text.tsx'
+import { checkForUpdate, downloadPage, useUpdate } from './update.ts'
 import { canZoom, resetZoom, zoomBy } from './zoom.ts'
 
 /** The choices kept on this machine, up to date wherever they are shown. */
@@ -524,14 +526,37 @@ function Vault({ onClose }: { onClose: () => void }) {
 }
 
 
-/** What the program is, the promise that nothing is collected, and what it is made with. */
+/** What the program is, its updates, the promise that nothing is collected, and what it is made with. */
 function About() {
+  const settings = useSettings()
+  const update = useUpdate()
   return (
     <>
       <Setting label="Version" tells>
         {() => <p className="num selectable">{version}</p>}
       </Setting>
-      <Setting label="No data is collected" tells about="Nothing you do here is sent anywhere. No analytics, no crash reports, no update checks. Your bets stay in the vault folder you chose, as files you can read without the program.">
+      <Setting label="Check for updates" about={!isDesktop ? 'The installed program does this. A browser tab does not.' : update.checking ? 'Asking GitHub…' : (update.said ?? 'Asks GitHub for the newest version, once.')}>
+        {({ control, about }) => (
+          <div className="choices">
+            <button id={control} type="button" className="btn" aria-describedby={about} disabled={!isDesktop} onClick={() => void checkForUpdate()}>
+              Check now
+            </button>
+            {update.newer && (
+              <button type="button" className="btn" onClick={() => openLink(downloadPage(update.newer!))}>
+                Get {update.newer}
+              </button>
+            )}
+          </div>
+        )}
+      </Setting>
+      <Setting label="Check by itself" about="At each start and once a day, with a notice at the bottom of the window when there is a newer version.">
+        {({ control, about }) => (
+          <button id={control} type="button" role="switch" className="switch" aria-checked={settings.checkForUpdates} aria-describedby={about} disabled={!isDesktop} onClick={() => updateSettings({ checkForUpdates: !settings.checkForUpdates })}>
+            <span />
+          </button>
+        )}
+      </Setting>
+      <Setting label="No data is collected" tells about="Nothing you do here is sent anywhere. No analytics, no crash reports. The program goes online only to check for updates, when you ask it to, and GitHub then sees your network address. Your bets stay in the vault folder you chose, as files you can read without the program.">
         {() => null}
       </Setting>
       <Setting label="Licence" tells about="MIT. The source is open: you may read it, change it and pass it on.">

@@ -22,6 +22,8 @@ export interface Settings {
   pillPlace: { right: number; top: number } | null
   /** The keys that work from any program, where the person has changed one. Null switches a key off. */
   globalKeys: Partial<Record<GlobalKeyId, string | null>>
+  /** Whether the program looks for a newer release by itself, at each start and once a day. Off until the person switches it on. */
+  checkForUpdates: boolean
 }
 
 export const PILL_WHEN = ['away', 'always', 'never'] as const
@@ -48,7 +50,7 @@ export function globalKeys(settings: Settings = current): Record<GlobalKeyId, st
 export const ZOOM_LEVELS = [50, 67, 75, 80, 90, 100, 110, 125, 150, 175, 200] as const
 
 const KEY = 'ibeticould.settings'
-const DEFAULTS: Settings = { theme: DEFAULT_THEME, accent: null, fonts: DEFAULT_FONTS, zoom: 100, pill: 'away', pillOpacity: 0.6, pillPlace: null, globalKeys: {} }
+const DEFAULTS: Settings = { theme: DEFAULT_THEME, accent: null, fonts: DEFAULT_FONTS, zoom: 100, pill: 'away', pillOpacity: 0.6, pillPlace: null, globalKeys: {}, checkForUpdates: false }
 
 const listeners = new Set<() => void>()
 let current = load()
@@ -61,6 +63,7 @@ function load(): Settings {
     if (isHexColor(saved.accent)) settings.accent = saved.accent.toLowerCase()
     if (typeof saved.fonts === 'string' && FONT_THEMES.some((fonts) => fonts.id === saved.fonts)) settings.fonts = saved.fonts
     if (ZOOM_LEVELS.some((level) => level === saved.zoom)) settings.zoom = saved.zoom as number
+    if (typeof saved.checkForUpdates === 'boolean') settings.checkForUpdates = saved.checkForUpdates
     if (PILL_WHEN.some((when) => when === saved.pill)) settings.pill = saved.pill as PillWhen
     if (typeof saved.pillOpacity === 'number' && saved.pillOpacity >= 0.3 && saved.pillOpacity <= 1) settings.pillOpacity = saved.pillOpacity
     const place = saved.pillPlace as { right?: unknown; top?: unknown } | null | undefined
