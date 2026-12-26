@@ -1,6 +1,7 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
 import { cliBundle } from './tools/bundle-cli.ts'
+import { FIRST_PORT } from './tools/dev-port.ts'
 
 // Tauri sets this when the dev server has to be reachable from another device.
 const host = process.env.TAURI_DEV_HOST
@@ -12,9 +13,10 @@ export default defineConfig({
   // Keep Rust compiler output visible when Vite starts under `tauri dev`.
   clearScreen: false,
   server: {
-    // Tauri's devUrl points at this port, so fail instead of picking another one.
-    port: 1420,
-    strictPort: true,
+    // Taken? Vite moves to the next one. `npm run tauri dev` picks the port itself (tools/tauri.ts),
+    // because the window has to be told the same one.
+    port: FIRST_PORT,
+    strictPort: false,
     host: host || false,
     hmr: host ? { protocol: 'ws', host, port: 1421 } : undefined,
     watch: { ignored: ['**/src-tauri/**'] },
