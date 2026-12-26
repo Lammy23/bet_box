@@ -198,6 +198,16 @@ it('every kind has its keyword, try included', () => {
   expect(describeSummary(summariseNotes(notes))).toBe('1 problem · 1 solution · 1 question · 1 win')
 })
 
+it('btw marks a side task, apart from the bet', () => {
+  const notes = '- btw: renew the domain\n  - [x] BTW: already sent\n- [ ] Btw : water the plants\n- btw no colon'
+  expect(parseNotes(notes).map((line) => line.kind)).toEqual(['btw', 'btw', 'btw', 'plain'])
+  expect(kindWord('btw')).toBe('btw')
+  expect(linesOf(notes, 'btw'), 'the ticked one is done').toEqual(['renew the domain', 'water the plants'])
+  expect(openTodos(notes), "a side task is not one of the bet's TODOs").toEqual([])
+  expect(describeSummary(summariseNotes(notes))).toBe('2 btw')
+  expect(summaryIsEmpty(summariseNotes(notes))).toBe(false)
+})
+
 it('a next line proposes the next bet, with its estimate when it ends in one', () => {
   expect(nextBetIn('- next: write the tests in 30m')).toEqual({ text: 'write the tests', estimate: duration({ minutes: 30 }) })
   expect(nextBetIn('- next: log in to the server'), '"in" without an estimate after it is part of the words').toEqual({ text: 'log in to the server', estimate: null })

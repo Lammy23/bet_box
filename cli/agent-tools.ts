@@ -33,7 +33,7 @@ A bet is "I bet I could <do this> in <this long>". The clock starts when the bet
 ## Working a ticket
 
 1. start_bet with the ticket's id. A ticket that was handed over uses the person's time. Any other needs your own estimate, such as "45m" or "1h30m". Be honest: the ledger records how it held.
-2. note as you work, one line at a time, with a keyword: ${KEYWORDS.filter((word) => word !== 'heading').join(', ')}. depth nests a line under the one before (0 is the top). The person sees the scratchpad fill in as you go.
+2. note as you work, one line at a time, with a keyword: ${KEYWORDS.filter((word) => word !== 'heading').join(', ')}. btw marks a task on the side that is not part of this bet. depth nests a line under the one before (0 is the top). The person sees the scratchpad fill in as you go.
 3. Watch the time. Every reply says what is left, and below zero is overtime. Your bet does not pause: time spent waiting for the person counts.
 4. finish_bet with the artifact: a link, a path, a commit, or a line saying what now exists. Or give_up with the reason, which is kept as a problem line, and the ticket goes back to the pool for the next attempt with your notes.
 

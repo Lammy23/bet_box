@@ -17,7 +17,7 @@ const OWN_COLORS = [
   'overtime',
   /**
    * The kinds of line in a scratchpad. `attempt` is for `try:` and `result:`,
-   * `solution` also for `win:`, `question` also for `idea:`, and `record` for
+   * `solution` also for `win:`, `todo` also for `btw:`, `question` also for `idea:`, and `record` for
    * `decision:` and `learned:`. A `next:` line takes the accent.
    */
   'step',

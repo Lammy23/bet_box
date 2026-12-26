@@ -32,6 +32,7 @@ export function kindFamily(kind: NoteKind): string {
     case 'win':
       return 'solution'
     case 'todo':
+    case 'btw':
       return 'todo'
     case 'question':
     case 'idea':

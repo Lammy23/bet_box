@@ -11,6 +11,7 @@ import type { Duration } from './time.ts'
  *         - result: no answer yet
  *       - solution: clone instead of forking
  *   -- TODO --> write the debug protocol
+ *   - btw: renew the domain
  *   - next: write the tests in 30m
  *
  * The editor colours these parts as they are typed; the outline view and
@@ -18,8 +19,8 @@ import type { Duration } from './time.ts'
  * with headings for sections and fenced code for commands worth keeping.
  */
 
-/** What a line is about. `attempt` is written `try:`. */
-export const NOTE_KINDS = ['plain', 'heading', 'step', 'problem', 'solution', 'todo', 'attempt', 'result', 'next', 'question', 'idea', 'decision', 'learned', 'win'] as const
+/** What a line is about. `attempt` is written `try:`. `btw` is a task on the side, not part of the bet. */
+export const NOTE_KINDS = ['plain', 'heading', 'step', 'problem', 'solution', 'todo', 'attempt', 'result', 'next', 'question', 'idea', 'decision', 'learned', 'win', 'btw'] as const
 export type NoteKind = (typeof NOTE_KINDS)[number]
 
 /** The keyword a kind is written with, as people type it. */
@@ -43,7 +44,7 @@ const CLOSING_FENCE = /^[ \t]*`{3,}[ \t]*$/
 const BACKTICKS = /^`+/
 
 // `step:`, `problem:`, `try:` and the other keywords in any case, with a colon.
-const NAMED_KEYWORD = /^(step|problem|solution|todo|try|result|next|question|idea|decision|learned|win)[ \t]*:[ \t]*/i
+const NAMED_KEYWORD = /^(step|problem|solution|todo|try|result|next|question|idea|decision|learned|win|btw)[ \t]*:[ \t]*/i
 
 // `TODO` and `DONE` in capitals need no colon: `TODO --> call Sam`.
 const SHOUTED_KEYWORD = /^(TODO|DONE)\b[ \t]*(?:-+>|=>|→|—|–|:|-(?=[ \t]))?[ \t]*/
@@ -61,6 +62,7 @@ const KINDS: Record<string, NoteKind> = {
   decision: 'decision',
   learned: 'learned',
   win: 'win',
+  btw: 'btw',
 }
 
 /** Every keyword that names a kind, as it is typed after a bullet: `step`, `try`, `TODO` and the rest. */
@@ -414,10 +416,12 @@ export interface NotesSummary {
   openTodos: number
   questions: number
   wins: number
+  /** Side tasks not ticked off. */
+  btws: number
 }
 
 export function summariseNotes(text: string | null | undefined): NotesSummary {
-  const summary: NotesSummary = { steps: 0, problems: 0, solutions: 0, openTodos: 0, questions: 0, wins: 0 }
+  const summary: NotesSummary = { steps: 0, problems: 0, solutions: 0, openTodos: 0, questions: 0, wins: 0, btws: 0 }
   for (const line of parseNotes(text ?? '')) {
     if (line.kind === 'step') summary.steps++
     else if (line.kind === 'problem') summary.problems++
@@ -425,12 +429,13 @@ export function summariseNotes(text: string | null | undefined): NotesSummary {
     else if (line.kind === 'todo' && line.isOpenTodo) summary.openTodos++
     else if (line.kind === 'question') summary.questions++
     else if (line.kind === 'win') summary.wins++
+    else if (line.kind === 'btw' && line.checked !== true && line.body.trim() !== '') summary.btws++
   }
   return summary
 }
 
 export function summaryIsEmpty(summary: NotesSummary): boolean {
-  return summary.steps + summary.problems + summary.solutions + summary.openTodos + summary.questions + summary.wins === 0
+  return summary.steps + summary.problems + summary.solutions + summary.openTodos + summary.questions + summary.wins + summary.btws === 0
 }
 
 /** "3 steps · 2 problems · 1 solution · 1 TODO · 1 win". Kinds with nothing are left out. */
@@ -443,6 +448,7 @@ export function describeSummary(summary: NotesSummary): string {
     ...count(summary.openTodos, 'TODO', 'TODOs'),
     ...count(summary.questions, 'question', 'questions'),
     ...count(summary.wins, 'win', 'wins'),
+    ...count(summary.btws, 'btw', 'btw'),
   ].join(' · ')
 }
 

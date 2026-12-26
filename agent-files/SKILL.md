@@ -21,7 +21,7 @@ Call `get_guide` once: it has the scratchpad keywords and the rules.
 
 1. Find it. `overview` shows tickets waiting for an agent, with the time the person allotted. `list_tickets` and `read_project` show the rest.
 2. `start_bet` with the ticket's id. A ticket handed to you uses the person's time. Any other needs your own estimate, such as `45m`. The reply has the project's notes and the scratchpad so far: read them, they may hold the last attempt's problems.
-3. `note` as you go, one line at a time, with a keyword: `step` for what you are doing, `problem` and `solution`, `try` and `result`, `decision`, `question`, `TODO`, `idea`, `learned`, `win`. Use `depth` to nest a line under the one before. The person watches this fill in.
+3. `note` as you go, one line at a time, with a keyword: `step` for what you are doing, `problem` and `solution`, `try` and `result`, `decision`, `question`, `TODO`, `idea`, `learned`, `win`, and `btw` for a task on the side that is not part of this bet. Use `depth` to nest a line under the one before. The person watches this fill in.
 4. Watch the time. Every reply says what is left. Your bet does not pause: waiting for the person counts.
 5. End it:
    - `finish_bet` with the artifact: a link, a path, a commit, or one line saying what now exists.

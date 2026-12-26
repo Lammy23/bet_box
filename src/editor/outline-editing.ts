@@ -40,6 +40,7 @@ export const KIND_KEYWORDS: ReadonlyMap<NoteKind, string> = new Map([
   ['decision', 'decision: '],
   ['learned', 'learned: '],
   ['win', 'win: '],
+  ['btw', 'btw: '],
 ])
 
 const start = (value: Edit) => Math.min(value.anchor, value.head)

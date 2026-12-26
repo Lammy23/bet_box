@@ -64,12 +64,13 @@ export function ResultSheet({ bet, onClose }: { bet: Bet; onClose: () => void })
   const project = bet.projectId === undefined ? undefined : vault.projects.get(bet.projectId)
   const max = vault.settings.maxBet
 
-  // Lines the notes have for the pool: open TODOs and questions, ticked to begin with, and ideas,
-  // left for the person to choose. Without a project to hold it, the next bet goes there too.
+  // Lines the notes have for the pool: open TODOs, side tasks (btw) and questions, ticked to begin
+  // with, and ideas, left for the person to choose. Without a project to hold it, the next bet goes there too.
   const forPool = useMemo(() => {
     const next = bet.projectId === undefined ? nextBetIn(bet.notes) : null
     return [
       ...openTodos(bet.notes).map((words) => ({ kind: 'todo' as NoteKind, words })),
+      ...linesOf(bet.notes, 'btw').map((words) => ({ kind: 'btw' as NoteKind, words })),
       ...linesOf(bet.notes, 'question').map((words) => ({ kind: 'question' as NoteKind, words })),
       ...(next ? [{ kind: 'next' as NoteKind, words: next.text }] : []),
       ...linesOf(bet.notes, 'idea').map((words) => ({ kind: 'idea' as NoteKind, words })),

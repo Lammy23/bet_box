@@ -113,6 +113,11 @@ describe('ibeticould mcp', () => {
     expect(call('read_bet', { bet }).content[0].text).toContain('- step: read the auth middleware')
   })
 
+  it('takes a side task as a btw line', async () => {
+    expect(call('note', { bet, kind: 'btw', text: 'the readme has a dead link' }).isError).toBe(false)
+    expect((await store()).getState().bets.get(bet)!.notes).toContain('\n- btw: the readme has a dead link\n')
+  })
+
   it("will not write to the person's own bets", async () => {
     const opened = await store()
     const mine = await opened.addBet({ text: 'Read chapter 3', allocated: duration({ minutes: 25 }), startedAt: new Date(), pausedTotal: 0, pauseCount: 0, attempt: 1 })

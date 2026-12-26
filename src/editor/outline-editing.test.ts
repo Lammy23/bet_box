@@ -53,6 +53,7 @@ describe('keyword completion', () => {
     expect(keywordCompletion(v('- q'))?.kind).toBe('question')
     expect(keywordCompletion(v('- d'))?.kind).toBe('decision')
     expect(keywordCompletion(v('- w'))?.rest).toBe('in: ')
+    expect(keywordCompletion(v('- b'))?.rest).toBe('tw: ')
   })
 
   it('anywhere else Tab is left to indent', () => {
