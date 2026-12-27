@@ -57,7 +57,7 @@ export const KEYWORD_HELP: ReadonlyMap<NoteKind, string> = new Map([
   ['decision', 'What you chose, so you do not argue it again.'],
   ['learned', "A lesson. On a project's bet, you can keep it in the project's notes."],
   ['win', 'Something that went well. Shown again when the bet ends.'],
-  ['btw', 'A side task, not part of this bet. Offered to the pool when the bet ends.'],
+  ['btw', 'A side task, not part of this bet. It stays in the notes.'],
 ])
 
 const start = (value: Edit) => Math.min(value.anchor, value.head)

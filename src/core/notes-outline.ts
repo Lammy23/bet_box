@@ -386,6 +386,22 @@ export function nextBetIn(text: string | null | undefined): { text: string; esti
 }
 
 /**
+ * Lines the notes have for the pool: open TODOs and questions, the `next:`
+ * line when no project is there to hold it, and ideas. A `btw:` line has
+ * nothing to do with the bet, so it stays in the notes.
+ */
+export function linesForPool(text: string | null | undefined, hasProject: boolean): { kind: NoteKind; words: string }[] {
+  const of = (kind: NoteKind) => linesOf(text, kind).map((words) => ({ kind, words }))
+  const next = hasProject ? null : nextBetIn(text)
+  return [
+    ...openTodos(text).map((words) => ({ kind: 'todo' as const, words })),
+    ...of('question'),
+    ...(next ? [{ kind: 'next' as const, words: next.text }] : []),
+    ...of('idea'),
+  ]
+}
+
+/**
  * The notes with each lesson added as a `learned:` line at the end of their
  * "Learned" section, which starts at the end when there is none.
  */
