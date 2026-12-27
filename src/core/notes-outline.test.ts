@@ -215,6 +215,9 @@ it('a next line proposes the next bet, with its estimate when it ends in one', (
   expect(nextBetIn('- next: first\n- next: second in 20m')?.text, 'the last one wins').toBe('second')
   expect(nextBetIn('- [x] next: done already'), 'a ticked one is spent').toBeNull()
   expect(nextBetIn('- step: no next here')).toBeNull()
+  expect(nextBetIn('- next: tidy up in 30'), 'a plain number is still minutes here').toEqual({ text: 'tidy up', estimate: duration({ minutes: 30 }) })
+  expect(nextBetIn('- next: write it in half an hour')).toEqual({ text: 'write it', estimate: duration({ minutes: 30 }) })
+  expect(nextBetIn('- next: write it in 1.5 hours')).toEqual({ text: 'write it', estimate: duration({ minutes: 90 }) })
 })
 
 it('lessons join the Learned section, which starts at the end when there is none', () => {

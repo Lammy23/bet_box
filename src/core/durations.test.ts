@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatClock, formatDelta, formatRemaining, formatShort, parseDuration } from './durations.ts'
+import { formatClock, formatDelta, formatRemaining, formatShort, parseDuration, readTrailingTime } from './durations.ts'
 import { duration } from './time.ts'
 
 // The cases of test/bets/domain/durations_test.dart, with the same inputs and the same expected values.
@@ -57,5 +57,34 @@ describe('formatting', () => {
     expect(formatDelta(duration({ minutes: 40 }), duration({ minutes: 45 }))).toBe('-5m')
     expect(formatDelta(duration({ minutes: 45, seconds: 20 }), duration({ minutes: 45 }))).toBe('on time')
     expect(formatDelta(duration({ hours: 2 }), duration({ minutes: 45 }))).toBe('+1h 15m')
+  })
+})
+
+describe('readTrailingTime', () => {
+  const read = (typed: string) => {
+    const found = readTrailingTime(typed)
+    return found && [formatShort(found.time), found.words]
+  }
+
+  it.each([
+    ['beat hackent tutorial in 15 mins', '15m', 'beat hackent tutorial'],
+    ['write the parser in 1h30', '1h 30m', 'write the parser'],
+    ['write it in 1.5 hours', '1h 30m', 'write it'],
+    ['log in in 5m', '5m', 'log in'],
+    ['write it in an hour', '1h', 'write it'],
+    ['write it in half an hour', '30m', 'write it'],
+    ['Write It IN 15 M ', '15m', 'Write It'],
+    ['write it in Half An Hour', '30m', 'write it'],
+    ['write it in 15 min', '15m', 'write it'],
+  ])('%s', (typed, time, words) => {
+    expect(read(typed)).toEqual([time, words])
+  })
+
+  it.each(['fix the bug in 2', 'translate it in 2 languages', 'explain it in 5 minutes to Sam', 'in 15 mins', 'write it in 15 mi', 'meet in 1:30', 'write it in 0m', 'sleep 15m', ''])('reads no time in "%s"', (typed) => {
+    expect(readTrailingTime(typed)).toBeNull()
+  })
+
+  it('gives the phrase as it was typed', () => {
+    expect(readTrailingTime('write it  In  15 Mins')?.phrase).toBe('In  15 Mins')
   })
 })

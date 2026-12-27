@@ -52,6 +52,31 @@ export function parseDuration(input: string): Duration | null {
   return rounded > 0 ? rounded * SECOND : null
 }
 
+export interface TrailingTime {
+  /** The sentence without the time. */
+  words: string
+  time: Duration
+  /** The time as typed, with its "in": "in 15 mins". */
+  phrase: string
+}
+
+// The last "in" of a sentence, with words before it.
+const TRAILING = /^(.*\S)\s+(in\s+(.+))$/i
+
+/**
+ * The time a sentence ends with, as in "write the parser in 1h30". The
+ * length needs a unit, so "fix the bug in 2" has no time in it.
+ */
+export function readTrailingTime(input: string): TrailingTime | null {
+  const match = TRAILING.exec(input.trim())
+  if (!match) return null
+  const [, words, phrase, tail] = match
+  const said = tail.toLowerCase().replace(/\s+/g, ' ')
+  const length = said === 'an hour' ? '1h' : said === 'half an hour' ? '30m' : /[a-z]/.test(said) ? said : null
+  const time = length === null ? null : parseDuration(length)
+  return time === null ? null : { words, time, phrase }
+}
+
 function split(length: Duration): { h: number; m: number; s: number } {
   const total = Math.abs(inSeconds(length))
   return { h: Math.floor(total / 3600), m: Math.floor((total % 3600) / 60), s: total % 60 }

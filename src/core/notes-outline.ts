@@ -1,4 +1,4 @@
-import { parseDuration } from './durations.ts'
+import { parseDuration, readTrailingTime } from './durations.ts'
 import type { Duration } from './time.ts'
 
 /**
@@ -366,8 +366,8 @@ export function linesOf(text: string | null | undefined, kind: NoteKind): string
     .map((line) => line.body.trim())
 }
 
-// An estimate at the end of a `next:` line: "write the tests in 30m".
-const TRAILING_ESTIMATE = /^(.*\S)\s+in\s+(\d[\dhms ]*)$/i
+// A `next:` line may also end in a plain number of minutes: "tidy up in 30".
+const TRAILING_MINUTES = /^(.*\S)\s+in\s+(\d+)$/i
 
 /**
  * The bet a `next:` line proposes, from the last one in the text: its
@@ -377,7 +377,9 @@ export function nextBetIn(text: string | null | undefined): { text: string; esti
   const lines = linesOf(text, 'next')
   if (lines.length === 0) return null
   const words = lines[lines.length - 1]
-  const match = TRAILING_ESTIMATE.exec(words)
+  const timed = readTrailingTime(words)
+  if (timed) return { text: timed.words, estimate: timed.time }
+  const match = TRAILING_MINUTES.exec(words)
   const estimate = match ? parseDuration(match[2]) : null
   if (!match || estimate === null) return { text: words, estimate: null }
   return { text: match[1], estimate }
