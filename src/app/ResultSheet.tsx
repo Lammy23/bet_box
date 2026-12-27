@@ -1,7 +1,7 @@
 import { useId, useMemo, useState } from 'react'
 import { type Bet, hasNotes } from '../core/bet.ts'
 import { formatDelta, formatShort } from '../core/durations.ts'
-import { describeSummary, kindWord, linesOf, nextBetIn, type NoteKind, openTodos, summariseNotes, summaryIsEmpty, withLearned } from '../core/notes-outline.ts'
+import { describeSummary, kindWord, linesForPool, linesOf, nextBetIn, type NoteKind, summariseNotes, summaryIsEmpty, withLearned } from '../core/notes-outline.ts'
 import { makePoolItem } from '../core/pool-item.ts'
 import { withNextBet, withNotes } from '../core/project.ts'
 import { BusyButton } from '../lammy-kit/BusyButton.tsx'
@@ -62,18 +62,9 @@ export function ResultSheet({ bet, onClose }: { bet: Bet; onClose: () => void })
   const project = bet.projectId === undefined ? undefined : vault.projects.get(bet.projectId)
   const max = vault.settings.maxBet
 
-  // Lines the notes have for the pool: open TODOs, side tasks (btw) and questions, ticked to begin
-  // with, and ideas, left for the person to choose. Without a project to hold it, the next bet goes there too.
-  const forPool = useMemo(() => {
-    const next = bet.projectId === undefined ? nextBetIn(bet.notes) : null
-    return [
-      ...openTodos(bet.notes).map((words) => ({ kind: 'todo' as NoteKind, words })),
-      ...linesOf(bet.notes, 'btw').map((words) => ({ kind: 'btw' as NoteKind, words })),
-      ...linesOf(bet.notes, 'question').map((words) => ({ kind: 'question' as NoteKind, words })),
-      ...(next ? [{ kind: 'next' as NoteKind, words: next.text }] : []),
-      ...linesOf(bet.notes, 'idea').map((words) => ({ kind: 'idea' as NoteKind, words })),
-    ].map((line, index) => ({ ...line, key: `${index}-${line.words}` }))
-  }, [bet.notes, bet.projectId])
+  // Lines the notes have for the pool, ticked to begin with, except ideas, left for the person to
+  // choose. Without a project to hold it, the next bet goes there too.
+  const forPool = useMemo(() => linesForPool(bet.notes, bet.projectId !== undefined).map((line, index) => ({ ...line, key: `${index}-${line.words}` })), [bet.notes, bet.projectId])
   const learned = useMemo(() => (bet.projectId === undefined ? [] : linesOf(bet.notes, 'learned')).map((words, index) => ({ words, key: `${index}-${words}` })), [bet.notes, bet.projectId])
   const wins = useMemo(() => linesOf(bet.notes, 'win'), [bet.notes])
   const proposed = useMemo(() => (bet.projectId === undefined ? null : nextBetIn(bet.notes)), [bet.notes, bet.projectId])

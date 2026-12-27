@@ -2,6 +2,7 @@ import { expect, it } from 'vitest'
 import {
   describeSummary,
   kindWord,
+  linesForPool,
   linesOf,
   nextBetIn,
   notesPeek,
@@ -206,6 +207,23 @@ it('btw marks a side task, apart from the bet', () => {
   expect(openTodos(notes), "a side task is not one of the bet's TODOs").toEqual([])
   expect(describeSummary(summariseNotes(notes))).toBe('2 btw')
   expect(summaryIsEmpty(summariseNotes(notes))).toBe(false)
+})
+
+it('a side task is not offered to the pool', () => {
+  expect(linesForPool('- btw: use the bathroom', false)).toEqual([])
+  expect(linesForPool('- btw: use the bathroom\n- TODO: write it up', false)).toEqual([{ kind: 'todo', words: 'write it up' }])
+})
+
+it('offers the pool TODOs, questions, the next bet and ideas, in that order', () => {
+  const notes = '- idea: a dark mode\n- next: ship it in 30m\n- question: why?\n- TODO: write it up'
+  const offered = [
+    { kind: 'todo', words: 'write it up' },
+    { kind: 'question', words: 'why?' },
+    { kind: 'next', words: 'ship it' },
+    { kind: 'idea', words: 'a dark mode' },
+  ]
+  expect(linesForPool(notes, false)).toEqual(offered)
+  expect(linesForPool(notes, true), 'a project holds the next bet itself').toEqual(offered.filter((line) => line.kind !== 'next'))
 })
 
 it('a next line proposes the next bet, with its estimate when it ends in one', () => {
