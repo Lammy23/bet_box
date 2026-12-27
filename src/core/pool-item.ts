@@ -1,4 +1,3 @@
-import { type TicketKind, ticketKindFromName } from './bet.ts'
 import { between, type Duration, readDate, readInt, readText, writeDate } from './time.ts'
 
 /**
@@ -8,7 +7,7 @@ import { between, type Duration, readDate, readInt, readText, writeDate } from '
  * counts. A line that goes untouched for a while fades out of the usual
  * view but is never deleted by the program.
  *
- * A line with a project and a kind is a ticket. It may have a description.
+ * A line may belong to a project, and may have a description.
  */
 export interface PoolItem {
   id?: string
@@ -17,8 +16,7 @@ export interface PoolItem {
   /** The last time the line was added, edited or looked at on purpose. */
   touchedAt: Date
   projectId?: string
-  kind?: TicketKind
-  /** What a ticket is about, at more length. In the file it is the body. */
+  /** What the line is about, at more length. In the file it is the body. */
   description?: string
   /** The bet now running on it. While that bet is live the line is hidden. */
   betId?: string
@@ -36,11 +34,6 @@ export function isFaded(item: PoolItem, now: Date, fadeAfter: Duration): boolean
   return between(item.touchedAt, now) > fadeAfter
 }
 
-/** A ticket is a pool line that belongs to a project and has a kind. */
-export function isTicket(item: PoolItem): boolean {
-  return item.projectId !== undefined && item.kind !== undefined
-}
-
 /** A pool line as a file's header gives it. `description` is the file's body, and is passed in with the rest. */
 export function poolItemFromJson(id: string, json: Record<string, unknown>): PoolItem {
   const createdAt = readDate(json.createdAt) ?? new Date()
@@ -54,8 +47,6 @@ export function poolItemFromJson(id: string, json: Record<string, unknown>): Poo
     const value = readText(json[key])
     if (value !== undefined) item[key] = value
   }
-  const kind = ticketKindFromName(json.kind)
-  if (kind) item.kind = kind
   const attempts = readInt(json.attempts)
   if (attempts > 0) item.attempts = attempts
   return item
@@ -68,7 +59,6 @@ export function poolItemToJson(item: PoolItem): Record<string, unknown> {
     touchedAt: writeDate(item.touchedAt),
   }
   if (item.projectId !== undefined) json.projectId = item.projectId
-  if (item.kind !== undefined) json.kind = item.kind
   if (item.betId !== undefined) json.betId = item.betId
   if (item.attempts !== undefined && item.attempts > 0) json.attempts = item.attempts
   if (item.lastBetId !== undefined) json.lastBetId = item.lastBetId

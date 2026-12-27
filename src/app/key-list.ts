@@ -99,7 +99,7 @@ export const KEY_SECTIONS: readonly KeySection[] = [
     title: 'Pool',
     rows: [
       { keys: ['Enter', 'B'], does: 'Bet on the line' },
-      { keys: ['E'], does: 'Edit the line: its words, project, kind and description' },
+      { keys: ['E'], does: 'Edit the line: its words, project and description' },
       { keys: ['X'], does: 'Delete the line, after asking' },
       { keys: ['Space'], does: 'Keep a faded line' },
     ],
@@ -109,14 +109,11 @@ export const KEY_SECTIONS: readonly KeySection[] = [
     title: 'Projects',
     rows: [
       { keys: ['Enter', 'B'], does: "Start the project's next bet, or set one" },
-      { keys: ['T'], does: 'Make a ticket on it' },
       { keys: ['E'], does: 'Edit the project and its next bet' },
       { keys: ['W'], does: 'Open its notes' },
       { keys: ['Space'], does: 'Park it, or bring a parked or done one back' },
       { keys: ['C'], does: 'Finish it, after asking what it produced' },
       { keys: ['X'], does: 'Delete the project, after asking' },
-      { keys: ['Enter', 'B'], does: 'On one of its tickets: bet on it' },
-      { keys: ['E', 'X'], does: 'On one of its tickets: edit it, or delete it after asking' },
     ],
   },
   {

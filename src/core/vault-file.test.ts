@@ -42,7 +42,6 @@ outcome: overtime
 actualSeconds: 2796
 attempt: 1
 projectId: i-bet-i-could
-ticketKind: feature
 artifact: "src/vault/import.ts"
 ---
 - step: read the export
@@ -58,7 +57,6 @@ text: "Overtime colour is too close to the gold"
 createdAt: 2026-11-15T10:15:00.000Z
 touchedAt: 2026-11-15T10:15:00.000Z
 projectId: i-bet-i-could
-kind: bug
 ---
 Seen on a live card in the brand theme.
 The clock should read as overtime at a glance.
@@ -97,7 +95,6 @@ describe('a bet\'s file', () => {
     expect(bet.outcome).toBe('overtime')
     expect(bet.actual).toBe(duration({ seconds: 2796 }))
     expect(bet.projectId).toBe('i-bet-i-could')
-    expect(bet.ticketKind).toBe('feature')
     expect(bet.artifact).toBe('src/vault/import.ts')
     expect(bet.notes).toBe('- step: read the export\n  - problem: dates are strings\n    - solution: already UTC, parse and keep\n- learned: the old ids are worth keeping\n- next: write the import tests in 30m')
     expect(writeBetFile(bet)).toBe(BET_FILE)
@@ -181,7 +178,7 @@ describe('a project\'s file', () => {
 })
 
 describe('a pool line\'s file', () => {
-  it('reads the ticket the plan draws, and writes it back letter for letter', () => {
+  it('reads the file the plan draws, and writes it back letter for letter', () => {
     const item = value(readPoolFile('pool/x.md', POOL_FILE))
     expect(item).toEqual({
       id: 'p-20261115-101500',
@@ -189,15 +186,14 @@ describe('a pool line\'s file', () => {
       createdAt: new Date('2026-11-15T10:15:00.000Z'),
       touchedAt: new Date('2026-11-15T10:15:00.000Z'),
       projectId: 'i-bet-i-could',
-      kind: 'bug',
       description: 'Seen on a live card in the brand theme.\nThe clock should read as overtime at a glance.',
     })
     expect(writePoolFile(item)).toBe(POOL_FILE)
   })
 
-  it('comes back the same with everything a ticket can carry', () => {
-    const ticket: PoolItem = { ...makePoolItem({ id: 'i', text: 'Fix it', createdAt: t0 }), projectId: 'p', kind: 'task', betId: 'b9', attempts: 2, lastBetId: 'b8' }
-    expect(value(readPoolFile('x.md', writePoolFile(ticket)))).toEqual(ticket)
+  it('comes back the same with everything a line can carry', () => {
+    const line: PoolItem = { ...makePoolItem({ id: 'i', text: 'Fix it', createdAt: t0 }), projectId: 'p', betId: 'b9', attempts: 2, lastBetId: 'b8' }
+    expect(value(readPoolFile('x.md', writePoolFile(line)))).toEqual(line)
   })
 
   it('takes a file with no header as a pool line: first line the text, the rest the description, the dates the file\'s', () => {

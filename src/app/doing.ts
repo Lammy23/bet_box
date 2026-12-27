@@ -12,7 +12,7 @@ import type { VaultState, VaultStore } from '../vault/store.ts'
  * src/core; these apply them to the files and give back what was written.
  */
 
-/** Start a bet now. One made from a pool line carries the line's project, kind and notes, and hides the line while it runs. */
+/** Start a bet now. One made from a pool line carries the line's project and notes, and hides the line while it runs. */
 export function startBetNow(store: VaultStore, start: { text: string; allocated: Duration; projectId?: string; from?: PoolItem }): Promise<Bet> {
   const now = new Date()
   if (!start.from) return store.addBet(startBet({ text: start.text, allocated: start.allocated, now, projectId: start.projectId }))
@@ -46,7 +46,7 @@ export function giveUpNow(store: VaultStore, id: string): Promise<Bet | undefine
 
 /**
  * Bet again on a bet that was given up: the next attempt, with its notes. A
- * bet made on a ticket is tried again on the ticket, which holds the count
+ * bet made on a pool line is tried again on the line, which holds the count
  * of attempts and is hidden again while the new bet runs.
  */
 export function retryNow(store: VaultStore, previous: Bet, allocated?: Duration): Promise<Bet> {

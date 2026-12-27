@@ -1,6 +1,6 @@
 import { type Bet, hasNotes, isActive } from './bet.ts'
 import { startBet } from './bet-machine.ts'
-import { isTicket, type PoolItem } from './pool-item.ts'
+import type { PoolItem } from './pool-item.ts'
 import type { Duration } from './time.ts'
 
 /**
@@ -50,27 +50,22 @@ export function openPool(pool: Iterable<PoolItem>, bets: ReadonlyMap<string, Bet
   return [...pool].filter((item) => poolStanding(item, bets) === 'open')
 }
 
-/** A project's open tickets: its pool lines that have a kind and can be bet on now. */
-export function openTickets(projectId: string, pool: Iterable<PoolItem>, bets: ReadonlyMap<string, Bet>): PoolItem[] {
-  return openPool(pool, bets).filter((item) => item.projectId === projectId && isTicket(item))
-}
-
 /** Which attempt the next bet on a line would be: 1, or one more than the bets on it that were given up. */
 export function attemptOf(item: PoolItem): number {
   return (item.attempts ?? 0) + 1
 }
 
-/** The heading a ticket's description sits under at the top of its bet's scratchpad. */
-export const TICKET_HEADING = '## Ticket'
+/** The heading a line's description sits under at the top of its bet's scratchpad. */
+export const ABOUT_HEADING = '## About'
 
 /**
- * The bet made on a pool line. It carries the line's text, project and
- * kind. Its scratchpad starts with the notes of the last attempt when there
- * was one, or else with the line's description under a "Ticket" heading.
+ * The bet made on a pool line. It carries the line's text and project.
+ * Its scratchpad starts with the notes of the last attempt when there
+ * was one, or else with the line's description under an "About" heading.
  */
 export function betOnPoolItem(item: PoolItem, allocated: Duration, now: Date, lastAttempt?: Bet): Bet {
   const description = (item.description ?? '').trim()
-  const notes = lastAttempt && hasNotes(lastAttempt) ? lastAttempt.notes : description === '' ? undefined : `${TICKET_HEADING}\n${description}\n`
+  const notes = lastAttempt && hasNotes(lastAttempt) ? lastAttempt.notes : description === '' ? undefined : `${ABOUT_HEADING}\n${description}\n`
   const bet = startBet({
     text: item.text,
     allocated,
@@ -81,7 +76,6 @@ export function betOnPoolItem(item: PoolItem, allocated: Duration, now: Date, la
     notes,
   })
   if (item.id !== undefined) bet.poolId = item.id
-  if (item.kind !== undefined) bet.ticketKind = item.kind
   return bet
 }
 

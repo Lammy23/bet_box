@@ -3,8 +3,6 @@ import type { Bet } from '../core/bet.ts'
 import { formatShort } from '../core/durations.ts'
 import { ledgerStats, ownBets } from '../core/ledger-stats.ts'
 import { notesPeek } from '../core/notes-outline.ts'
-import type { PoolItem } from '../core/pool-item.ts'
-import { attemptOf, openTickets } from '../core/pool-standing.ts'
 import { canGoLive, finishProject, hasNextBet, makeProject, parkProject, type Project, reopenProject, unparkProject, withNextBet } from '../core/project.ts'
 import { IconButton } from '../lammy-kit/icons.tsx'
 import { finishedBets, projectsIn } from '../vault/store.ts'
@@ -15,7 +13,6 @@ import { EstimateField, readEstimate } from './fields.tsx'
 import { isTyping } from './keys.ts'
 import { dayTitle } from './LedgerPage.tsx'
 import { Inline } from './text.tsx'
-import { KIND_WORDS, LineForm } from './TicketForm.tsx'
 
 /** Make a project, or change one: its name, what done looks like, and its one next bet. */
 function ProjectForm({ project, onClose }: { project: Project | null; onClose: () => void }) {
@@ -84,12 +81,11 @@ function ProjectForm({ project, onClose }: { project: Project | null; onClose: (
   )
 }
 
-/** Finish a project: what it produced, in a line. Tickets still open stay in the pool, and it says how many. */
+/** Finish a project: what it produced, in a line. */
 function FinishProject({ project, onClose }: { project: Project; onClose: () => void }) {
-  const { store, vault } = useUi()
+  const { store } = useUi()
   const id = useId()
   const [closing, setClosing] = useState('')
-  const open = openTickets(project.id!, vault.pool.values(), vault.bets).length
   const finish = async () => {
     await store.changeProject(project.id!, (current) => finishProject(current, closing, new Date()))
     onClose()
@@ -109,7 +105,7 @@ function FinishProject({ project, onClose }: { project: Project; onClose: () => 
           <input name="closing" autoComplete="off" data-autofocus placeholder="A link or a note, if you like" value={closing} onChange={(event) => setClosing(event.target.value)} />
         </label>
         <p className="soft">
-          {open === 0 ? 'It folds away under Done with its bets, and can be brought back.' : `${open === 1 ? 'One ticket is' : `${open} tickets are`} still open on it. ${open === 1 ? 'It stays' : 'They stay'} in the pool.`}
+          It folds away under Done with its bets, and can be brought back.
         </p>
         <div className="actions">
           <button type="button" className="btn" onClick={onClose}>
@@ -159,14 +155,12 @@ function DoneSummary({ project, bets }: { project: Project; bets: readonly Bet[]
 
 /**
  * Projects: goals too big for one bet. A project is never broken down up
- * front. It holds one next bet at a time, notes for its whole life, and the
- * tickets still open on it. Only a few are live at once. The rest are
- * parked out of sight, or done.
+ * front. It holds one next bet at a time and notes for its whole life. Only a
+ * few are live at once. The rest are parked out of sight, or done.
  *
- * On a project, Enter or B starts its next bet, T makes a ticket on it, E
- * edits it, W opens its notes, Space parks it or brings it back, C finishes
- * it after asking, and X deletes it after asking. On a ticket, Enter or B
- * bets on it, E edits it and X deletes it after asking.
+ * On a project, Enter or B starts its next bet, E edits it, W opens its
+ * notes, Space parks it or brings it back, C finishes it after asking, and X
+ * deletes it after asking.
  */
 export function ProjectsPage() {
   const ui = useUi()
@@ -174,8 +168,6 @@ export function ProjectsPage() {
   const [form, setForm] = useState<{ project: Project | null } | null>(null)
   const [deleting, setDeleting] = useState<Project | null>(null)
   const [finishing, setFinishing] = useState<Project | null>(null)
-  const [ticket, setTicket] = useState<{ item: PoolItem | null; projectId?: string } | null>(null)
-  const [dropping, setDropping] = useState<PoolItem | null>(null)
   const [showParked, setShowParked] = useState(false)
   const [showDone, setShowDone] = useState(false)
   const live = projectsIn(vault, 'live')
@@ -196,38 +188,12 @@ export function ProjectsPage() {
     void store.changeProject(project.id!, (current) => (current.state === 'done' ? reopenProject(current) : current.state === 'parked' ? unparkProject(current) : parkProject(current)))
   }
 
-  const ticketRow = (item: PoolItem) => {
-    const onKey = (event: KeyboardEvent<HTMLLIElement>) => {
-      if (event.target !== event.currentTarget || event.ctrlKey || event.metaKey || event.altKey || isTyping(event.target)) return
-      const key = event.key.toLowerCase()
-      if (event.key === 'Enter' || key === 'b') ui.startFrom({ kind: 'pool', item })
-      else if (key === 'e') setTicket({ item })
-      else if (key === 'x') setDropping(item)
-      else if (event.key === 'Escape') event.currentTarget.blur()
-      else return
-      event.preventDefault()
-    }
-    const about = [item.kind ? KIND_WORDS[item.kind] : '', (item.attempts ?? 0) > 0 ? `attempt ${attemptOf(item)}` : ''].filter((part) => part !== '').join(', ')
-    return (
-      <li key={item.id} className="line ticket" data-row tabIndex={0} onKeyDown={onKey}>
-        <span className="line-text selectable">
-          <Inline text={item.text} />
-          {about !== '' && <span className="line-about soft">{about}</span>}
-        </span>
-        <IconButton icon="start" label="Bet on it" keys="B" className="btn-quiet" tabIndex={-1} onClick={() => ui.startFrom({ kind: 'pool', item })} />
-        <IconButton icon="edit" label="Edit" keys="E" className="btn-quiet" tabIndex={-1} onClick={() => setTicket({ item })} />
-        <IconButton icon="delete" label="Delete" keys="X" className="btn-quiet" tabIndex={-1} onClick={() => setDropping(item)} />
-      </li>
-    )
-  }
-
   const card = (project: Project) => {
     const isDone = project.state === 'done'
     const onKey = (event: KeyboardEvent<HTMLLIElement>) => {
       if (event.target !== event.currentTarget || event.ctrlKey || event.metaKey || event.altKey || isTyping(event.target)) return
       const key = event.key.toLowerCase()
       if ((event.key === 'Enter' || key === 'b') && !isDone) bet(project)
-      else if (key === 't' && !isDone) setTicket({ item: null, projectId: project.id })
       else if (key === 'c' && !isDone) setFinishing(project)
       else if (key === 'e') setForm({ project })
       else if (key === 'w') ui.openNotes(project.id!)
@@ -238,7 +204,6 @@ export function ProjectsPage() {
       event.preventDefault()
     }
     const peek = notesPeek(project.notes)
-    const tickets = isDone ? [] : openTickets(project.id!, vault.pool.values(), vault.bets).sort((a, b) => b.touchedAt.getTime() - a.touchedAt.getTime())
     return (
       <li key={project.id} className="card project" data-row tabIndex={0} data-state={project.state} onKeyDown={onKey}>
         <div className="card-head">
@@ -264,16 +229,10 @@ export function ProjectsPage() {
           </p>
         )}
         {peek !== '' && <p className="card-about soft">Notes: {peek}</p>}
-        {tickets.length > 0 && (
-          <ul className="rows tickets" aria-label={`Open tickets on ${project.name}`}>
-            {tickets.map(ticketRow)}
-          </ul>
-        )}
         <div className="card-actions">
           {project.state === 'live' && (
             <IconButton icon={hasNextBet(project) ? 'start' : 'bet'} label={hasNextBet(project) ? 'Start the next bet' : 'Set the next bet'} keys="B" tabIndex={-1} onClick={() => bet(project)} />
           )}
-          {!isDone && <IconButton icon="ticket" label="New ticket" keys="T" className="btn-quiet" tabIndex={-1} onClick={() => setTicket({ item: null, projectId: project.id })} />}
           <IconButton icon="notes" label="Open its notes" keys="W" className="btn-quiet" tabIndex={-1} onClick={() => ui.openNotes(project.id!)} />
           <IconButton icon="edit" label="Edit" keys="E" className="btn-quiet" tabIndex={-1} onClick={() => setForm({ project })} />
           <IconButton icon={project.state === 'live' ? 'park' : 'bringBack'} label={project.state === 'live' ? 'Park it' : 'Bring it back'} keys="Space" className="btn-quiet" tabIndex={-1} onClick={() => togglePark(project)} />
@@ -317,7 +276,6 @@ export function ProjectsPage() {
 
       {form && <ProjectForm project={form.project} onClose={() => setForm(null)} />}
       {finishing && <FinishProject project={finishing} onClose={() => setFinishing(null)} />}
-      {ticket && <LineForm item={ticket.item} projectId={ticket.projectId} onClose={() => setTicket(null)} />}
       {deleting && (
         <Confirm
           title={`Delete ${deleting.name}?`}
@@ -331,23 +289,6 @@ export function ProjectsPage() {
         >
           <p>The project, its next bet and its notes go to the Recycle Bin. Bets already made stay in the ledger.</p>
           <p className="soft">To put it out of sight and keep it, park it.</p>
-        </Confirm>
-      )}
-      {dropping && (
-        <Confirm
-          title="Delete this ticket?"
-          action="Delete"
-          danger
-          onCancel={() => setDropping(null)}
-          onConfirm={async () => {
-            await store.removePoolItem(dropping.id!)
-            setDropping(null)
-          }}
-        >
-          <p className="selectable">
-            <Inline text={dropping.text} />
-          </p>
-          <p className="soft">It goes to the Recycle Bin.</p>
         </Confirm>
       )}
     </main>

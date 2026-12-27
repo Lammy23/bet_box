@@ -15,14 +15,6 @@ export function betOutcomeFromName(name: unknown): BetOutcome | undefined {
   return BET_OUTCOMES.find((outcome) => outcome === name)
 }
 
-/** What a ticket is: the kind a pool line with a project carries, and the bet made on it. */
-export const TICKET_KINDS = ['task', 'feature', 'bug'] as const
-export type TicketKind = (typeof TICKET_KINDS)[number]
-
-export function ticketKindFromName(name: unknown): TicketKind | undefined {
-  return TICKET_KINDS.find((kind) => kind === name)
-}
-
 /**
  * A single "I bet I could ⟨text⟩ in ⟨allocated⟩".
  *
@@ -55,8 +47,6 @@ export interface Bet {
   artifact?: string
   /** The scratchpad written while the bet ran. Kept whatever the outcome. */
   notes?: string
-  /** The kind of the ticket it was bet from. */
-  ticketKind?: TicketKind
   /** The pool line it was bet from. */
   poolId?: string
   /** Set when an agent runs the bet. A bet with no `by` is the person's own. */
@@ -135,8 +125,6 @@ export function betFromJson(id: string, json: Record<string, unknown>): Bet {
     const value = readText(json[key])
     if (value !== undefined) bet[key] = value
   }
-  const ticketKind = ticketKindFromName(json.ticketKind)
-  if (ticketKind) bet.ticketKind = ticketKind
   if (json.by === 'agent') bet.by = 'agent'
   return bet
 }
@@ -156,7 +144,7 @@ export function betToJson(bet: Bet): Record<string, unknown> {
   if (bet.finishedAt) json.finishedAt = writeDate(bet.finishedAt)
   if (bet.outcome) json.outcome = bet.outcome
   if (bet.actual !== undefined) json.actualSeconds = inSeconds(bet.actual)
-  for (const key of ['previousBetId', 'projectId', 'ticketKind', 'poolId', 'by', 'agent', 'artifact', 'notes'] as const) {
+  for (const key of ['previousBetId', 'projectId', 'poolId', 'by', 'agent', 'artifact', 'notes'] as const) {
     if (bet[key] !== undefined) json[key] = bet[key]
   }
   return json

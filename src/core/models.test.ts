@@ -76,21 +76,20 @@ describe('PoolItem', () => {
     expect(item.touchedAt).toEqual(t0)
   })
 
-  it('round-trips the fields a ticket has', () => {
-    const ticket: PoolItem = {
+  it('round-trips every field a pool line has', () => {
+    const line: PoolItem = {
       id: 'i',
       text: 'Overtime colour is too close to the gold',
       createdAt: t0,
       touchedAt: t0,
       projectId: 'p',
-      kind: 'bug',
       description: 'Seen on a live card in the brand theme.',
       betId: 'b9',
       attempts: 2,
       lastBetId: 'b8',
     }
-    expect(poolItemFromJson('i', poolItemToJson(ticket))).toEqual(ticket)
-    expect(poolItemFromJson('i', { text: 'x', createdAt: writeDate(t0), kind: 'epic', attempts: 0 })).toEqual(makePoolItem({ id: 'i', text: 'x', createdAt: t0 }))
+    expect(poolItemFromJson('i', poolItemToJson(line))).toEqual(line)
+    expect(poolItemFromJson('i', { text: 'x', createdAt: writeDate(t0), attempts: 0 })).toEqual(makePoolItem({ id: 'i', text: 'x', createdAt: t0 }))
   })
 })
 

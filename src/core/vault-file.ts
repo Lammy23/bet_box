@@ -1,4 +1,4 @@
-import { type Bet, betFromJson, betToJson, BET_OUTCOMES, TICKET_KINDS } from './bet.ts'
+import { type Bet, betFromJson, betToJson, BET_OUTCOMES } from './bet.ts'
 import { type BetSettings, settingsFromJson, settingsToJson } from './bet-settings.ts'
 import { plainInline } from './notes-outline.ts'
 import { type PoolItem, poolItemFromJson, poolItemToJson } from './pool-item.ts'
@@ -176,7 +176,6 @@ const BET_KEYS = new Set([
   'attempt',
   'previousBetId',
   'projectId',
-  'ticketKind',
   'poolId',
   'by',
   'agent',
@@ -197,7 +196,6 @@ export function readBetFile(path: string, text: string): FileRead<Bet> {
     checkCount(header, 'attempt', 1)
     for (const key of ['startedAt', 'pausedAt', 'resumedAt', 'finishedAt']) checkDate(header, key)
     checkOneOf(header, 'outcome', BET_OUTCOMES)
-    checkOneOf(header, 'ticketKind', TICKET_KINDS)
     checkOneOf(header, 'by', ['agent'])
     const finished = header.values.get('finishedAt')
     const outcome = header.values.get('outcome')
@@ -229,7 +227,6 @@ export function writeBetFile(bet: Bet, extra: readonly string[] = []): string {
       ['attempt', json.attempt, 'plain'],
       ['previousBetId', json.previousBetId, 'plain'],
       ['projectId', json.projectId, 'plain'],
-      ['ticketKind', json.ticketKind, 'plain'],
       ['poolId', json.poolId, 'plain'],
       ['by', json.by, 'plain'],
       ['agent', json.agent, 'words'],
@@ -280,7 +277,7 @@ export function writeProjectFile(project: Project, extra: readonly string[] = []
   )
 }
 
-const POOL_KEYS = new Set(['id', 'text', 'createdAt', 'touchedAt', 'projectId', 'kind', 'betId', 'attempts', 'lastBetId'])
+const POOL_KEYS = new Set(['id', 'text', 'createdAt', 'touchedAt', 'projectId', 'betId', 'attempts', 'lastBetId'])
 
 /** What the folder says about a file, for one that says nothing about itself. */
 export interface FileDates {
@@ -302,7 +299,6 @@ export function readPoolFile(path: string, text: string, dates: FileDates = {}):
     const id = need(header, 'id')
     need(header, 'text')
     for (const key of ['createdAt', 'touchedAt']) checkDate(header, key)
-    checkOneOf(header, 'kind', TICKET_KINDS)
     checkCount(header, 'attempts', 0)
     const { json, extra } = record(header, POOL_KEYS, body, 'description')
     const item = poolItemFromJson(id, json)
@@ -340,7 +336,6 @@ export function writePoolFile(item: PoolItem, extra: readonly string[] = []): st
       ['createdAt', json.createdAt, 'plain'],
       ['touchedAt', json.touchedAt, 'plain'],
       ['projectId', json.projectId, 'plain'],
-      ['kind', json.kind, 'plain'],
       ['betId', json.betId, 'plain'],
       ['attempts', json.attempts, 'plain'],
       ['lastBetId', json.lastBetId, 'plain'],

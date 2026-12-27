@@ -77,7 +77,7 @@ export function sampleFiles(now: Date = new Date()): Record<string, string> {
   }
 
   const lines = [
-    makePoolItem({ id: 'p-sample-1', text: 'Overtime colour is too close to the gold', createdAt: ago(200), projectId: 'i-bet-i-could', kind: 'bug', description: 'Seen on a live card in the brand theme.\nThe clock should read as overtime at a glance.' }),
+    makePoolItem({ id: 'p-sample-1', text: 'Overtime colour is too close to the gold', createdAt: ago(200), projectId: 'i-bet-i-could', description: 'Seen on a live card in the brand theme.\nThe clock should read as overtime at a glance.' }),
     makePoolItem({ id: 'p-sample-2', text: 'Call the dentist', createdAt: daysAgo(2) }),
     makePoolItem({ id: 'p-sample-3', text: 'Sort the garage', createdAt: daysAgo(12) }),
     makePoolItem({ id: 'p-sample-4', text: 'Learn the NATO alphabet', createdAt: daysAgo(70) }),
