@@ -157,7 +157,7 @@ export function Composer({ ref }: { ref?: Ref<ComposerHandle> }) {
       else if (canStart) void start()
       else if (hasText) estimateRef.current?.focus()
     } else if (event.key === 'Escape') {
-      if (open && suggestions.length > 0) {
+      if (open && (suggestions.length > 0 || source === 'history')) {
         // The first Esc puts the suggestions away. The next one leaves the field.
         event.preventDefault()
         event.stopPropagation()
@@ -202,8 +202,8 @@ export function Composer({ ref }: { ref?: Ref<ComposerHandle> }) {
             const value = event.target.value
             const next = readTrailingTime(value)
             setText(value)
-            if (value === '') setDismissed(null)
-            else if (next && next.time !== dismissed) {
+            if (!next) setDismissed(null)
+            else if (next.time !== dismissed) {
               // A time newly typed replaces whatever the estimate held.
               setDismissed(null)
               setEstimate('')
