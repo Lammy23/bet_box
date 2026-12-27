@@ -1,7 +1,7 @@
 /*
  * The window and what stays put in it: the bar it is dragged by, and the one
  * part under the bar that scrolls. Sizes are the house rules', from
- * .skills/lammy-10k, and every colour is a token from styles.css.
+ * the lammy-10k skill, and every colour is a token from styles.css.
  */
 
 /* ---- the window: its bar, and the screen that has the rest of it ---------- */
