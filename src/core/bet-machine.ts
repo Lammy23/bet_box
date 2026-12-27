@@ -135,7 +135,6 @@ export function retryBet(previous: Bet, now: Date, allocated?: Duration): Bet {
     attempt: previous.attempt + 1,
     notes: previous.notes,
   })
-  if (previous.ticketKind !== undefined) bet.ticketKind = previous.ticketKind
   if (previous.poolId !== undefined) bet.poolId = previous.poolId
   return bet
 }

@@ -170,6 +170,13 @@ td.keys { white-space: nowrap; }
       <h2>Built so far</h2>
       <p>M0 to M7 landed on 15 November 2026. The newest is first. Where a “done when” needs your own data or your own hands, that part is listed as yours to try. M8 is not started.</p>
 
+      <h3>26 December 2026: tickets and the agent server removed</h3>
+      <dl class="rules">
+        <div><dt>What went</dt><dd>The agent server with its command line, handing a line over with <kbd>A</kbd> and approval, then tickets and their kinds (task, feature, bug). An old ticket is now a plain pool line with its project and description. Nothing was deleted from the vault, and old files keep the header lines the program no longer reads.</dd></div>
+        <div><dt>Why</dt><dd>Tickets and agents’ work are now kept in Multica, so bet_box no longer needs its own.</dd></div>
+        <div><dt>Since then</dt><dd>Where the entries below mention tickets or agents, they are history.</dd></div>
+      </dl>
+
       <h3>After M7: agents that listen for tickets</h3>
       <dl class="rules">
         <div><dt>Why</dt><dd>So that handing a ticket to an agent with <kbd>A</kbd> gets it taken at once, by an agent that is listening, without being told each time.</dd></div>

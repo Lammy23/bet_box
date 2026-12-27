@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { hasNotes, type Bet } from './bet.ts'
 import { finishBet, giveUpBet, startBet } from './bet-machine.ts'
-import { isTicket, makePoolItem, type PoolItem } from './pool-item.ts'
-import { betOnPoolItem, heldBy, openPool, openTickets, poolStanding, settlePoolItem } from './pool-standing.ts'
+import { makePoolItem, type PoolItem } from './pool-item.ts'
+import { betOnPoolItem, heldBy, openPool, poolStanding, settlePoolItem } from './pool-standing.ts'
 import { canGoLive, finishProject, liveProjects, makeProject, parkProject, projectFromJson, projectToJson, reopenProject, unparkProject, withNextBet } from './project.ts'
 import { after, duration } from './time.ts'
 
@@ -113,18 +113,14 @@ describe('where a pool line stands, given the bets', () => {
     expect(bet.poolId).toBe('i')
     expect(bet.attempt).toBe(1)
     expect(hasNotes(bet)).toBe(false)
-    expect('ticketKind' in bet).toBe(false)
     expect('projectId' in bet).toBe(false)
   })
 
-  it('a bet on a ticket carries its project and kind, and starts from its description', () => {
-    const ticket: PoolItem = { ...line, projectId: 'p', kind: 'bug', description: 'Seen on a live card.\nThe clock should read as overtime at a glance.\n' }
-    expect(isTicket(ticket)).toBe(true)
-    expect(isTicket(line)).toBe(false)
-    const bet = betOnPoolItem(ticket, minutes(25), at(5))
+  it('a bet on a line with a project and a description carries the project, and starts from the description', () => {
+    const described: PoolItem = { ...line, projectId: 'p', description: 'Seen on a live card.\nThe clock should read as overtime at a glance.\n' }
+    const bet = betOnPoolItem(described, minutes(25), at(5))
     expect(bet.projectId).toBe('p')
-    expect(bet.ticketKind).toBe('bug')
-    expect(bet.notes).toBe('## Ticket\nSeen on a live card.\nThe clock should read as overtime at a glance.\n')
+    expect(bet.notes).toBe('## About\nSeen on a live card.\nThe clock should read as overtime at a glance.\n')
   })
 
   it('the next bet on a line that was given up is attempt two and brings the notes along', () => {
@@ -135,13 +131,7 @@ describe('where a pool line stands, given the bets', () => {
     expect(again.previousBetId).toBe('b1')
     expect(again.notes).toBe('- problem: the ember is the accent')
     // With no notes from the last attempt, it starts from the description again.
-    expect(betOnPoolItem(back, minutes(30), at(20), giveUpBet(live, at(12))).notes).toBe('## Ticket\nSeen on a live card.\n')
-  })
-
-  it('a project lists its open tickets, and not plain lines or ones being worked', () => {
-    const ticket = (id: string, more: Partial<PoolItem> = {}): PoolItem => ({ ...makePoolItem({ id, text: id, createdAt: t0 }), projectId: 'p', kind: 'task', ...more })
-    const pool = [ticket('a'), ticket('b', { betId: 'b1' }), ticket('c', { projectId: 'q' }), makePoolItem({ id: 'd', text: 'plain', createdAt: t0, projectId: 'p' }), ticket('e', { kind: 'feature' })]
-    expect(openTickets('p', pool, betsOf(live)).map((item) => item.id)).toEqual(['a', 'e'])
+    expect(betOnPoolItem(back, minutes(30), at(20), giveUpBet(live, at(12))).notes).toBe('## About\nSeen on a live card.\n')
   })
 })
 

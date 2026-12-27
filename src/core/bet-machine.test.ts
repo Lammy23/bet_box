@@ -164,14 +164,12 @@ describe('json', () => {
     const bet: Bet = {
       ...startBet({ text: 'fix the colour', allocated: minutes(20), now: t0, projectId: 'p' }),
       id: 'b2',
-      ticketKind: 'bug',
       poolId: 'pool-1',
       by: 'agent',
       agent: 'Claude Code',
     }
     expect(betFromJson('b2', betToJson(bet))).toEqual(bet)
-    expect(betFromJson('b3', { text: 't', ticketKind: 'epic', by: 'someone' })).not.toHaveProperty('ticketKind')
-    expect(betFromJson('b3', { text: 't', ticketKind: 'epic', by: 'someone' })).not.toHaveProperty('by')
+    expect(betFromJson('b3', { text: 't', by: 'someone' })).not.toHaveProperty('by')
   })
 })
 

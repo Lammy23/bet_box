@@ -7,7 +7,7 @@ import { Confirm } from './Confirm.tsx'
 import { parkThought, useUi } from './doing.ts'
 import { isTyping } from './keys.ts'
 import { Inline } from './text.tsx'
-import { LineForm, lineAbout } from './TicketForm.tsx'
+import { LineForm, lineAbout } from './LineForm.tsx'
 
 /**
  * The pool: a menu, not a queue. One line for each thing you might bet on,
@@ -15,9 +15,9 @@ import { LineForm, lineAbout } from './TicketForm.tsx'
  * counts. Lines untouched for a while fold away under Faded and are still
  * found by the box that finds anything.
  *
- * A line with a project and a kind is a ticket, and says so under its
- * words. On a line, Enter or B bets on it, E edits it (its words, project,
- * kind and description), X deletes it after asking, and on a faded line
+ * A line on a project, or one tried before, says so under its words. On a
+ * line, Enter or B bets on it, E edits it (its words, project and
+ * description), X deletes it after asking, and on a faded line
  * Space keeps it.
  */
 export function PoolPage() {
