@@ -280,7 +280,7 @@ export function writeProjectFile(project: Project, extra: readonly string[] = []
   )
 }
 
-const POOL_KEYS = new Set(['id', 'text', 'createdAt', 'touchedAt', 'projectId', 'kind', 'assignedSeconds', 'addedBy', 'betId', 'attempts', 'lastBetId'])
+const POOL_KEYS = new Set(['id', 'text', 'createdAt', 'touchedAt', 'projectId', 'kind', 'betId', 'attempts', 'lastBetId'])
 
 /** What the folder says about a file, for one that says nothing about itself. */
 export interface FileDates {
@@ -303,8 +303,6 @@ export function readPoolFile(path: string, text: string, dates: FileDates = {}):
     need(header, 'text')
     for (const key of ['createdAt', 'touchedAt']) checkDate(header, key)
     checkOneOf(header, 'kind', TICKET_KINDS)
-    checkOneOf(header, 'addedBy', ['agent'])
-    checkCount(header, 'assignedSeconds', 1)
     checkCount(header, 'attempts', 0)
     const { json, extra } = record(header, POOL_KEYS, body, 'description')
     const item = poolItemFromJson(id, json)
@@ -343,8 +341,6 @@ export function writePoolFile(item: PoolItem, extra: readonly string[] = []): st
       ['touchedAt', json.touchedAt, 'plain'],
       ['projectId', json.projectId, 'plain'],
       ['kind', json.kind, 'plain'],
-      ['assignedSeconds', json.assignedSeconds, 'plain'],
-      ['addedBy', json.addedBy, 'plain'],
       ['betId', json.betId, 'plain'],
       ['attempts', json.attempts, 'plain'],
       ['lastBetId', json.lastBetId, 'plain'],

@@ -102,8 +102,6 @@ export const KEY_SECTIONS: readonly KeySection[] = [
       { keys: ['E'], does: 'Edit the line: its words, project, kind and description' },
       { keys: ['X'], does: 'Delete the line, after asking' },
       { keys: ['Space'], does: 'Keep a faded line' },
-      { keys: ['A'], does: 'On a ticket: hand it to an agent with a time, or take it back' },
-      { keys: ['Y'], does: 'On a line an agent proposed: approve it. X rejects it' },
     ],
   },
   {
@@ -112,16 +110,13 @@ export const KEY_SECTIONS: readonly KeySection[] = [
     rows: [
       { keys: ['Enter', 'B'], does: "Start the project's next bet, or set one" },
       { keys: ['T'], does: 'Make a ticket on it' },
-      { keys: ['Alt+A'], does: 'Making a ticket: hand it to an agent as it is made' },
       { keys: ['E'], does: 'Edit the project and its next bet' },
       { keys: ['W'], does: 'Open its notes' },
       { keys: ['Space'], does: 'Park it, or bring a parked or done one back' },
       { keys: ['C'], does: 'Finish it, after asking what it produced' },
       { keys: ['X'], does: 'Delete the project, after asking' },
       { keys: ['Enter', 'B'], does: 'On one of its tickets: bet on it' },
-      { keys: ['A'], does: 'On one of its tickets: hand it to an agent with a time, or take it back' },
       { keys: ['E', 'X'], does: 'On one of its tickets: edit it, or delete it after asking' },
-      { keys: ['Y'], does: 'On a ticket an agent proposed: approve it. X rejects it' },
     ],
   },
   {

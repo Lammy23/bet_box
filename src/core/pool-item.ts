@@ -1,5 +1,5 @@
 import { type TicketKind, ticketKindFromName } from './bet.ts'
-import { between, type Duration, inSeconds, readDate, readInt, readText, SECOND, writeDate } from './time.ts'
+import { between, type Duration, readDate, readInt, readText, writeDate } from './time.ts'
 
 /**
  * One line in the pool: something that could become a bet.
@@ -8,8 +8,7 @@ import { between, type Duration, inSeconds, readDate, readInt, readText, SECOND,
  * counts. A line that goes untouched for a while fades out of the usual
  * view but is never deleted by the program.
  *
- * A line with a project and a kind is a ticket. It may have a description,
- * and it may be handed to an agent with a time allotted.
+ * A line with a project and a kind is a ticket. It may have a description.
  */
 export interface PoolItem {
   id?: string
@@ -21,10 +20,6 @@ export interface PoolItem {
   kind?: TicketKind
   /** What a ticket is about, at more length. In the file it is the body. */
   description?: string
-  /** The time allotted when handing it to an agent. */
-  assigned?: Duration
-  /** Set on a line an agent added, until the person touches it. */
-  addedBy?: 'agent'
   /** The bet now running on it. While that bet is live the line is hidden. */
   betId?: string
   /** How many bets on it were given up. */
@@ -61,8 +56,6 @@ export function poolItemFromJson(id: string, json: Record<string, unknown>): Poo
   }
   const kind = ticketKindFromName(json.kind)
   if (kind) item.kind = kind
-  if (json.assignedSeconds !== undefined && json.assignedSeconds !== null) item.assigned = readInt(json.assignedSeconds) * SECOND
-  if (json.addedBy === 'agent') item.addedBy = 'agent'
   const attempts = readInt(json.attempts)
   if (attempts > 0) item.attempts = attempts
   return item
@@ -76,8 +69,6 @@ export function poolItemToJson(item: PoolItem): Record<string, unknown> {
   }
   if (item.projectId !== undefined) json.projectId = item.projectId
   if (item.kind !== undefined) json.kind = item.kind
-  if (item.assigned !== undefined) json.assignedSeconds = inSeconds(item.assigned)
-  if (item.addedBy !== undefined) json.addedBy = item.addedBy
   if (item.betId !== undefined) json.betId = item.betId
   if (item.attempts !== undefined && item.attempts > 0) json.attempts = item.attempts
   if (item.lastBetId !== undefined) json.lastBetId = item.lastBetId

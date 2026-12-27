@@ -196,7 +196,7 @@ describe('a pool line\'s file', () => {
   })
 
   it('comes back the same with everything a ticket can carry', () => {
-    const ticket: PoolItem = { ...makePoolItem({ id: 'i', text: 'Fix it', createdAt: t0 }), projectId: 'p', kind: 'task', assigned: minutes(25), addedBy: 'agent', betId: 'b9', attempts: 2, lastBetId: 'b8' }
+    const ticket: PoolItem = { ...makePoolItem({ id: 'i', text: 'Fix it', createdAt: t0 }), projectId: 'p', kind: 'task', betId: 'b9', attempts: 2, lastBetId: 'b8' }
     expect(value(readPoolFile('x.md', writePoolFile(ticket)))).toEqual(ticket)
   })
 
