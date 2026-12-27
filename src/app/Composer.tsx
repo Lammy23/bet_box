@@ -1,7 +1,7 @@
 import { useImperativeHandle, useMemo, useRef, useState, type KeyboardEvent, type Ref } from 'react'
 import { flushSync } from 'react-dom'
 import { type BetSuggestion, poolItemMatching, suggestBets, suggestFromPool } from '../core/bet-suggestions.ts'
-import { formatShort } from '../core/durations.ts'
+import { formatShort, readTrailingTime } from '../core/durations.ts'
 import type { PoolItem } from '../core/pool-item.ts'
 import { finishedBets, poolLines, projectsIn } from '../vault/store.ts'
 import { BusyButton } from '../lammy-kit/BusyButton.tsx'
@@ -33,7 +33,8 @@ interface Suggestion {
 /**
  * "I bet I could ⟨text⟩ in ⟨estimate⟩". It starts as one line, and shows
  * the estimate once there are words, and the project and Start once there
- * is an estimate. While typing, lines from the pool are suggested, and past
+ * is an estimate. A sentence that ends in a time, "in 15 mins", fills the
+ * estimate in by itself, and Esc gives those words back. While typing, lines from the pool are suggested, and past
  * bets on request, each with what it took last time. Tab goes from field to
  * field, and Enter starts the bet from any of them.
  */
@@ -49,6 +50,10 @@ export function Composer({ ref }: { ref?: Ref<ComposerHandle> }) {
   const [open, setOpen] = useState(false)
   const [picked, setPicked] = useState(-1)
   const [problem, setProblem] = useState<string | null>(null)
+  // A time Esc gave back to the words. It is not read again until the sentence says another one.
+  const [dismissed, setDismissed] = useState<number | null>(null)
+  // Whether the project and Start have shown for these words. They stay, so nothing jumps while typing.
+  const [stayed, setStayed] = useState(false)
   const textRef = useRef<HTMLInputElement>(null)
   const estimateRef = useRef<HTMLInputElement>(null)
   const starting = useRef(false)
@@ -57,33 +62,63 @@ export function Composer({ ref }: { ref?: Ref<ComposerHandle> }) {
 
   const projects = useMemo(() => projectsIn(vault, 'live'), [vault])
   const max = vault.settings.maxBet
-  const read = readEstimate(estimate, max)
+  const found = readTrailingTime(text)
+  // The time the words are giving the estimate, and the words without it.
+  const timed = found && found.time !== dismissed ? found : null
+  const words = timed ? timed.words : text
+  const shown = timed ? formatShort(timed.time) : estimate
+  const read = readEstimate(shown, max)
   const hasText = text.trim() !== ''
-  const showEstimate = hasText || estimate !== ''
-  const showRest = showEstimate && (read.length !== null || projectId !== null)
+  const showEstimate = hasText || shown !== ''
+  const showRest = showEstimate && (read.length !== null || projectId !== null || (stayed && hasText))
+  if (stayed !== (hasText && showRest)) setStayed(hasText && showRest)
 
   const suggestions = useMemo<Suggestion[]>(() => {
     if (!open) return []
-    if (source === 'history') return suggestBets(text, finishedBets(vault)).map((history) => ({ key: `h-${history.text}`, text: history.text, about: lastTime(history), history }))
-    return suggestFromPool(text, poolLines(vault), finishedBets(vault)).map((found) => ({
+    if (source === 'history') return suggestBets(words, finishedBets(vault)).map((history) => ({ key: `h-${history.text}`, text: history.text, about: lastTime(history), history }))
+    return suggestFromPool(words, poolLines(vault), finishedBets(vault)).map((found) => ({
       key: `p-${found.item.id}`,
       text: found.text,
       about: found.history ? `From the pool, ${lastTime(found.history)}` : 'From the pool',
       from: found.item,
       history: found.history,
     }))
-  }, [open, source, text, vault])
+  }, [open, source, words, vault])
   const at = picked >= 0 && picked < suggestions.length ? picked : -1
 
+  /** Put the time back among the words, and empty the estimate. */
+  const giveBack = () => {
+    if (!timed) return
+    setDismissed(timed.time)
+    // The words changed back, which would bring up suggestions and put them in the way of the next Esc.
+    setOpen(false)
+    setPicked(-1)
+  }
+
+  /** The estimate field or a quick pick has the last word, so the time leaves the sentence. */
+  const setByHand = (value: string) => {
+    if (timed) {
+      setText(timed.words)
+      setDismissed(readTrailingTime(timed.words)?.time ?? null)
+    }
+    setEstimate(value)
+  }
+
   const take = (suggestion: Suggestion) => {
+    const own = readTrailingTime(suggestion.text)
+    // A time already typed stays, and then one in a pool line is left out.
+    const typed = timed !== null || estimate.trim() !== ''
+    const base = suggestion.from && own && typed ? own.words : suggestion.text
     // Every field shows at once, so the estimate can take the caret and the next key lands in it.
     flushSync(() => {
-      setText(suggestion.text)
+      setText(timed ? `${base} ${timed.phrase}` : base)
+      // A past bet keeps its words as they were saved, so no time is read from them.
+      setDismissed(!timed && !suggestion.from && own ? own.time : null)
       setFrom(suggestion.from ?? null)
       setOpen(false)
       setPicked(-1)
     })
-    if (suggestion.history && estimate.trim() === '') setEstimate(formatShort(Math.min(suggestion.history.lastAllocated, max)))
+    if (suggestion.history && !typed && !(suggestion.from && own)) setEstimate(formatShort(Math.min(suggestion.history.lastAllocated, max)))
     if (suggestion.from?.projectId !== undefined && projects.some((project) => project.id === suggestion.from!.projectId)) setProjectId(suggestion.from.projectId)
     estimateRef.current?.focus()
   }
@@ -95,12 +130,13 @@ export function Composer({ ref }: { ref?: Ref<ComposerHandle> }) {
     starting.current = true
     setProblem(null)
     try {
-      // A pool line typed out in full is used up just as one that was picked.
-      const line = from ?? poolItemMatching(text, poolLines(vault))
-      const bet = await startBetNow(store, { text, allocated: read.length, projectId: projectId ?? undefined, from: line ?? undefined })
+      // A pool line typed out in full is used up just as one that was picked, with its time or without.
+      const line = from ?? poolItemMatching(text, poolLines(vault)) ?? poolItemMatching(words, poolLines(vault))
+      const bet = await startBetNow(store, { text: words, allocated: read.length, projectId: projectId ?? undefined, from: line ?? undefined })
       setText('')
       setEstimate('')
       setFrom(null)
+      setDismissed(null)
       setOpen(false)
       ui.started(bet)
     } catch (failure) {
@@ -121,7 +157,7 @@ export function Composer({ ref }: { ref?: Ref<ComposerHandle> }) {
       else if (canStart) void start()
       else if (hasText) estimateRef.current?.focus()
     } else if (event.key === 'Escape') {
-      if (open && suggestions.length > 0) {
+      if (open && (suggestions.length > 0 || source === 'history')) {
         // The first Esc puts the suggestions away. The next one leaves the field.
         event.preventDefault()
         event.stopPropagation()
@@ -145,6 +181,13 @@ export function Composer({ ref }: { ref?: Ref<ComposerHandle> }) {
         event.preventDefault()
         void start()
       }}
+      onKeyDown={(event) => {
+        // Esc that no field had a use for takes the time back before it leaves the field.
+        if (event.key !== 'Escape' || event.defaultPrevented || !timed) return
+        event.preventDefault()
+        event.stopPropagation()
+        giveBack()
+      }}
     >
       <div className="composer-text">
         <input
@@ -156,7 +199,15 @@ export function Composer({ ref }: { ref?: Ref<ComposerHandle> }) {
           placeholder="I bet I could…"
           value={text}
           onChange={(event) => {
-            setText(event.target.value)
+            const value = event.target.value
+            const next = readTrailingTime(value)
+            setText(value)
+            if (!next) setDismissed(null)
+            else if (next.time !== dismissed) {
+              // A time newly typed replaces whatever the estimate held.
+              setDismissed(null)
+              setEstimate('')
+            }
             setFrom(null)
             setSource('pool')
             setOpen(true)
@@ -201,10 +252,18 @@ export function Composer({ ref }: { ref?: Ref<ComposerHandle> }) {
       {showEstimate && (
         <EstimateField
           ref={estimateRef}
-          value={estimate}
-          onChange={setEstimate}
+          value={shown}
+          onChange={setByHand}
           max={max}
           quickPicks
+          note={
+            timed && (
+              // Esc does the same from the keyboard, so Tab goes past it.
+              <button type="button" className="time-note" tabIndex={-1} title="Keep these words in the name (Esc)" onMouseDown={(event) => event.preventDefault()} onClick={giveBack}>
+                from your words
+              </button>
+            )
+          }
           onKeyDown={(event) => {
             if (event.key === 'Enter') {
               event.preventDefault()

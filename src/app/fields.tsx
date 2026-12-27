@@ -1,4 +1,4 @@
-import { useId, useMemo, useRef, useState, type KeyboardEvent, type Ref } from 'react'
+import { useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type Ref } from 'react'
 import { formatShort, parseDuration } from '../core/durations.ts'
 import { describeEstimateRun, estimateRun } from '../core/ledger-stats.ts'
 import { matchByName } from '../core/name-match.ts'
@@ -38,6 +38,7 @@ export function EstimateField({
   quickPicks = false,
   autoFocus = false,
   onKeyDown,
+  note,
   ref,
 }: {
   value: string
@@ -47,6 +48,8 @@ export function EstimateField({
   /** Whether the panel this is in puts the caret here when it opens. */
   autoFocus?: boolean
   onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void
+  /** Said beside the field's name, such as where its value came from. */
+  note?: ReactNode
   ref?: Ref<HTMLInputElement>
 }) {
   const id = useId()
@@ -55,6 +58,7 @@ export function EstimateField({
     <div className="field estimate-field">
       <span>
         <label htmlFor={id}>In how long</label>
+        {note}
       </span>
       <div className="field-row">
         <input

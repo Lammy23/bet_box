@@ -170,6 +170,21 @@ code {
   flex: 0 1 96px;
 }
 
+/* "from your words", on the line with the field's name, so nothing moves when it comes and goes. */
+.time-note {
+  margin-left: var(--s2);
+  padding: 0;
+  font: 400 12px var(--font-body);
+  color: var(--ink-soft);
+  background: none;
+  border: 0;
+}
+
+.time-note:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
 /* ---- live bets -------------------------------------------------------------- */
 
 .cards {

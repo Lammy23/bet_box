@@ -65,10 +65,10 @@ export const KEY_SECTIONS: readonly KeySection[] = [
     title: 'Composer',
     rows: [
       { keys: ['Tab'], does: 'Next field: estimate, project, Start. In Project, take the match in grey' },
-      { keys: ['Enter'], does: 'Start the bet, from any field' },
+      { keys: ['Enter'], does: 'Start the bet, from any field. A time ending the words, such as “in 15m”, is enough' },
       { keys: ['↓', '↑'], does: 'Through the suggestions. In Project, another match' },
       { keys: ['Ctrl+H'], does: 'Past bets, with what each took last time' },
-      { keys: ['Esc'], does: 'Put the suggestions away. In Project, put back the project there was' },
+      { keys: ['Esc'], does: 'Put the suggestions away, then keep a time read from your words in the name. In Project, put back the project there was' },
     ],
   },
   {
