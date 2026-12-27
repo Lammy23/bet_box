@@ -9,6 +9,11 @@ describe('the search in Settings', () => {
     expect(findSettings('   ')).toEqual([])
   })
 
+  it('has nothing about agents', () => {
+    expect(labels('mcp')).toEqual([])
+    expect(labels('agent')).toEqual([])
+  })
+
   it('finds a setting by its own words, in any case', () => {
     expect(labels('longest')).toEqual(['Longest bet'])
     expect(labels('ZOOM')).toEqual(['Zoom'])

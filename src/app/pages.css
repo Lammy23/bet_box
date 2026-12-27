@@ -430,13 +430,6 @@
   }
 }
 
-/* A switch with its words beside it, in a form. Clicking the words switches it too. */
-.switch-field {
-  display: flex;
-  align-items: center;
-  gap: var(--s3);
-}
-
 /* A key that works from any program, as a button that listens for a new one when pressed. */
 .key-chord {
   min-width: 120px;
@@ -471,14 +464,3 @@
   font-size: 12px;
 }
 
-/* Lines to copy as they are: the settings for an agent's program, the words to tell it. */
-.code-block {
-  margin: 0;
-  padding: var(--s2);
-  font: 12px / 1.5 var(--font-mono);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  background: var(--ground);
-  border: 1px solid var(--rule);
-  border-radius: var(--radius);
-}

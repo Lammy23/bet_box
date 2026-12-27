@@ -4,7 +4,6 @@ import { formatShort, parseDuration } from '../core/durations.ts'
 import { SettingsPanel as KitSettingsPanel, type SettingEntry } from '../lammy-kit/SettingsPanel.tsx'
 import { getSettings, GLOBAL_KEYS, HELP_KEY, type GlobalKeyId, globalKeys, isBrandLook, onSettingsChange, type PillWhen, resetLook, updateSettings } from '../settings.ts'
 import { FONT_THEMES, isHexColor, themeOf, THEMES } from '../theme.ts'
-import { mcpConfig } from '../vault/agent-files.ts'
 import { isDesktop } from '../vault/index.ts'
 import { appChordOf, sameChord } from './chords.ts'
 import { playChime } from './column.ts'
@@ -13,7 +12,7 @@ import { globalChordOf, releaseGlobalKeys, retakeGlobalKeys, useGlobalKeyFaults 
 import { version } from '../../package.json'
 import { MADE_WITH } from './credits.ts'
 import { FINDABLE, SECTIONS, type SectionId } from './settings-search.ts'
-import { switchVault, writeAgentFilesNow } from './session.ts'
+import { switchVault } from './session.ts'
 import { openLink } from './text.tsx'
 import { checkForUpdate, downloadPage, useUpdate } from './update.ts'
 import { canZoom, resetZoom, zoomBy } from './zoom.ts'
@@ -458,85 +457,6 @@ function Appearance() {
   )
 }
 
-/** What to tell an agent once a ticket is handed to it. */
-export const HAND_OVER_WORDS = 'Take the ticket waiting for an agent in my I bet I could vault, and work it.'
-
-/** What to tell an agent to take each ticket as it is handed over. */
-export const LISTEN_WORDS = 'Listen for tickets in my I bet I could vault. Work each one as I hand it to you, then go back to listening.'
-
-/** Claude Code with the vault's server as a channel, so a hand-over reaches the session by itself. A research preview of Claude Code's. */
-export const LISTEN_COMMAND = 'claude --dangerously-load-development-channels server:ibeticould'
-
-/** Connecting an agent to this vault, and what to tell it. */
-function Agents() {
-  const { vault } = useUi()
-  const [copied, setCopied] = useState<string | null>(null)
-  const [wrote, setWrote] = useState<string | null>(null)
-  const config = vault.path ? mcpConfig(vault.path) : null
-  const copy = (which: string, text: string) =>
-    navigator.clipboard.writeText(text).then(
-      () => setCopied(which),
-      () => setCopied(null),
-    )
-  const writeAgain = async () => {
-    const done = await writeAgentFilesNow()
-    if (!done) return
-    const kept = done.kept.length > 0 ? ` ${done.kept.length === 1 ? 'One you changed is' : `${done.kept.length} you changed are`} left as you made ${done.kept.length === 1 ? 'it' : 'them'}.` : ''
-    setWrote(done.written.length === 0 ? `They were up to date.${kept}` : `Wrote ${done.written.join(', ')}.${kept}`)
-  }
-  return (
-    <>
-      <Setting label="Connect an agent" about={config ? "Paste these lines into the MCP settings of the agent's program, such as Claude Code. It needs Node." : 'This needs a vault in a folder. The sample vault is held in memory.'} stacked>
-        {({ control, about }) => (
-          <div className="stack">
-            {config && <pre className="code-block selectable">{config}</pre>}
-            <div className="choices">
-              <button id={control} type="button" className="btn" aria-describedby={about} disabled={!config} onClick={() => config && void copy('config', config)}>
-                {copied === 'config' ? 'Copied' : 'Copy the lines'}
-              </button>
-            </div>
-          </div>
-        )}
-      </Setting>
-      <Setting label="Tell it to take a ticket" about="Hand a ticket to an agent with A first, with the time you bet. Then say this to the agent." stacked>
-        {({ control, about }) => (
-          <div className="stack">
-            <pre className="code-block selectable">{HAND_OVER_WORDS}</pre>
-            <div className="choices">
-              <button id={control} type="button" className="btn" aria-describedby={about} onClick={() => void copy('words', HAND_OVER_WORDS)}>
-                {copied === 'words' ? 'Copied' : 'Copy the words'}
-              </button>
-            </div>
-          </div>
-        )}
-      </Setting>
-      <Setting label="Have it listen for tickets" about="Say this once, and the agent takes each ticket as you hand it over with A, then waits for the next. In Claude Code started with the command under it, a hand-over reaches it by itself." stacked>
-        {({ control, about }) => (
-          <div className="stack">
-            <pre className="code-block selectable">{LISTEN_WORDS}</pre>
-            <pre className="code-block selectable">{LISTEN_COMMAND}</pre>
-            <div className="choices">
-              <button id={control} type="button" className="btn" aria-describedby={about} onClick={() => void copy('listen', LISTEN_WORDS)}>
-                {copied === 'listen' ? 'Copied' : 'Copy the words'}
-              </button>
-              <button type="button" className="btn" onClick={() => void copy('command', LISTEN_COMMAND)}>
-                {copied === 'command' ? 'Copied' : 'Copy the command'}
-              </button>
-            </div>
-          </div>
-        )}
-      </Setting>
-      <Setting label="The files for agents" about={wrote ?? 'AGENTS.md, a skill and the server, in the vault\'s folder, kept up to date. A file you changed is left as it is.'}>
-        {({ control, about }) => (
-          <button id={control} type="button" className="btn" aria-describedby={about} disabled={!config} onClick={() => void writeAgain()}>
-            Write them again
-          </button>
-        )}
-      </Setting>
-    </>
-  )
-}
-
 /** The folder everything is kept in. */
 function Vault({ onClose }: { onClose: () => void }) {
   const ui = useUi()
@@ -640,7 +560,7 @@ function About() {
 export function SettingsPanel({ onClose }: { onClose: () => void }) {
   const content: Record<SectionId, ReactNode> = {
     bets: <Bets />, alarm: <Alarm />, pill: <PillSection />, keys: <><Keys /><HelpKey /></>,
-    agents: <Agents />, appearance: <Appearance />, vault: <Vault onClose={onClose} />, about: <About />,
+    appearance: <Appearance />, vault: <Vault onClose={onClose} />, about: <About />,
   }
   const sections = SECTIONS.map((section) => ({
     id: section.id,

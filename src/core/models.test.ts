@@ -85,8 +85,6 @@ describe('PoolItem', () => {
       projectId: 'p',
       kind: 'bug',
       description: 'Seen on a live card in the brand theme.',
-      assigned: minutes(25),
-      addedBy: 'agent',
       betId: 'b9',
       attempts: 2,
       lastBetId: 'b8',

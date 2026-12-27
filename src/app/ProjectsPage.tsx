@@ -15,7 +15,7 @@ import { EstimateField, readEstimate } from './fields.tsx'
 import { isTyping } from './keys.ts'
 import { dayTitle } from './LedgerPage.tsx'
 import { Inline } from './text.tsx'
-import { agentWords, approveLine, HandOver, KIND_WORDS, LineForm, PROPOSED_WORDS } from './TicketForm.tsx'
+import { KIND_WORDS, LineForm } from './TicketForm.tsx'
 
 /** Make a project, or change one: its name, what done looks like, and its one next bet. */
 function ProjectForm({ project, onClose }: { project: Project | null; onClose: () => void }) {
@@ -166,8 +166,7 @@ function DoneSummary({ project, bets }: { project: Project; bets: readonly Bet[]
  * On a project, Enter or B starts its next bet, T makes a ticket on it, E
  * edits it, W opens its notes, Space parks it or brings it back, C finishes
  * it after asking, and X deletes it after asking. On a ticket, Enter or B
- * bets on it, A hands it to an agent with a time, E edits it and X
- * deletes it after asking.
+ * bets on it, E edits it and X deletes it after asking.
  */
 export function ProjectsPage() {
   const ui = useUi()
@@ -177,7 +176,6 @@ export function ProjectsPage() {
   const [finishing, setFinishing] = useState<Project | null>(null)
   const [ticket, setTicket] = useState<{ item: PoolItem | null; projectId?: string } | null>(null)
   const [dropping, setDropping] = useState<PoolItem | null>(null)
-  const [handing, setHanding] = useState<PoolItem | null>(null)
   const [showParked, setShowParked] = useState(false)
   const [showDone, setShowDone] = useState(false)
   const live = projectsIn(vault, 'live')
@@ -205,22 +203,18 @@ export function ProjectsPage() {
       if (event.key === 'Enter' || key === 'b') ui.startFrom({ kind: 'pool', item })
       else if (key === 'e') setTicket({ item })
       else if (key === 'x') setDropping(item)
-      else if (key === 'a') setHanding(item)
-      else if (key === 'y' && item.addedBy === 'agent') void approveLine(store, item)
       else if (event.key === 'Escape') event.currentTarget.blur()
       else return
       event.preventDefault()
     }
-    const about = [item.kind ? KIND_WORDS[item.kind] : '', (item.attempts ?? 0) > 0 ? `attempt ${attemptOf(item)}` : '', agentWords(item, vault), item.addedBy === 'agent' ? PROPOSED_WORDS : ''].filter((part) => part !== '').join(', ')
+    const about = [item.kind ? KIND_WORDS[item.kind] : '', (item.attempts ?? 0) > 0 ? `attempt ${attemptOf(item)}` : ''].filter((part) => part !== '').join(', ')
     return (
       <li key={item.id} className="line ticket" data-row tabIndex={0} onKeyDown={onKey}>
         <span className="line-text selectable">
           <Inline text={item.text} />
           {about !== '' && <span className="line-about soft">{about}</span>}
         </span>
-        {item.addedBy === 'agent' && <IconButton icon="done" label="Approve it" keys="Y" className="btn-quiet" tabIndex={-1} onClick={() => void approveLine(store, item)} />}
         <IconButton icon="start" label="Bet on it" keys="B" className="btn-quiet" tabIndex={-1} onClick={() => ui.startFrom({ kind: 'pool', item })} />
-        <IconButton icon="handOver" label="Hand it to an agent" keys="A" className="btn-quiet" tabIndex={-1} onClick={() => setHanding(item)} />
         <IconButton icon="edit" label="Edit" keys="E" className="btn-quiet" tabIndex={-1} onClick={() => setTicket({ item })} />
         <IconButton icon="delete" label="Delete" keys="X" className="btn-quiet" tabIndex={-1} onClick={() => setDropping(item)} />
       </li>
@@ -324,7 +318,6 @@ export function ProjectsPage() {
       {form && <ProjectForm project={form.project} onClose={() => setForm(null)} />}
       {finishing && <FinishProject project={finishing} onClose={() => setFinishing(null)} />}
       {ticket && <LineForm item={ticket.item} projectId={ticket.projectId} onClose={() => setTicket(null)} />}
-      {handing && <HandOver item={handing} onClose={() => setHanding(null)} />}
       {deleting && (
         <Confirm
           title={`Delete ${deleting.name}?`}

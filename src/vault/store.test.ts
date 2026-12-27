@@ -135,6 +135,16 @@ describe('writing', () => {
     expect(files.text('bets/a.md')).toContain('mood: good\n')
   })
 
+  it('keeps assignedSeconds and addedBy, which it no longer reads, through a change to a pool line', async () => {
+    const written = writePoolFile(makePoolItem({ id: 'p1', text: 'Fix it', createdAt: t0 }), ['assignedSeconds: 1500', 'addedBy: agent'])
+    const { files, store } = await opened({ 'pool/fix.md': written })
+    await store.changePoolItem('p1', (item) => ({ ...item, text: 'Fix it properly' }))
+    const text = (await files.read('pool/fix.md'))!.text
+    expect(text).toContain('text: "Fix it properly"')
+    expect(text).toContain('\nassignedSeconds: 1500\n')
+    expect(text).toContain('\naddedBy: agent\n')
+  })
+
   it('sends a deleted file to the bin and lets go of it', async () => {
     const { store, files } = await opened({ 'pool/a.md': writePoolFile(makePoolItem({ id: 'p1', text: 'Sort the garage', createdAt: t0 })) })
     await store.removePoolItem('p1')
