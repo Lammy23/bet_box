@@ -15,12 +15,6 @@
 3. Type `tidy my desk in 10 mins` and press **Enter**. The clock starts.
 4. Finish in time and you win. Finish late and it still counts as done.
 
-## Why this app?
-
-- **Starting is easier.** You only promise one small thing.
-- **Bets stay short.** An hour at most, unless you change it.
-- **You learn how long things really take.** Every bet is saved next to your guess.
-
 ## The four tabs
 
 | Tab | What it's for |
